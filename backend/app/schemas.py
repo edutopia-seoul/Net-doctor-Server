@@ -1,7 +1,15 @@
 from datetime import datetime
-from typing import Any, Literal
+from math import isclose
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+NonnegativeNumber = Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)]
+PositiveNumber = Annotated[float, Field(strict=True, gt=0, allow_inf_nan=False)]
+NonnegativeCount = Annotated[int, Field(strict=True, ge=0)]
+PositiveCount = Annotated[int, Field(strict=True, gt=0)]
+ProtocolStatus = Literal["ok", "error", "timeout", "skipped", "unknown"]
 
 
 class InterfaceInfo(BaseModel):
@@ -25,6 +33,7 @@ class TargetProfile(BaseModel):
     dns_domain: str | None = None
     http_url: str | None = None
     iperf_host: str | None = None
+    iperf_port: Annotated[int, Field(strict=True, ge=1, le=65535)] | None = None
 
 
 class PingMetrics(BaseModel):
@@ -68,10 +77,86 @@ class TCPMetrics(BaseModel):
 
 
 class ThroughputMetrics(BaseModel):
-    tcp_mbps: float | None = None
-    udp_mbps: float | None = None
-    udp_jitter_ms: float | None = None
-    udp_loss_pct: float | None = None
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+
+    tcp_mbps: NonnegativeNumber | None = None
+    udp_mbps: NonnegativeNumber | None = None
+    udp_jitter_ms: NonnegativeNumber | None = None
+    udp_loss_pct: Annotated[float, Field(strict=True, ge=0, le=100, allow_inf_nan=False)] | None = None
+    tcp_target_mbps: PositiveNumber | None = None
+    tcp_sender_mbps: NonnegativeNumber | None = None
+    tcp_receiver_mbps: NonnegativeNumber | None = None
+    tcp_retransmits: NonnegativeCount | None = None
+    tcp_requested_duration_seconds: PositiveNumber | None = None
+    tcp_duration_seconds: PositiveNumber | None = None
+    tcp_streams: PositiveCount | None = None
+    tcp_test_status: ProtocolStatus | None = None
+    udp_target_mbps: PositiveNumber | None = None
+    udp_sender_mbps: NonnegativeNumber | None = None
+    udp_receiver_mbps: NonnegativeNumber | None = None
+    udp_lost_packets: NonnegativeCount | None = None
+    udp_total_packets: NonnegativeCount | None = None
+    udp_receiver_packets: NonnegativeCount | None = None
+    udp_requested_duration_seconds: PositiveNumber | None = None
+    udp_duration_seconds: PositiveNumber | None = None
+    udp_streams: PositiveCount | None = None
+    udp_datagram_bytes: PositiveCount | None = None
+    udp_test_status: ProtocolStatus | None = None
+    iperf_contract_version: Literal["iperf-summary-v1"] | None = None
+    test_direction: Literal["agent_to_target"] | None = None
+    test_status: Literal["ok", "partial", "error", "skipped", "unknown"] | None = None
+    iperf_version: Annotated[str, Field(min_length=1, max_length=128)] | None = None
+
+    @model_validator(mode="after")
+    def validate_summary(self):
+        for protocol in ("tcp", "udp"):
+            alias = getattr(self, f"{protocol}_mbps")
+            receiver = getattr(self, f"{protocol}_receiver_mbps")
+            if alias is not None and receiver is not None and alias != receiver:
+                raise ValueError(f"{protocol}_mbps must equal {protocol}_receiver_mbps")
+            if alias is None and receiver is not None:
+                setattr(self, f"{protocol}_mbps", receiver)
+            execution = getattr(self, f"{protocol}_test_status")
+            observed = ("mbps", "sender_mbps", "receiver_mbps", "duration_seconds") + (
+                ("retransmits",) if protocol == "tcp" else ("jitter_ms", "loss_pct", "lost_packets", "total_packets", "receiver_packets")
+            )
+            if execution in ("error", "timeout", "skipped") and any(
+                getattr(self, f"{protocol}_{field}") is not None for field in observed
+            ):
+                raise ValueError(f"{protocol} failed/skipped measurements must be null")
+            if execution == "ok" and getattr(self, f"{protocol}_mbps") is None:
+                raise ValueError(f"{protocol} ok requires measured receiver throughput")
+        lost, total = self.udp_lost_packets, self.udp_total_packets
+        if lost is not None and total is not None and lost > total:
+            raise ValueError("udp_lost_packets must not exceed udp_total_packets")
+        if self.udp_receiver_packets is not None and total is not None and self.udp_receiver_packets > total:
+            raise ValueError("udp_receiver_packets must not exceed the loss denominator udp_total_packets")
+        if (total == 0 or self.udp_receiver_packets == 0) and (self.udp_loss_pct is not None or self.udp_jitter_ms is not None):
+            raise ValueError("UDP loss/jitter require a nonzero sample; use null for no packets")
+        if total and lost is not None and self.udp_loss_pct is not None and not isclose(
+            self.udp_loss_pct, 100 * lost / total, rel_tol=0, abs_tol=0.010000000001
+        ):
+            raise ValueError("udp_loss_pct disagrees with lost/total by more than 0.01 percentage point")
+        statuses = (self.tcp_test_status, self.udp_test_status)
+        if self.iperf_contract_version and any(value is None for value in statuses):
+            raise ValueError("iperf-summary-v1 requires both protocol execution statuses")
+        if any(value is not None for value in statuses):
+            if statuses == ("ok", "ok"):
+                aggregate = "ok"
+            elif "ok" in statuses:
+                aggregate = "partial"
+            elif statuses == ("skipped", "skipped"):
+                aggregate = "skipped"
+            elif any(value in ("error", "timeout") for value in statuses):
+                aggregate = "error"
+            else:
+                aggregate = "unknown"
+            if self.test_status is not None and self.test_status != aggregate:
+                raise ValueError("test_status disagrees with protocol execution statuses")
+            self.test_status = aggregate
+        elif self.test_status not in (None, "unknown"):
+            raise ValueError("test_status requires protocol execution statuses")
+        return self
 
 
 class Metrics(BaseModel):
@@ -106,6 +191,15 @@ class MeasurementIn(BaseModel):
     network: NetworkInfo
     metrics: Metrics
     collector_status: list[CollectorStatus] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_iperf_collector(self):
+        throughput = self.metrics.throughput
+        if throughput and throughput.test_status is not None:
+            allowed = {"unknown", "unavailable"} if throughput.test_status == "unknown" else {throughput.test_status}
+            if any(item.name == "iperf3" and item.status not in allowed for item in self.collector_status):
+                raise ValueError("iperf3 collector status disagrees with throughput.test_status")
+        return self
 
 
 class RuleDiagnosisOut(BaseModel):

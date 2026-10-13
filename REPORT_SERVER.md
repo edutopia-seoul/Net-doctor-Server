@@ -740,3 +740,122 @@ TCP low_sample은 수치/가중치를 그대로 두고 한계를 표시하는 �
 - 검증: `npm test` 1/1 통과(결측 DNS/실제 0% 손실/직전값 변화/Rule 상태), `npm run build` 성공, Docker `npm ci` 및 빌드 성공(의존성 감사 취약점 0건). Vite는 Bklit 포함 JS 약 542.50 kB에 대한 청크 크기 경고를 냈으나 기능 오류는 아니다. 별도 lint 스크립트는 원래 없어서 실행하지 않았다.
 - 배포: `docker compose build frontend && docker compose up -d --no-deps frontend`; Backend와 PostgreSQL 컨테이너는 재생성하지 않았다. 배포 후 localhost/LAN의 3001 및 Backend `/health`는 HTTP 200. 외부 Caddy `/NetDoctorServer/`는 비인증 요청에 HTTP 401(기존 보호 유지)이며, Caddy 로그인 후 화면은 별도 재검증 필요하다.
 - Headless Firefox에서 실제 Agent `IKEAWOLF-SERVER-C`의 최신 측정 #40, 6개 chart SVG, 4개 탭, AI 진단 표시와 오류 배너 없음 확인. 최근 50건 선택 시 실제 보유 31건 표시, 측정 #22 ID 링크 클릭→상세·AI 진단, 밝은 테마 전환, 새로고침이 모두 동작했다. 기존 22.17의 “브라우저 시각 캡처 미실시”는 **당시 상태**이며, 이번 개편 후 개요 브라우저 캡처를 `/tmp/netdoctor-dashboard-bklit.png`에 생성했다. 발표용 대표 #22·26·31·36 개별 시각 캡처는 아직 별도 확인이 필요하다.
+
+## 26. TCP/UDP 상세 Measurement Schema 구현 — Server 1단계 (2026-10-13)
+
+### 26.1 목적·범위·작업 전 보존
+
+`TCP_UDP_DIAGNOSIS_DESIGN.md`를 먼저 확인하고, 기존 FastAPI/JSONB 계약을 확장하여 TCP/UDP 상세 설정·실측·독립 실행 상태를 수신·검증·저장·조회할 수 있게 했다. **신규 Rule, AI 진단 확장, Health Score 정책, Dashboard, iperf3/UFW는 변경하지 않았다.**
+
+기준 Commit `add4daeb2f34838b0467eae51f47c8dc10fd85cd`의 tracked tree는 clean이었다. 기존 논문·iperf 조사·설계 등의 untracked 자료를 확인하고 삭제/덮어쓰지 않았다. 작업 branch는 `feature/tcp-udp-measurement-schema`다. 원래 Backend 이미지는 `netdoctor-server-backend:pre-tcp-udp-schema-20261013` 태그로 보존했다.
+
+root 전용 백업 경로: `/var/backups/netdoctor-tcp-udp-schema-20261013T222407/`. 프로젝트 자료 archive, PostgreSQL 전체 custom-format dump, UFW 파일, 실제 iperf3 unit을 보관했다. 백업 권한은 0700이며 API 키/비밀번호를 문서나 Git에 기록하지 않았다. DB dump의 table data 목록도 확인했으며 restore/DB 초기화는 수행하지 않았다.
+
+### 26.2 확정 계약·변경 파일
+
+`POST /api/v1/measurements`, 인증 Header `X-NetDoctor-Key`, `schema_version="1.0"`을 유지했다. `metrics.throughput` 기존 네 필드에 신규 23필드, 총 **27 Optional 필드**를 제공하고 `target_profile.iperf_port`를 추가했다. endpoint/DB 열을 새로 만들지 않았다.
+
+| 파일 | 변경 내용 |
+|---|---|
+| `backend/app/schemas.py` | Optional 상세 필드, strict 수치/Enum, alias/UDP count/부분 상태 정합성 Validation |
+| `backend/app/main.py` | 과거 응답의 누락 필드 null adapter, JSON-safe 422, 기존 AI 입력 네 필드 보존 |
+| `backend/tests/test_throughput_schema.py` | 기존/신규 요청, 격리 PostgreSQL round-trip, 실패/범위/Regression 테스트 |
+| `backend/tests/fixtures/throughput_full.json` | 모든 신규 필드와 다른 Collector를 포함한 명시적 가상 테스트 Fixture |
+| `TCP_UDP_API_CONTRACT.md` | SERVER-C 구현용 최종 필드/매핑/단위/범위/예시/배포/복구 계약 |
+| `TCP_UDP_DIAGNOSIS_DESIGN.md` | 기존 설계 내용을 변경하지 않고 보존, 이번 구현의 선행 근거 |
+| `REPORT_SERVER.md` | 기존 내용을 유지하고 이 섹션 추가 |
+
+TCP: target/sender/receiver Mbps, sender retransmits count, requested/actual duration, streams, protocol status. UDP: target/sender/receiver Mbps, receiver jitter/loss, lost/denominator/receiver packet counts, requested/actual duration, streams/datagram size/status. 공통: 계약 version, C→B direction, aggregate status, Client iperf version. `iperf_host`는 기존 target_profile 필드를 재사용한다.
+
+### 26.3 Validation·부분 성공
+
+- throughput은 실제 유한 JSON 숫자, count는 strict 정수다. 숫자 문자열/bool/소수 count/NaN/Infinity/음수/미정의 throughput 필드를 거부한다. target·duration·stream/datagram 크기는 양수, loss는 0~100, port는 정수 1~65535다.
+- protocol Enum: `ok/error/timeout/skipped/unknown`. aggregate: `ok/partial/error/skipped/unknown`. 새 계약 marker는 두 protocol 상태를 요구한다. aggregate 생략 시 계산하고 모순된 상태는 422다.
+- `ok`에는 receiver 측정값이 필요하고 실제 0은 허용한다. 실패/timeout/skipped에서는 해당 protocol 실측만 null로 요구하고 알고 있는 시험 설정은 유지한다. 성공한 다른 protocol 값을 삭제하지 않는다.
+- Collector의 iperf3 항목이 존재하면 aggregate와 일치해야 한다. 항목 생략은 legacy 호환을 위해 허용한다. 다른 Collector partial은 전체 요청 실패 사유가 아니다.
+- legacy `tcp_mbps/udp_mbps`와 신규 receiver는 **동일 수치**여야 한다. 별도 반올림으로 다르면 422다. 신규 receiver만 있는 새 요청은 legacy alias에 동일 값을 채우지만 old alias만 있는 과거 요청/행의 receiver를 추정해 채우지 않는다.
+- UDP lost≤total, receiver counter≤total, lost/total과 원문 pct 차이 ≤0.01 percentage point를 검증한다. total 또는 receiver counter=0이면 jitter/loss_pct는 null이다. 이 오차는 Validation 허용량이지 Rule Threshold가 아니다.
+
+### 26.4 UDP 분모의 설계 정정
+
+구현 시 [iperf3 3.20 공식 집계 코드](https://github.com/esnet/iperf/blob/3.20/src/iperf_api.c)를 다시 검토하여 초기 설계의 `udp_total_packets = sum_received.packets` 매핑이 손실률 분모와 항상 같지는 않다는 것을 확인했다. sender count가 있으면 loss percentage 계산에서 이를 우선 사용하지만 receiver counter는 별도로 출력될 수 있다.
+
+따라서 첫 profile(C→B, stream=1, omit=0)에서 `udp_total_packets`는 양의 `sum_sent.packets` 우선, 없으면 receiver counter를 사용하고, **`udp_receiver_packets` Optional 필드를 추가해 원문 receiver counter를 별도로 보존**한다. sender635/receiver615/lost40 사례의 손실률은 40/635와 맞춰 검증하며 40/615로 원문 pct를 바꾸지 않는다. 기존 설계 문서는 당시 기록으로 그대로 두고 최종 계약에 정정 이유·매핑을 명시했다. 구버전/profile은 별도 검증 없이 일반화하지 않는다.
+
+### 26.5 PostgreSQL·조회·기존 데이터 무결성
+
+기존 `measurements.metrics`/`target_profile` JSONB를 재사용하므로 **DB Migration 없음**. 신규 요청의 model serialization 전체를 저장하며 POST/GET/Diagnosis/History 경로에 동일 상세 값이 반환된다. 과거 throughput 객체의 누락 신규 필드는 응답에서만 null을 붙이고 기존 DB 행은 수정하지 않는다. 과거 throughput 자체가 null이면 그대로 유지한다.
+
+ID21~42의 Measurement, Rule Diagnosis, AI Diagnosis, 두 정책의 Health Score와 저장 snapshot을 포함한 전체 행 JSON의 작업 전후 MD5:
+
+```text
+51805f0ec58341248be3ec12585a518d
+```
+
+**before/after 동일**이다. Measurement22행, v1 Score20행, v1.1 Score22행 그대로이며 없는 과거 Score를 생성하지 않았다. AI/Rule/Score/YAML/DB 모델/Compose/기존 설계의 SHA256도 동일했다. History에서 실제 Agent ID와 ID21~42 존재, timestamp 순서를 확인했다.
+
+실제 ID42 조회값 TCP5.236 Mbps / UDP2.002 Mbps / jitter0.4101799845633257 ms / loss0%는 변함없다. 새 receiver/target/count/status/port는 null이며 과거 시험 설정을 복원했다고 주장하지 않는다.
+
+### 26.6 Rule·AI·Health Score 보존
+
+Rule Engine/YAML, Health Score v1/v1.1 모듈·설정·정책 snapshot, AI 모듈/System Prompt/출력 구조는 변경하지 않았다. 신규 필드는 Rule/Score 계산에 사용하지 않으며 Severity Guard의 Rule도 추가하지 않았다.
+
+기존 AI가 metric 숫자를 measured_facts로 취급하므로 호출부에서 throughput의 **기존 네 필드만** 전달하고 신규 port를 제외했다. 이는 진단 기능 확장이 아니라 신규 target/requested duration/count 등이 기존 AI 사실 목록에 유입되는 것을 막는 하위 호환 조치다. fallback 역시 기존 측정 사실을 유지한다. 새 AI 추론/기존 AI 재생성은 수행하지 않았다.
+
+### 26.7 테스트 결과
+
+Backend 기존64개 + 신규83개 = **147/147 통과**, Host Python3.13/Pydantic2.13.5 및 배포 이미지 Python3.12/Pydantic2.14.1에서 확인했다. Frontend 기존 **3/3 통과**. 기존 테스트 파일을 변경하지 않았다.
+
+신규 DB 테스트는 외부 네트워크/포트가 없는 별도 PostgreSQL16 tmpfs 컨테이너, DB명 `netdoctor_schema_test`, 테스트별 rollback 트랜잭션을 사용했다. pg_typeof(metrics)=jsonb를 실제 확인하고, 요청 → Validation → model_dump → JSONB → DB read → 5개 조회 API의 모든 신규 값/상태/target을 비교했다. 운영 DB에 가상 Measurement를 생성하지 않았고 테스트 종료 후 임시 DB 컨테이너만 제거했다.
+
+| 검증 목적 | 입력·예상 | 실제 결과 |
+|---|---|---|
+| 기존 Schema1.0 | 신규 필드 없는 기존 fixture, 저장·조회 성공 | PASS |
+| 신규 전체 필드 | 신규 27필드+port, JSONB/응답 동일 | PASS |
+| 부분 성공 | TCPok/UDPerror, TCPerror/UDPok, timeout 조합 | 성공한 쪽 보존, PASS |
+| skipped | 두 protocol skipped, 실측 null | 상태/설정 보존, PASS |
+| UDP count·비율 | lost>total, receiver>total, 비율 불일치 | 422, PASS |
+| UDP 실제 분모 | sender635/receiver615/lost40 | sender 분모로 정합성 검증, PASS |
+| 0개 표본 | total=0 또는 receiver=0, 지터/손실 수치 존재 | 422; null 허용, PASS |
+| 수치 범위·자료형 | 음수, loss>100, bool/string/소수 count, 잘못된 Enum | 422 및 저장 없음, PASS |
+| 비유한수 | NaN/+Infinity/−Infinity, 6개 대표 필드 | JSON-safe 422, PASS |
+| alias | 동일/충돌/신규만/기존만 | 동일값 유지/422/alias 채움/receiver null, PASS |
+| 과거 조회 | ID42 형태의 네 필드 JSONB | 응답 새 필드 null, 원본 불변, PASS |
+| 기존 Rule | 상세 성능 값 추가 전후 기존 정상 fixture | Rule 결과 동일, PASS |
+| Score | 상세 값 추가한 정상 fixture, 기존 v1/v1.1 테스트 | 계산/저장 호환, PASS |
+| AI 계약 | 기존 measured_facts/응답/fallback, 신규 설정 제외 | 기존 네 필드만 전달, PASS |
+| OpenAPI | Schema properties와 Fixture 필드 집합 비교 | 27필드 + port, PASS |
+
+재현 핵심 명령: `.venv/bin/python -m pytest backend/tests -q`, `npm --prefix frontend test`. PG 검증은 `DATABASE_URL`과 `NETDOCTOR_TEST_DATABASE_URL`을 둘 다 격리 DB로 지정하고 tests를 배포 이미지의 `/app/tests`에 read-only mount해 실행했다. 운영 URL은 사용하지 않는다.
+
+### 26.8 배포·회귀 확인
+
+핵심 명령: `docker compose build backend`, `docker compose up -d --no-deps backend`. 최종 Backend 시작 시각 **2026-10-13 22:57:03 KST**, manifest SHA256 `3ece66d97eaf85f402424983129c08a01260c09aed7e9a36776ff56c9012e1a6`. Frontend/PostgreSQL을 재생성·재시작하지 않았다.
+
+| 실제 운영 검증 | 결과 |
+|---|---|
+| localhost/LAN Backend `/health` | HTTP200 |
+| `/docs`와 `/openapi.json` | HTTP200, 27필드+port 배포 반영 |
+| 실제 Agent 조회 | HTTP200 |
+| ID42 Measurement/Diagnosis/Health Score | HTTP200 |
+| Agent History | HTTP200, ID21~42/시간순 유지 |
+| 무인증 Measurement 조회 | HTTP401 유지 |
+| Dashboard3001 및 API proxy | HTTP200 |
+| PostgreSQL | healthy, 기존 시작 시각 유지 |
+| Ollama | active, Backend 설정 URL의 `/api/tags` HTTP200, 기존 선택 모델 존재 |
+| UFW와 iperf3 unit | backup 대비 diff 없음 |
+| iperf3 실행 | PID3263429, NRestarts0, 192.168.0.201:5201 유지 |
+
+### 26.9 발생 문제·한계·남은 단계
+
+1. 초기 테스트 두 건에서 fixture 비교가 int/float 문자열 정규화와 session 종료 후 expired ORM 접근 때문에 실패했다. expected 입력을 기존 Pydantic 방식으로 정규화하고 id를 먼저 보관하는 테스트 수정으로 해결했다. 운영 DB/정책을 수정하지 않았다.
+2. NaN/Infinity를 거부할 때 Validation error에 원문 비유한수가 포함되어 기본 JSON 응답이 실패할 수 있었다. 새 handler는 같은 detail 구조의 JSON-safe422를 반환한다.
+3. UDP receiver count와 loss 분모 차이는 공식 코드 확인 후 정정된 계약과 테스트를 추가해 처리했다. 다른 버전/-O/reverse/bidir/다중 stream은 아직 별도 파싱 검증이 필요하다.
+4. Docker buildx 미설치로 Compose Bake 경고가 있었지만 기존 builder로 빌드 성공했다. requirements의 기존 transitive 범위 때문에 새 이미지 Pydantic은2.14.1이고 Host는2.13.5다. 두 환경 모두147개 통과했으며 새 의존성/requirements 변경은 하지 않았다.
+5. 기존 on_event/anyio 관련 deprecation3건은 남는다. 이번 Schema 작업과 무관한 수명주기 refactor는 수행하지 않았다.
+6. Ollama는 기존 LAN IP에 bind되어 localhost11434 probe가 연결되지 않았으나 Backend의 실제 설정 URL `/api/tags`는 정상이다. bind/서비스를 변경하지 않았다.
+7. Dashboard 소스·서비스는 변경하지 않았고 HTTP/API proxy 및 기존 테스트를 확인했다. 이번 단계 실제 브라우저 DOM/화면 캡처는 별도로 수행하지 않았다.
+8. **서버 1단계 PASS**: 수신·검증·JSONB·조회·보존·배포·문서·테스트 완료. 실제 SERVER-C의 신규 상세27필드 Measurement 전송/원문 대조는 다음 통합 단계다. 그 뒤 설계에 따른 성능 Rule/AI 연동/UI를 단계별로 구현한다. Health Score v1.1은 이번 단계 그대로 유지했다.
+9. 최종 commit 시 Git user identity가 설정되어 있지 않아 실패했다. 기존5개 commit에서 확인한 프로젝트 작성자 `NetDoctor Developer <netdoctor@localhost>`를 `git -c user.name=... -c user.email=... commit`의 일회성 옵션으로 재사용했다. 개인 작성자 정보를 추정하거나 전역 Git 설정을 변경하지 않았다. 관련7파일만 commit하고 기존 논문·iperf 운영자료 등은 untracked 상태를 보존했다. Git push는 수행하지 않았다.
+
+계약 문서는 `TCP_UDP_API_CONTRACT.md`, 전체 Fixture는 `backend/tests/fixtures/throughput_full.json`이다. 기존 실험·Score 결과에 맞춰 데이터/Threshold를 사후 수정하지 않았다. 운영 rollback은 보존 Backend 이미지로만 수행하며 상세 Agent 업로드를 먼저 중지/legacy 전환해야 한다. DB restore는 일반 코드 복구에 필요 없고 기존 서비스/UFW를 변경하지 않는다.

@@ -1,7 +1,11 @@
 from datetime import datetime, timezone
+from math import isfinite
 from secrets import compare_digest
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
@@ -10,12 +14,19 @@ from .config import settings
 from .db import Base, engine, get_db
 from .models import AIDiagnosis, Agent, Measurement, RuleDiagnosis
 from .rule_engine import diagnose
-from .schemas import AgentOut, AgentRegister, AIDiagnosisOut, DiagnosisOut, HealthScoreOut, MeasurementIn, MeasurementOut, RuleDiagnosisOut
+from .schemas import AgentOut, AgentRegister, AIDiagnosisOut, DiagnosisOut, HealthScoreOut, MeasurementIn, MeasurementOut, RuleDiagnosisOut, ThroughputMetrics
 from .score_store import store_score, stored_score, validate_stored_policy
 from .scoring import load_score_config
 
 
 app = FastAPI(title="NetDoctor Server", version="0.2.1")
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request, exc):
+    # Invalid nonfinite input must produce JSON-safe 422, not a serialization error.
+    detail = jsonable_encoder(exc.errors(), custom_encoder={float: lambda value: value if isfinite(value) else str(value)})
+    return JSONResponse(status_code=422, content={"detail": detail})
 
 
 @app.on_event("startup")
@@ -32,8 +43,11 @@ def auth(x_netdoctor_key: str | None = Header(default=None)):
 
 
 def measurement_out(row: Measurement, score_version: str | None = None) -> MeasurementOut:
-    return MeasurementOut(id=row.id, agent_id=row.agent_id, timestamp=row.timestamp, target_profile=row.target_profile,
-                          network=row.network, metrics=row.metrics, collector_status=row.collector_status, created_at=row.created_at,
+    metrics = row.metrics.copy()
+    if isinstance(metrics.get("throughput"), dict):
+        metrics["throughput"] = {**dict.fromkeys(ThroughputMetrics.model_fields), **metrics["throughput"]}
+    return MeasurementOut(id=row.id, agent_id=row.agent_id, timestamp=row.timestamp, target_profile={"iperf_port": None, **row.target_profile},
+                          network=row.network, metrics=metrics, collector_status=row.collector_status, created_at=row.created_at,
                           health_score=stored_score(row, score_version or load_score_config(settings.health_score_path).score_version))
 
 
@@ -109,7 +123,14 @@ def create_measurement(payload: MeasurementIn, db: Session = Depends(get_db)):
                      "categories": {name: {"score": value.score, "coverage": value.coverage,
                                            "quality": value.quality, "sample_size": value.sample_size} for name, value in score.categories.items()},
                      "main_deductions": [cause.model_dump() for cause in score.top_causes[:5]]}
-    result, error = analyze(raw | {"health_score": score_context}, rule, history)
+    # Stage 1 stores details without treating configured targets as AI measured facts.
+    ai_metrics = raw["metrics"].copy()
+    if isinstance(ai_metrics.get("throughput"), dict):
+        ai_metrics["throughput"] = {name: ai_metrics["throughput"].get(name) for name in (
+            "tcp_mbps", "udp_mbps", "udp_jitter_ms", "udp_loss_pct"
+        )}
+    ai_raw = raw | {"metrics": ai_metrics, "target_profile": {key: value for key, value in raw["target_profile"].items() if key != "iperf_port"}}
+    result, error = analyze(ai_raw | {"health_score": score_context}, rule, history)
     if result:
         db.add(AIDiagnosis(measurement_id=row.id, available=True, severity=result.severity, primary_cause=result.primary_cause,
                            confidence=result.confidence, measured_facts=result.measured_facts, rule_findings=result.rule_findings,
@@ -117,7 +138,7 @@ def create_measurement(payload: MeasurementIn, db: Session = Depends(get_db)):
                            additional_checks=result.additional_checks, model=settings.ollama_model))
     else:
         db.add(AIDiagnosis(measurement_id=row.id, available=False, error=error, model=settings.ollama_model,
-                           severity=rule["severity"], measured_facts=_measured_facts(raw), rule_findings=rule["findings"],
+                           severity=rule["severity"], measured_facts=_measured_facts(ai_raw), rule_findings=rule["findings"],
                            recommendations=["AI analysis unavailable - rule-based diagnosis is still available."]))
     db.commit()
     return measurement_out(row)
