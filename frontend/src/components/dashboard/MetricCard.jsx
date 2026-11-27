@@ -9,6 +9,6 @@ export default function MetricCard({ label, value, unit = '', change, status = '
   return <div className="kpi-card">
     <div className="kpi-top"><span>{label}</span><span className={`status-dot ${status}`} aria-hidden="true" /></div>
     <strong>{typeof value === 'string' ? value : formatNumber(value, unit)}</strong>
-    <div className="kpi-bottom"><span>{note || changeLabel}</span><b className={`status-text ${status}`}>{statusNames[status]}</b></div>
+    <div className="kpi-bottom"><span>{note || changeLabel}{!note && change != null && <small>직전 측정 대비</small>}</span><b className={`status-text ${status}`}>{statusNames[status]}</b></div>
   </div>;
 }

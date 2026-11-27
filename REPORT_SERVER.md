@@ -859,3 +859,62 @@ Backend 기존64개 + 신규83개 = **147/147 통과**, Host Python3.13/Pydantic
 9. 최종 commit 시 Git user identity가 설정되어 있지 않아 실패했다. 기존5개 commit에서 확인한 프로젝트 작성자 `NetDoctor Developer <netdoctor@localhost>`를 `git -c user.name=... -c user.email=... commit`의 일회성 옵션으로 재사용했다. 개인 작성자 정보를 추정하거나 전역 Git 설정을 변경하지 않았다. 관련7파일만 commit하고 기존 논문·iperf 운영자료 등은 untracked 상태를 보존했다. Git push는 수행하지 않았다.
 
 계약 문서는 `TCP_UDP_API_CONTRACT.md`, 전체 Fixture는 `backend/tests/fixtures/throughput_full.json`이다. 기존 실험·Score 결과에 맞춰 데이터/Threshold를 사후 수정하지 않았다. 운영 rollback은 보존 Backend 이미지로만 수행하며 상세 Agent 업로드를 먼저 중지/legacy 전환해야 한다. DB restore는 일반 코드 복구에 필요 없고 기존 서비스/UFW를 변경하지 않는다.
+
+## 27. 발표용 Binance 기반 Network Observability Dashboard 개편 (2026-11-27)
+
+### 27.1 기준·범위·보존
+
+사용자가 제공한 `DESIGN-binance.md` 전체와 실제 React 화면·API·Bklit 컴포넌트를 검토한 뒤, 별도 `feature/binance-observability-dashboard` branch에서 Frontend를 개편했다. 기존 branch의 사용자 변경 `docker-compose.yml` 및 논문/iperf 자료는 유지했다. Backend/DB/Rule/AI/Health Score/Caddy/UFW는 수정하지 않았다.
+
+변경 전 소스는 root 전용 `/var/backups/netdoctor-dashboard-20261127T230802/frontend-before.tar.gz`, 기존 운영 이미지는 `netdoctor-server-frontend:pre-binance-20261127`로 보존했다. Frontend만 build/교체했으며 Backend 시작 시각 `2026-11-27T02:22:49.382761243Z`, PostgreSQL 시작 시각 `2026-11-27T02:22:36.8516326Z`는 그대로다.
+
+기존 ID21~43 Measurement/Rule/AI/두 Score 정책과 snapshot을 포함한 전체 행 JSON MD5는 작업 전후 **`d3a23e7139d0ff4329b439ec0c1e82ee`로 동일**하다. 다른 최신 데이터도 이번 작업에서 수정하거나 업로드하지 않았다. 실제 화면은 Agent가 전송한 최신 #44를 표시하며 가상 운영 데이터를 만들지 않았다.
+
+### 27.2 디자인 기준과 적용
+
+Unslop by Damir Sokolovsky (@heydamir), [heydamir/unslop](https://github.com/heydamir/unslop), CC BY4.0을 `.agents/skills/unslop`에 프로젝트 전용으로 설치했다. 원문 credit를 유지했고 전역 스킬/다른 프로젝트는 변경하지 않았다. 다음 턴부터도 사용할 수 있다. 지침과 필수 tokens/signs/refs/visuals 문서를 직접 읽고 참고 화면을 확인했다. 사용자 요청으로 디자인 방향 승인을 받은 상태에서 구현을 진행했다.
+
+디자인 방향은 **정확함·절제·선명함을 갖는 검정·노랑 네트워크 관제 화면**이다. MD의 검정 표면/노랑 강조/표·숫자 위계와 Unslop의 간격→색→아이콘→문구→글자→배치→세부→시각→모션 검수를 결합했다. 두 자료의 굵기/간격/모서리 규칙이 충돌하는 부분은 NetDoctor의 발표 가독성과 기능 보존을 우선했다. Binance 로고·전용 글꼴·거래소 기능·홍보 이미지는 넣지 않았다.
+
+| 주요 파일 | 변경 |
+|---|---|
+| `frontend/src/main.jsx` | 전체 화면 shell, 한글 제목, 접히는 연결 설정, 주 RTT/점수 병렬 배치, 진단 브리핑 |
+| `frontend/src/styles.css` | 검정/노랑 디자인 토큰, 밝은 테마 대비, 카드/표/아이콘/반응형/keyboard focus |
+| `components/dashboard/HealthScorePanel.jsx` | 개요 compact 및 감점 펼침, Score/Status/Quality 분리, 상세 근거 유지 |
+| `DiagnosisPanel.jsx` | 간결한 브리핑과 전체 AI 진단, 사실/규칙/가설/권고 구분 |
+| `TimeSeriesPanel.jsx` | 주/보조 차트 높이, 단위/툴팁/결측 표기, 실제 관측점 연결선 안내 |
+| `MetricCard.jsx`, `MeasurementTable.jsx` | 직전 비교 기준, 숫자 정렬/선택/상태/표 접근성 |
+| `Icon.jsx` | 일관된 native SVG 아이콘, 새 런타임 패키지 없음 |
+| `frontend/src/lib/dashboard.js` 및 테스트 | 기존5분 수신 기준 유지, null/잘못된 시각/미래 시각의 최근 수신 오표시 방지 |
+| `frontend/tests/browser_smoke.py` | 실제 브라우저 GET 전용 회귀 검증과 캡처 |
+| `frontend/package-lock.json` | 기존 빌드 도구 보안 경고 해결 |
+| `frontend/DESIGN_NOTES.md` | 디자인 근거·출처·테스트·운영/복구 방법 |
+
+### 27.3 화면과 기존 기능
+
+개요: Agent·마지막 수신 시각, 큰 Health Score/최종 상태/측정 신뢰도, 5영역 점수, 가장 큰 Internet RTT 차트, 6개 실측 KPI, 규칙/AI 브리핑, 나머지5개 차트, 최근 측정 표. 감점 상세는 개요에서 접혀 있고 영역 클릭 시 펼쳐진다. 상세 화면에서는 원래의 coverage/표본/가중치/감점값/기준/설명 그룹을 확인할 수 있다.
+
+측정 상세/AI 진단/이력의 기존 탭을 유지했다. v1/v1.1 선택과 측정 ID 유지, Agent/최근20·50·100건 필터, 새로고침, 실제 표의 ID→상세 이동, 밝은/어두운 테마, Loading/Error/Empty를 검증했다. API 키는 기존 sessionStorage 정책을 유지하며 연결 뒤 입력 영역을 접는다. 인증 실패 시 다시 펼치고 마지막 성공 데이터가 남아 있으면 stale 안내를 표시한다.
+
+AI 화면은 실측 사실/규칙 근거/AI 가설/권고를 4개 명시적 영역으로 나눈다. 데이터가 없으면 미측정·대기를 표시하며 0이나 정상으로 합성하지 않는다. Health100점과 DNS부분 측정/TCP작은 표본은 함께 보존한다. 녹색/빨간색은 거래 가격 상승·하락이 아니라 실제 NetDoctor 상태 의미로 사용한다. 숫자 Threshold나 판정 로직을 UI에 추가하지 않았다.
+
+### 27.4 검증 결과
+
+- 기존 Frontend3개 + 신규 수신 시각 경계1개 = **4/4 테스트 통과**. 로컬 Vite8.4.0 build 및 Docker `npm ci && npm run build` 성공.
+- Firefox/geckodriver 실제 화면에서 API 키 연결, 실제 Agent, 개요6차트/6지표, 감점 펼치기, 이력7차트, 표 상세/수집기, #34 v1↔v1.1 선택·측정 유지, AI4영역, 테마, 새로고침/오류 상태를 확인했다.
+- 1600px/1024px 및 실제390px iframe viewport에서 문서 가로 넘침이 없었다. Firefox의 최소 창 폭500px 제한 때문에 모바일은 테스트 안의390px iframe으로 확인했으며 운영 코드에 iframe을 추가하지 않았다.
+- Loading/Empty는 브라우저 메모리 안에서만 GET 응답을 지연하거나 빈 목록으로 대체해 검증했다. 실제 측정처럼 저장·캡처하지 않고 운영 DB 쓰기를 하지 않았다. 잘못된 키는 실제401 응답으로 Error/stale 안내를 검사했다.
+- 내부 Frontend/정적 JS·CSS/기존 API proxy/Backend health 모두HTTP200. 외부 `https://ikeawolfr.duckdns.org:30001/NetDoctorServer/`는 TLS 검증 성공 및 비인증401로 기존 보호를 유지한다. Caddy 로그인 후 외부 브라우저는 별도 미검증이다.
+- Backend/DB 시작 시각과 보호된 데이터 해시, Backend·Rule·AI·Score 코드 SHA256 및 사용자가 수정한 Compose SHA256이 동일했다. Frontend 소스/정적 이미지 외 서비스 설정 변경 없음.
+
+캡처는 `reports/screenshots/dashboard-before-binance.png`, `dashboard-binance-overview.png`, `dashboard-binance-diagnosis.png`, `dashboard-binance-mobile.png`이다. 실제 조회 데이터로 촬영했고 연결 키 입력은 접거나 숨겨 비밀값을 노출하지 않았다. 전후 비교·발표 준비에 사용할 수 있다.
+
+### 27.5 발견 문제와 해결·남은 한계
+
+초기 자동화에서는 차트 ResizeObserver 갱신 전 순간 가로 크기를 검사해 실패했다. 실제 크기가 안정된 후 검사하도록 수정했고, Firefox 최소 창 폭은 실제390px iframe 검증으로 분리했다. 비밀번호 입력 복원에서 WebDriver 키 입력과 React controlled input 차이로 테스트가 실패하여, 오류 상태 검사 후 정상 sessionStorage로 reload해 남은 상태 검사를 수행하도록 테스트를 정리했다. 사용자 데이터나 API 인증 정책을 변경하지 않았다.
+
+빌드에서 기존 Vite/source-map-js의 high 경고2건을 확인했다. 공식 [source-map-js advisory](https://github.com/advisories/GHSA-68fv-2mgg-jv7q) 및 [Vite advisory](https://github.com/advisories/GHSA-rq7h-c2jc-7f22)를 검토한 뒤 같은 Vite8 계열에서 lockfile을 갱신했다. Vite8.3.1→8.4.0, source-map-js1.2.4 및 관련 빌드 의존성으로 업데이트하여 **npm audit0건**을 확인했다. React19.3.0/Bklit 및 API 계약은 유지했고 새 UI 라이브러리는 추가하지 않았다.
+
+약558kB 단일 JS 청크 크기 경고와 Compose의 buildx/Bake fallback 경고는 남는다. Frontend는 production Nginx 정적 배포이며 Vite 개발 서버를 공개하지 않았다. 이번에 번들 전면 분할, heartbeat/자동 새로고침, 실험 라벨, 새로운 Score/AI 정책, 생성 이미지/스토리 영상은 추가하지 않았다.
+
+완료 판정: 발표용 Frontend 전면 개편·기능 보존·빌드·실제 브라우저 회귀·Frontend 단독 배포 완료. 외부 인증 후 최종 사용자 화면은 사용자가 확인하면 된다. 복구는 보존 Frontend 이미지를 재태그하여 `docker compose up -d --no-deps frontend`로 수행하며 DB restore/전체 Compose down은 필요 없다.

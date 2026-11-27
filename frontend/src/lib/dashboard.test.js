@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chartPoints, metricStatus, previousChange } from './dashboard.js';
+import { chartPoints, isRecentContact, metricStatus, previousChange } from './dashboard.js';
 
 test('missing DNS stays missing; real zero loss remains a plotted value', () => {
   const rows = [
@@ -22,4 +22,12 @@ test('score history plots only stored scores, including real zero', () => {
     { id: 23, timestamp: '2026-09-28T10:02:00Z', health_score: { overall: { score: 0 } } },
   ];
   assert.deepEqual(chartPoints(rows, 'health_score.overall.score').map(point => point.value), [100, 0]);
+});
+
+test('agent recency never treats missing, invalid or future timestamps as online', () => {
+  const now = Date.parse('2026-11-27T12:00:00Z');
+  assert.equal(isRecentContact('2026-11-27T11:59:00Z', now), true);
+  for (const timestamp of [null, undefined, 'invalid', '2026-11-27T12:01:00Z', '2026-11-27T11:55:00Z']) {
+    assert.equal(isRecentContact(timestamp, now), false);
+  }
 });

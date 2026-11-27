@@ -1,5 +1,10 @@
 export const isNumber = value => typeof value === 'number' && Number.isFinite(value);
 
+export function isRecentContact(timestamp, now = Date.now()) {
+  const elapsed = now - new Date(timestamp).getTime();
+  return timestamp != null && Number.isFinite(elapsed) && elapsed >= 0 && elapsed < 300000;
+}
+
 export const metricValue = (measurement, path) =>
   path.split('.').reduce((value, key) => value?.[key], path.startsWith('health_score.') ? measurement : measurement?.metrics);
 
