@@ -1,0 +1,315 @@
+{
+  "measurement_id": 52,
+  "db_api_layer_equal": true,
+  "link": {
+    "contract_version": "link-layer-v1",
+    "interface": "enp1s0",
+    "status": "ok",
+    "sample_started_at": "2026-11-29T17:48:40.026508Z",
+    "sample_finished_at": "2026-11-29T17:49:21.161544Z",
+    "duration_seconds": 41.13504068800012,
+    "carrier": true,
+    "operstate": "up",
+    "speed_mbps": 100.0,
+    "duplex": "full",
+    "counters_before": {
+      "rx_packets": 61701,
+      "tx_packets": 73799,
+      "rx_errors": 0,
+      "tx_errors": 0,
+      "rx_dropped": 0,
+      "tx_dropped": 0
+    },
+    "counters_after": {
+      "rx_packets": 63382,
+      "tx_packets": 76569,
+      "rx_errors": 0,
+      "tx_errors": 0,
+      "rx_dropped": 0,
+      "tx_dropped": 0
+    },
+    "counters_delta": {
+      "rx_packets": 1681,
+      "tx_packets": 2770,
+      "rx_errors": 0,
+      "tx_errors": 0,
+      "rx_dropped": 0,
+      "tx_dropped": 0
+    },
+    "counter_interval_valid": true,
+    "counter_invalid_reason": null
+  },
+  "layers": [
+    {
+      "layer_number": 1,
+      "layer_name": "물리 / Physical",
+      "tcp_ip_layer": "Network Access",
+      "assessment_status": "NO_VIOLATION",
+      "data_quality": "complete",
+      "assessment_basis": [
+        "측정 시점 Carrier와 operstate에서 down 징후가 관측되지 않았습니다. 링크 전체 성능의 정상 확증이 아닙니다."
+      ],
+      "observed_evidence": [
+        {
+          "path": "metrics.link_layer.carrier",
+          "value": true,
+          "unit": "",
+          "scope": "physical_link"
+        },
+        {
+          "path": "metrics.link_layer.duplex",
+          "value": "full",
+          "unit": "",
+          "scope": "physical_link"
+        },
+        {
+          "path": "metrics.link_layer.duration_seconds",
+          "value": 41.13504068800012,
+          "unit": "s",
+          "scope": "link_sample"
+        },
+        {
+          "path": "metrics.link_layer.interface",
+          "value": "enp1s0",
+          "unit": "",
+          "scope": "link_sample"
+        },
+        {
+          "path": "metrics.link_layer.operstate",
+          "value": "up",
+          "unit": "",
+          "scope": "physical_link"
+        },
+        {
+          "path": "metrics.link_layer.sample_finished_at",
+          "value": "2026-11-29T17:49:21.161544Z",
+          "unit": "",
+          "scope": "link_sample"
+        },
+        {
+          "path": "metrics.link_layer.sample_started_at",
+          "value": "2026-11-29T17:48:40.026508Z",
+          "unit": "",
+          "scope": "link_sample"
+        },
+        {
+          "path": "metrics.link_layer.speed_mbps",
+          "value": 100.0,
+          "unit": "Mbps",
+          "scope": "physical_link"
+        },
+        {
+          "path": "metrics.link_layer.status",
+          "value": "ok",
+          "unit": "",
+          "scope": "link_sample"
+        }
+      ],
+      "related_rule_codes": [],
+      "limitations": [
+        "100Mbps 또는 half duplex라는 값만으로 성능 장애를 판정하지 않습니다.",
+        "Full duplex만으로 링크 전체가 정상이라고 단정하지 않습니다."
+      ],
+      "recommended_checks": [
+        "관측 시각의 Interface/Carrier/협상 상태와 호스트 설정·포트 상태를 함께 확인하세요."
+      ]
+    },
+    {
+      "layer_number": 2,
+      "layer_name": "데이터 링크 / Data Link",
+      "tcp_ip_layer": "Network Access",
+      "assessment_status": "NO_VIOLATION",
+      "data_quality": "complete",
+      "assessment_basis": [
+        "유효 구간의 RX/TX errors/drops 증가가 관측되지 않았습니다. 누적 Counter의 과거 오류를 현재 장애로 해석하지 않습니다."
+      ],
+      "observed_evidence": [
+        {
+          "path": "metrics.link_layer.counter_interval_valid",
+          "value": true,
+          "unit": "",
+          "scope": "link_counters"
+        },
+        {
+          "path": "metrics.link_layer.counter_invalid_reason",
+          "value": null,
+          "unit": "",
+          "scope": "link_counters"
+        },
+        {
+          "path": "metrics.link_layer.counters_after",
+          "value": {
+            "rx_packets": 63382,
+            "tx_packets": 76569,
+            "rx_errors": 0,
+            "tx_errors": 0,
+            "rx_dropped": 0,
+            "tx_dropped": 0
+          },
+          "unit": "",
+          "scope": "link_counters"
+        },
+        {
+          "path": "metrics.link_layer.counters_before",
+          "value": {
+            "rx_packets": 61701,
+            "tx_packets": 73799,
+            "rx_errors": 0,
+            "tx_errors": 0,
+            "rx_dropped": 0,
+            "tx_dropped": 0
+          },
+          "unit": "",
+          "scope": "link_counters"
+        },
+        {
+          "path": "metrics.link_layer.counters_delta",
+          "value": {
+            "rx_packets": 1681,
+            "tx_packets": 2770,
+            "rx_errors": 0,
+            "tx_errors": 0,
+            "rx_dropped": 0,
+            "tx_dropped": 0
+          },
+          "unit": "",
+          "scope": "link_counters"
+        },
+        {
+          "path": "metrics.link_layer.duration_seconds",
+          "value": 41.13504068800012,
+          "unit": "s",
+          "scope": "link_sample"
+        },
+        {
+          "path": "metrics.link_layer.interface",
+          "value": "enp1s0",
+          "unit": "",
+          "scope": "link_sample"
+        },
+        {
+          "path": "metrics.link_layer.sample_finished_at",
+          "value": "2026-11-29T17:49:21.161544Z",
+          "unit": "",
+          "scope": "link_sample"
+        },
+        {
+          "path": "metrics.link_layer.sample_started_at",
+          "value": "2026-11-29T17:48:40.026508Z",
+          "unit": "",
+          "scope": "link_sample"
+        },
+        {
+          "path": "metrics.link_layer.status",
+          "value": "ok",
+          "unit": "",
+          "scope": "link_sample"
+        }
+      ],
+      "related_rule_codes": [],
+      "limitations": [
+        "오류/drop 증가는 netdev Counter 관측이며 케이블 손상, 패킷 손실률 또는 특정 계층의 원인을 확정하지 않습니다."
+      ],
+      "recommended_checks": [
+        "같은 Interface의 유효 구간, 카운터 초기화 여부, 드라이버/큐/호스트 처리 상황을 확인하세요."
+      ]
+    }
+  ],
+  "passive_sample": 26,
+  "controlled_sample": 240,
+  "dns": {
+    "cloudflare_ms": null,
+    "google_ms": 61.0,
+    "query_success": {
+      "cloudflare": false,
+      "google": true,
+      "system": true
+    },
+    "resolved_ip": "172.66.147.243",
+    "resolver_results": {
+      "cloudflare": {
+        "rcode": null,
+        "status": "connection_refused",
+        "transport": "udp"
+      },
+      "google": {
+        "rcode": "NOERROR",
+        "status": "ok",
+        "transport": "udp"
+      },
+      "system": {
+        "rcode": "NOERROR",
+        "status": "ok",
+        "transport": "udp"
+      }
+    },
+    "system_ms": 27.0
+  },
+  "health": {
+    "score": 100.0,
+    "severity": "normal",
+    "base_severity": "normal",
+    "status": "normal",
+    "guard_triggered": [],
+    "guard_reason": null,
+    "available": true,
+    "coverage": 0.95,
+    "included_weight": 1.0,
+    "quality": "low_confidence",
+    "notes": [
+      "측정 범위/표본 제한이 있습니다. 점수는 수집된 지표에 대한 평가입니다.",
+      "작은 표본 Category가 있어 Overall 해석 신뢰도가 낮습니다."
+    ]
+  },
+  "existing_rule": {
+    "severity": "normal",
+    "findings": [],
+    "triggered_rules": []
+  },
+  "existing_ai": {
+    "available": true,
+    "severity": "normal",
+    "primary_cause": "규칙 기준에서 뚜렷한 장애 징후가 확인되지 않았습니다.",
+    "confidence": "MEDIUM",
+    "measured_facts": [
+      "gateway_ping.min_rtt_ms=0.227",
+      "gateway_ping.avg_rtt_ms=0.374",
+      "gateway_ping.max_rtt_ms=0.47",
+      "gateway_ping.packet_loss_pct=0.0",
+      "gateway_ping.jitter_ms=0.085",
+      "internet_ping.min_rtt_ms=0.409",
+      "internet_ping.avg_rtt_ms=0.75",
+      "internet_ping.max_rtt_ms=2.47",
+      "internet_ping.packet_loss_pct=0.0",
+      "internet_ping.jitter_ms=0.32",
+      "dns.system_ms=27.0",
+      "dns.google_ms=61.0",
+      "dns.resolved_ip=172.66.147.243",
+      "traceroute.hop_count=12",
+      "http.dns_ms=26.4",
+      "http.connect_ms=110.06",
+      "http.tls_ms=103.575",
+      "http.ttfb_ms=300.274",
+      "http.total_ms=300.933",
+      "http.status_code=200",
+      "tcp.captured_packets=26",
+      "tcp.retransmissions=0",
+      "tcp.retransmission_pct=0.0",
+      "tcp.duplicate_ack=0",
+      "tcp.rst=0",
+      "tcp.zero_window=0"
+    ],
+    "rule_findings": [],
+    "hypotheses": [
+      "DNS 응답 시간 변동이 있을 수 있습니다."
+    ],
+    "impact": "현재 네트워크 상태는 정상이며, 사용자에게 직접적인 영향은",
+    "recommendations": [
+      "현재 상태를 유지하며 주기적으로 다시 측정하세요."
+    ],
+    "additional_checks": [],
+    "model": "qwen3.5:4b-q4_K_M",
+    "error": null
+  },
+  "browser": "reports/ai_finalization_browser_before.json"
+}

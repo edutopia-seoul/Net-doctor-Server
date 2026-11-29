@@ -1,0 +1,27 @@
+[
+  {
+    "measurement_id": null,
+    "label": "JITTER_HIGH-01",
+    "generation_source_commit": "64fbb0d",
+    "all_attempt_payloads_equal": true,
+    "validator_source_identical": false,
+    "validation_outcome_unchanged": true,
+    "request_sha256": [
+      "7557dc81419370227160be67c8dbe5625b9a8f0bb63423f18f98bc61a5e9e8ab",
+      "6c757dacf766701af4a88eaee93a366564e062c2f9d6a318d5ac6212b23e86ba"
+    ],
+    "new_llm_calls": 0
+  },
+  {
+    "measurement_id": null,
+    "label": "BANDWIDTH-01",
+    "generation_source_commit": "64fbb0d",
+    "all_attempt_payloads_equal": true,
+    "validator_source_identical": false,
+    "validation_outcome_unchanged": true,
+    "request_sha256": [
+      "f22b3504919377d02515d849dff0434ba726b4c1a6b7c57a483ae0f3ec292b8a"
+    ],
+    "new_llm_calls": 0
+  }
+]

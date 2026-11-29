@@ -1,0 +1,23 @@
+{
+  "errors": [],
+  "requests": [
+    {
+      "url": "./api/v1/agents",
+      "method": "GET"
+    },
+    {
+      "url": "./api/v1/diagnoses?limit=200&score_version=health-score-v1.1",
+      "method": "GET"
+    },
+    {
+      "url": "./api/v1/agents/549dc09b-4438-4e02-ad3b-2e70c4110b95/history?limit=100&score_version=health-score-v1.1",
+      "method": "GET"
+    },
+    {
+      "url": "./api/v1/measurements/52/network-layers?policy_version=network-layer-v1.1",
+      "method": "GET"
+    }
+  ],
+  "real_measurement_id": 52,
+  "stage": "before"
+}

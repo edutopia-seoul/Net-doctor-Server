@@ -1,0 +1,113 @@
+[
+  {
+    "measurement_id": 22,
+    "label": "Measurement-22",
+    "generation_source_commit": "a89cfbb",
+    "all_attempt_payloads_equal": true,
+    "validator_source_identical": false,
+    "validation_outcome_unchanged": true,
+    "request_sha256": [
+      "aa79844f2023b106c945f8924d5196090d91f2b38f07940b1eb7271bf3ab3ac1"
+    ],
+    "new_llm_calls": 0
+  },
+  {
+    "measurement_id": 26,
+    "label": "Measurement-26",
+    "generation_source_commit": "a89cfbb",
+    "all_attempt_payloads_equal": true,
+    "validator_source_identical": false,
+    "validation_outcome_unchanged": true,
+    "request_sha256": [
+      "33f0bd1eac7f42c7ae046e6614b9c41aeaf815542f17e4ec0ebf4211bda056c0",
+      "14e4468e1d52cb963701d6aa332ea2af6e3cbc4465ea80097e7e05a7d1dd2473"
+    ],
+    "new_llm_calls": 0
+  },
+  {
+    "measurement_id": 31,
+    "label": "Measurement-31",
+    "generation_source_commit": "a89cfbb",
+    "all_attempt_payloads_equal": true,
+    "validator_source_identical": false,
+    "validation_outcome_unchanged": true,
+    "request_sha256": [
+      "a77668fd8af964c5cd77ad112fdcc81406561c1a645321c43c9609b76cb9cf06",
+      "eccd745c25bb305b85ab45d38171e7bc2d7604cad69f2029201ac3d1ecf6edc1"
+    ],
+    "new_llm_calls": 0
+  },
+  {
+    "measurement_id": 36,
+    "label": "Measurement-36",
+    "generation_source_commit": "a89cfbb",
+    "all_attempt_payloads_equal": true,
+    "validator_source_identical": false,
+    "validation_outcome_unchanged": true,
+    "request_sha256": [
+      "adffc02f47b616399103188f30f3c49e0c77f89d1e2d53fd2c34cc66885b3464"
+    ],
+    "new_llm_calls": 0
+  },
+  {
+    "measurement_id": 43,
+    "label": "Measurement-43",
+    "generation_source_commit": "a89cfbb",
+    "all_attempt_payloads_equal": true,
+    "validator_source_identical": false,
+    "validation_outcome_unchanged": true,
+    "request_sha256": [
+      "44e03f3f3f761e78f6a34ece7ac02e91f7b707f4cdc33b157549dffd8231928f"
+    ],
+    "new_llm_calls": 0
+  },
+  {
+    "measurement_id": 45,
+    "label": "Measurement-45",
+    "generation_source_commit": "a89cfbb",
+    "all_attempt_payloads_equal": true,
+    "validator_source_identical": false,
+    "validation_outcome_unchanged": true,
+    "request_sha256": [
+      "63814af16d7c78dea835e4d30d2f95bb807c5bf75af31a7a8ef8a3e150567793"
+    ],
+    "new_llm_calls": 0
+  },
+  {
+    "measurement_id": 48,
+    "label": "Measurement-48",
+    "generation_source_commit": "a89cfbb",
+    "all_attempt_payloads_equal": true,
+    "validator_source_identical": false,
+    "validation_outcome_unchanged": true,
+    "request_sha256": [
+      "9e7774d9f5f321416f9ca10e981c75704ebe11f2d5694b6144836541167920e3",
+      "e5020ee9d785fa53273afb12cbc06760b6edca8ef21b0d961086d5cc8987853c"
+    ],
+    "new_llm_calls": 0
+  },
+  {
+    "measurement_id": 51,
+    "label": "Measurement-51",
+    "generation_source_commit": "a89cfbb",
+    "all_attempt_payloads_equal": true,
+    "validator_source_identical": false,
+    "validation_outcome_unchanged": true,
+    "request_sha256": [
+      "6baf95738ba08621bb43ebd77f6367245a9b0074f8ecc99959e2d3303b12a9f0"
+    ],
+    "new_llm_calls": 0
+  },
+  {
+    "measurement_id": 52,
+    "label": "Measurement-52",
+    "generation_source_commit": "a89cfbb",
+    "all_attempt_payloads_equal": true,
+    "validator_source_identical": false,
+    "validation_outcome_unchanged": true,
+    "request_sha256": [
+      "b065b1ae3fa8622e61d8522d9623ac3257835d0c601730060279cf65994a3271"
+    ],
+    "new_llm_calls": 0
+  }
+]

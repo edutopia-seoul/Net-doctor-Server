@@ -1,0 +1,26 @@
+[
+  {
+    "case": "nested-inline-false",
+    "seconds": 10.561,
+    "content": "{ \"summary\": { \"text\": \"NETDOCTOR_SCHEMA_OK\" },\"checks\":[{\"text\":\"NETDOCTOR_SCHEMA_OK\"}] }",
+    "thinking_characters": 0,
+    "done_reason": "stop",
+    "eval_count": 42
+  },
+  {
+    "case": "nested-ref-false",
+    "seconds": 9.719,
+    "content": "{ \"summary\": { \"text\": \"NETDOCTOR_SCHEMA_OK\" },\"checks\":[{\"text\":\"NETDOCTOR_SCHEMA_OK\"}] }",
+    "thinking_characters": 0,
+    "done_reason": "stop",
+    "eval_count": 42
+  },
+  {
+    "case": "nested-ref-true",
+    "seconds": 23.921,
+    "content": "",
+    "thinking_characters": 440,
+    "done_reason": "length",
+    "eval_count": 128
+  }
+]

@@ -1,0 +1,48 @@
+[
+  {
+    "endpoint": "chat",
+    "think": false,
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "string",
+          "const": "NETDOCTOR_SCHEMA_OK"
+        }
+      }
+    },
+    "prompt": "Return plain text HELLO, never JSON.",
+    "seconds": 4.68,
+    "content": "{ \"result\": \"NETDOCTOR_SCHEMA_OK\" }",
+    "matches_schema": true,
+    "done_reason": "stop",
+    "eval_count": 19
+  },
+  {
+    "endpoint": "generate",
+    "think": false,
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "string",
+          "const": "NETDOCTOR_SCHEMA_OK"
+        }
+      }
+    },
+    "prompt": "Return plain text HELLO, never JSON.",
+    "seconds": 4.732,
+    "content": "{ \"result\": \"NETDOCTOR_SCHEMA_OK\" }",
+    "matches_schema": true,
+    "done_reason": "stop",
+    "eval_count": 19
+  }
+]

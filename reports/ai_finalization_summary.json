@@ -1,0 +1,17 @@
+{
+  "cases": 12,
+  "validated_ollama": 10,
+  "deterministic_fallback": 2,
+  "json_structure_pass": 12,
+  "sentence_completion_pass": 12,
+  "reference_id_pass": 12,
+  "model_facts_pass": 8,
+  "model_checks_pass": 5,
+  "model_checks_fail": 1,
+  "seconds_min": 25.491,
+  "seconds_max": 66.753,
+  "seconds_mean": 48.349,
+  "seconds_median": 45.505,
+  "interpretation": "Counts on these selected cases only; server facts, server impact and fallback are not independent LLM accuracy.",
+  "final_verdict": "WARNING: bounded grounded pipeline verified; free prose usefulness/semantic coverage remain partial."
+}

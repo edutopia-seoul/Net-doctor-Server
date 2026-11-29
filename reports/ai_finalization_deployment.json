@@ -1,0 +1,36 @@
+{
+  "checked_at": "2026-11-30T04:02:54.597361+09:00",
+  "source_commit": "b0e1823f179d5a77c270034f1a2281f198ba1b1b",
+  "services": {
+    "backend": {
+      "container_id": "6dab2fc77e74e1f9b25564d7b2ae6c1ebecd133b5f0afcb5e833240a2d894373",
+      "image": "sha256:8cac337a88a0e0863109cd49a3ffb7df7c3318c19eb2e2f987aa36fa270b1d48",
+      "status": "running",
+      "restart_count": 0,
+      "started_at": "2026-11-29T19:01:17.881299576Z",
+      "network_mode": "host"
+    },
+    "frontend": {
+      "container_id": "ef4f7de7affa5db7cc65491dd1ca73eb0058b15faf552d5b193006560089f8ad",
+      "image": "sha256:c95f21761bd574581c4420ee7af76b0d5d978a54c41bc7aaddcbf55b4257ff0b",
+      "status": "running",
+      "restart_count": 0,
+      "started_at": "2026-11-29T19:01:18.054638264Z",
+      "network_mode": "host"
+    },
+    "postgres": {
+      "container_id": "ba761acc3b1fae87d8db8a903b7dccf5f7cbd2e1d4c9afef55208e2431fb36d6",
+      "image": "sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777",
+      "status": "running",
+      "restart_count": 0,
+      "started_at": "2026-11-27T02:22:36.8516326Z",
+      "network_mode": "netdoctor-server_default"
+    }
+  },
+  "tests": {
+    "backend": 367,
+    "image_python312": 367,
+    "isolated_postgres": 154,
+    "frontend": 19
+  }
+}

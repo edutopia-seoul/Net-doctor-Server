@@ -1,0 +1,729 @@
+{
+  "endpoint": "/api/generate",
+  "error": "unfinished_generation",
+  "responses": [
+    {
+      "model": "qwen3.5:4b-q4_K_M",
+      "created_at": "2026-11-29T18:32:29.950565919Z",
+      "response": "{\n  \"summary\": {\n    \"text\": \"게이트웨이와 인터넷 핑은 정상적이지만 DNS는 일부 쿼리가 실패했습니다.\",\n    \"evidence_ids\": [\n      \"metrics.gateway_ping\",\n      \"metrics.internet_ping\",\n      \"metrics.dns\"\n    ]\n  },\n  \"possible_causes\": [],\n  \"impact\": {\n    \"text\": \"현재 자료만으로 실제 사용자 영향이나 장애 위치를 확정할 수 없습니다.\",\n    \"evidence_ids\": [\n      \"measurement_scope\"\n    ]\n  },\n  \"recommended_checks\": []\n}\n\n```json\n{\n  \"summary\": {\n    \"text\": \"게이트웨이와 인터넷 핑은 정상적이지만 DNS 는 일부 쿼리가 실패했습니다.\",\n    \"evidence_ids\": [\n      \"metrics.gateway_ping\",\n      \"metrics.internet_ping\",\n      \"metrics.dns\"\n    ]\n  },\n  \"possible_causes\": [],\n  \"impact\": {\n    \"text\": \"현재 자료만으로 실제 사용자 영향이나 장애 위치를 확정할 수 없습니다.\",\n    \"evidence_ids\": [\n      \"measurement_scope\"\n    ]\n  },\n  \"recommended_checks\": []\n}\n```\n\n**Correction Note:** The previous output had a syntax error in the JSON structure (missing closing brace for `summary`). Here is the corrected valid JSON.\n\n{\n  \"summary\": {\n    \"text\": \"게이트웨이와 인터넷 핑은 정상적이지만 DNS 는 일부 쿼리가 실패했습니다.\",\n    \"evidence_ids\": [\n      \"metrics.gateway_ping\",\n      \"metrics.internet_ping\",\n      \"metrics.dns\"\n    ]\n  },\n  \"possible_causes\": [],\n  \"impact\": {\n    \"text\": \"현재 자료만으로 실제 사용자 영향이나 장애 위치를 확정할 수 없습니다.\",\n    \"evidence_ids\": [",
+      "done": true,
+      "done_reason": "length",
+      "total_duration": 83319093734,
+      "load_duration": 374971226,
+      "prompt_eval_count": 2688,
+      "prompt_eval_duration": 6423184000,
+      "eval_count": 420,
+      "eval_duration": 76504294000,
+      "message": {
+        "content": "{\n  \"summary\": {\n    \"text\": \"게이트웨이와 인터넷 핑은 정상적이지만 DNS는 일부 쿼리가 실패했습니다.\",\n    \"evidence_ids\": [\n      \"metrics.gateway_ping\",\n      \"metrics.internet_ping\",\n      \"metrics.dns\"\n    ]\n  },\n  \"possible_causes\": [],\n  \"impact\": {\n    \"text\": \"현재 자료만으로 실제 사용자 영향이나 장애 위치를 확정할 수 없습니다.\",\n    \"evidence_ids\": [\n      \"measurement_scope\"\n    ]\n  },\n  \"recommended_checks\": []\n}\n\n```json\n{\n  \"summary\": {\n    \"text\": \"게이트웨이와 인터넷 핑은 정상적이지만 DNS 는 일부 쿼리가 실패했습니다.\",\n    \"evidence_ids\": [\n      \"metrics.gateway_ping\",\n      \"metrics.internet_ping\",\n      \"metrics.dns\"\n    ]\n  },\n  \"possible_causes\": [],\n  \"impact\": {\n    \"text\": \"현재 자료만으로 실제 사용자 영향이나 장애 위치를 확정할 수 없습니다.\",\n    \"evidence_ids\": [\n      \"measurement_scope\"\n    ]\n  },\n  \"recommended_checks\": []\n}\n```\n\n**Correction Note:** The previous output had a syntax error in the JSON structure (missing closing brace for `summary`). Here is the corrected valid JSON.\n\n{\n  \"summary\": {\n    \"text\": \"게이트웨이와 인터넷 핑은 정상적이지만 DNS 는 일부 쿼리가 실패했습니다.\",\n    \"evidence_ids\": [\n      \"metrics.gateway_ping\",\n      \"metrics.internet_ping\",\n      \"metrics.dns\"\n    ]\n  },\n  \"possible_causes\": [],\n  \"impact\": {\n    \"text\": \"현재 자료만으로 실제 사용자 영향이나 장애 위치를 확정할 수 없습니다.\",\n    \"evidence_ids\": ["
+      }
+    }
+  ],
+  "result": {
+    "severity": "normal",
+    "primary_cause": "규칙 기준에서 뚜렷한 장애 징후가 확인되지 않았습니다.",
+    "confidence": "LOW",
+    "measured_facts": [
+      "dns.google_ms=64.0",
+      "dns.resolved_ip=172.66.147.243",
+      "dns.system_ms=1.0",
+      "gateway_ping.avg_rtt_ms=2.512",
+      "gateway_ping.jitter_ms=1.164",
+      "gateway_ping.max_rtt_ms=4.32",
+      "gateway_ping.min_rtt_ms=1.59",
+      "gateway_ping.packet_loss_pct=0.0",
+      "http.connect_ms=159.683",
+      "http.dns_ms=2.127",
+      "http.status_code=200",
+      "http.tls_ms=74.067",
+      "http.total_ms=298.537",
+      "http.ttfb_ms=298.385",
+      "internet_ping.avg_rtt_ms=2.682",
+      "internet_ping.jitter_ms=1.503",
+      "internet_ping.max_rtt_ms=6.7",
+      "internet_ping.min_rtt_ms=1.69",
+      "internet_ping.packet_loss_pct=0.0",
+      "tcp.captured_packets=27",
+      "tcp.duplicate_ack=1",
+      "tcp.retransmission_pct=0.0",
+      "tcp.retransmissions=0",
+      "tcp.rst=0",
+      "tcp.zero_window=0",
+      "traceroute.hop_count=12"
+    ],
+    "rule_findings": [],
+    "hypotheses": [],
+    "impact": "현재 자료만으로 사용자 영향이나 실제 장애 위치를 확정할 수 없습니다.",
+    "recommendations": [
+      "Resolver별 응답 상태와 연결 실패 유형을 나누어 확인하세요.",
+      "기존 패킷 분석과 통제 시험의 표본 범위를 구분하여 확인하세요.",
+      "성능 시험의 목표 전송률과 실제 수신 결과 및 평가 조건을 확인하세요."
+    ],
+    "additional_checks": [],
+    "explanation": {
+      "policy_version": "ai-diagnosis-v2",
+      "prompt_version": "ai-evidence-v2",
+      "source": "deterministic_fallback",
+      "summary": {
+        "text": "AI 설명을 검증하지 못해 서버의 측정 근거와 결정론적 분석을 제공합니다.",
+        "evidence_ids": [
+          "rule_engine"
+        ]
+      },
+      "observed_findings": [
+        {
+          "evidence_id": "measurement_scope",
+          "kind": "limitation",
+          "value": {
+            "scope": "agent_measurement",
+            "fault_location": "UNDETERMINED"
+          }
+        },
+        {
+          "evidence_id": "metrics.link_layer",
+          "kind": "measurement",
+          "value": null
+        },
+        {
+          "evidence_id": "metrics.gateway_ping",
+          "kind": "measurement",
+          "value": {
+            "avg_rtt_ms": 2.512,
+            "jitter_ms": 1.164,
+            "max_rtt_ms": 4.32,
+            "min_rtt_ms": 1.59,
+            "packet_loss_pct": 0.0
+          }
+        },
+        {
+          "evidence_id": "metrics.internet_ping",
+          "kind": "measurement",
+          "value": {
+            "avg_rtt_ms": 2.682,
+            "jitter_ms": 1.503,
+            "max_rtt_ms": 6.7,
+            "min_rtt_ms": 1.69,
+            "packet_loss_pct": 0.0
+          }
+        },
+        {
+          "evidence_id": "metrics.dns",
+          "kind": "measurement",
+          "value": {
+            "cloudflare_ms": null,
+            "google_ms": 64.0,
+            "resolved_ip": "172.66.147.243",
+            "system_ms": 1.0
+          }
+        },
+        {
+          "evidence_id": "metrics.traceroute",
+          "kind": "measurement",
+          "value": {
+            "hop_count": 12,
+            "hops": [
+              {
+                "address": "192.168.0.1",
+                "avg_rtt_ms": 4.553,
+                "hop": 1,
+                "timeout": false
+              },
+              {
+                "address": null,
+                "avg_rtt_ms": null,
+                "hop": 2,
+                "timeout": true
+              },
+              {
+                "address": null,
+                "avg_rtt_ms": null,
+                "hop": 3,
+                "timeout": true
+              },
+              {
+                "address": null,
+                "avg_rtt_ms": null,
+                "hop": 4,
+                "timeout": true
+              },
+              {
+                "address": null,
+                "avg_rtt_ms": null,
+                "hop": 5,
+                "timeout": true
+              },
+              {
+                "address": null,
+                "avg_rtt_ms": null,
+                "hop": 6,
+                "timeout": true
+              },
+              {
+                "address": null,
+                "avg_rtt_ms": null,
+                "hop": 7,
+                "timeout": true
+              },
+              {
+                "address": null,
+                "avg_rtt_ms": null,
+                "hop": 8,
+                "timeout": true
+              },
+              {
+                "address": null,
+                "avg_rtt_ms": null,
+                "hop": 9,
+                "timeout": true
+              },
+              {
+                "address": null,
+                "avg_rtt_ms": null,
+                "hop": 10,
+                "timeout": true
+              },
+              {
+                "address": null,
+                "avg_rtt_ms": null,
+                "hop": 11,
+                "timeout": true
+              },
+              {
+                "address": null,
+                "avg_rtt_ms": null,
+                "hop": 12,
+                "timeout": true
+              }
+            ],
+            "latency_jump_hop": null,
+            "latency_jump_ms": null
+          }
+        },
+        {
+          "evidence_id": "metrics.http",
+          "kind": "measurement",
+          "value": {
+            "connect_ms": 159.683,
+            "dns_ms": 2.127,
+            "status_code": 200,
+            "tls_ms": 74.067,
+            "total_ms": 298.537,
+            "ttfb_ms": 298.385
+          }
+        },
+        {
+          "evidence_id": "metrics.tcp",
+          "kind": "measurement",
+          "value": {
+            "captured_packets": 27,
+            "duplicate_ack": 1,
+            "retransmission_pct": 0.0,
+            "retransmissions": 0,
+            "rst": 0,
+            "zero_window": 0
+          }
+        },
+        {
+          "evidence_id": "metrics.tcp.controlled_probe",
+          "kind": "measurement",
+          "value": null
+        },
+        {
+          "evidence_id": "rule_engine",
+          "kind": "deterministic",
+          "value": {
+            "severity": "normal",
+            "triggered_rules": [],
+            "findings": []
+          }
+        },
+        {
+          "evidence_id": "health_score",
+          "kind": "deterministic",
+          "value": {
+            "categories": {
+              "dns": {
+                "available": true,
+                "coverage": 0.6667,
+                "deductions": [],
+                "evidence": {
+                  "dns.google_ms": 64.0,
+                  "dns.system_ms": 1.0
+                },
+                "low_sample": false,
+                "missing_metrics": [
+                  "dns.cloudflare_ms"
+                ],
+                "notes": [
+                  "dns 수집 상태: partial (성능 감점과 구분)",
+                  "결측·유효하지 않은 지표는 점수 입력에서 제외합니다."
+                ],
+                "quality": "partial",
+                "sample_size": null,
+                "score": 100.0,
+                "severity": "normal"
+              },
+              "http": {
+                "available": true,
+                "coverage": 1.0,
+                "deductions": [],
+                "evidence": {
+                  "http.connect_ms": 159.683,
+                  "http.status_code": 200.0,
+                  "http.tls_ms": 74.067,
+                  "http.total_ms": 298.537,
+                  "http.ttfb_ms": 298.385
+                },
+                "low_sample": false,
+                "missing_metrics": [],
+                "notes": [],
+                "quality": "complete",
+                "sample_size": null,
+                "score": 100.0,
+                "severity": "normal"
+              },
+              "internet": {
+                "available": true,
+                "coverage": 1.0,
+                "deductions": [],
+                "evidence": {
+                  "internet_ping.avg_rtt_ms": 2.682,
+                  "internet_ping.packet_loss_pct": 0.0
+                },
+                "low_sample": false,
+                "missing_metrics": [],
+                "notes": [],
+                "quality": "complete",
+                "sample_size": null,
+                "score": 100.0,
+                "severity": "normal"
+              },
+              "local": {
+                "available": true,
+                "coverage": 1.0,
+                "deductions": [],
+                "evidence": {
+                  "gateway_ping.avg_rtt_ms": 2.512,
+                  "gateway_ping.packet_loss_pct": 0.0
+                },
+                "low_sample": false,
+                "missing_metrics": [],
+                "notes": [],
+                "quality": "complete",
+                "sample_size": null,
+                "score": 100.0,
+                "severity": "normal"
+              },
+              "tcp": {
+                "available": true,
+                "coverage": 1.0,
+                "deductions": [],
+                "evidence": {
+                  "tcp.captured_packets": 27.0,
+                  "tcp.duplicate_ack": 1.0,
+                  "tcp.retransmission_pct": 0.0,
+                  "tcp.rst": 0.0,
+                  "tcp.zero_window": 0.0
+                },
+                "low_sample": true,
+                "missing_metrics": [],
+                "notes": [
+                  "TCP 유효 표본이 50개 미만이거나 확인되지 않아 해석 신뢰도가 낮습니다."
+                ],
+                "quality": "low_sample",
+                "sample_size": 27,
+                "score": 100.0,
+                "severity": "normal"
+              }
+            },
+            "config_hash": "96d12b4a02c4859be65fa65ffb56e1bcda6bd6d60f9098f75c75602380f71ed1",
+            "created_at": null,
+            "measurement_id": 22,
+            "overall": {
+              "available": true,
+              "base_severity": "normal",
+              "coverage": 0.95,
+              "guard_reason": null,
+              "guard_triggered": [],
+              "included_weight": 1.0,
+              "notes": [
+                "측정 범위/표본 제한이 있습니다. 점수는 수집된 지표에 대한 평가입니다.",
+                "작은 표본 Category가 있어 Overall 해석 신뢰도가 낮습니다."
+              ],
+              "quality": "low_confidence",
+              "score": 100.0,
+              "severity": "normal",
+              "status": "normal"
+            },
+            "score_version": "health-score-v1.1",
+            "top_causes": [],
+            "weights": {
+              "dns": 0.15,
+              "http": 0.2,
+              "internet": 0.25,
+              "local": 0.2,
+              "tcp": 0.2
+            }
+          }
+        },
+        {
+          "evidence_id": "performance.tcp",
+          "kind": "lab_evaluation",
+          "value": {
+            "mode": "LAB",
+            "policy_version": "iperf-lab-v1",
+            "execution_status": "unknown",
+            "quality": "partial",
+            "configured": {
+              "target_mbps": null,
+              "requested_duration_seconds": null,
+              "streams": null,
+              "target": null,
+              "port": null,
+              "direction": null,
+              "iperf_version": null
+            },
+            "observed": {
+              "sender_mbps": null,
+              "receiver_mbps": null,
+              "retransmits": null,
+              "duration_seconds": null
+            },
+            "derived": {
+              "receiver_target_ratio": null
+            },
+            "rules": [
+              {
+                "code": "IPERF_TCP_THROUGHPUT_BELOW_TARGET",
+                "state": "UNKNOWN_CONFIGURATION",
+                "value": null,
+                "unit": "ratio",
+                "threshold": {
+                  "operator": "<",
+                  "value": 0.9
+                },
+                "cause_group": "TCP_DELIVERY"
+              },
+              {
+                "code": "IPERF_TCP_RETRANSMITS_ELEVATED",
+                "state": "UNKNOWN_CONFIGURATION",
+                "value": null,
+                "unit": "count",
+                "threshold": {
+                  "operator": "disabled",
+                  "value": null
+                },
+                "cause_group": "TCP_RELIABILITY"
+              }
+            ]
+          }
+        },
+        {
+          "evidence_id": "performance.udp",
+          "kind": "lab_evaluation",
+          "value": {
+            "mode": "LAB",
+            "policy_version": "iperf-lab-v1",
+            "execution_status": "unknown",
+            "quality": "partial",
+            "configured": {
+              "target_mbps": null,
+              "requested_duration_seconds": null,
+              "streams": null,
+              "target": null,
+              "port": null,
+              "direction": null,
+              "iperf_version": null,
+              "datagram_bytes": null
+            },
+            "observed": {
+              "sender_mbps": null,
+              "receiver_mbps": null,
+              "jitter_ms": null,
+              "loss_pct": null,
+              "lost_packets": null,
+              "total_packets": null,
+              "receiver_packets": null,
+              "duration_seconds": null
+            },
+            "derived": {
+              "receiver_target_ratio": null
+            },
+            "rules": [
+              {
+                "code": "IPERF_UDP_THROUGHPUT_BELOW_TARGET",
+                "state": "UNKNOWN_CONFIGURATION",
+                "value": null,
+                "unit": "ratio",
+                "threshold": {
+                  "operator": "<",
+                  "value": 0.9
+                },
+                "cause_group": "UDP_DELIVERY"
+              },
+              {
+                "code": "IPERF_UDP_PACKET_LOSS_HIGH",
+                "state": "UNKNOWN_CONFIGURATION",
+                "value": null,
+                "unit": "%",
+                "threshold": {
+                  "operator": ">",
+                  "value": 3.0
+                },
+                "cause_group": "UDP_DELIVERY"
+              },
+              {
+                "code": "IPERF_UDP_JITTER_HIGH",
+                "state": "UNKNOWN_CONFIGURATION",
+                "value": null,
+                "unit": "ms",
+                "threshold": {
+                  "operator": ">",
+                  "value": 20.0
+                },
+                "cause_group": "UDP_DELAY_VARIATION"
+              }
+            ]
+          }
+        },
+        {
+          "evidence_id": "network_layers.L1",
+          "kind": "deterministic",
+          "value": {
+            "layer_number": 1,
+            "layer_name": "물리 / Physical",
+            "assessment_status": "INSUFFICIENT_DATA",
+            "data_quality": "unavailable",
+            "related_rule_codes": []
+          }
+        },
+        {
+          "evidence_id": "network_layers.L2",
+          "kind": "deterministic",
+          "value": {
+            "layer_number": 2,
+            "layer_name": "데이터 링크 / Data Link",
+            "assessment_status": "INSUFFICIENT_DATA",
+            "data_quality": "unavailable",
+            "related_rule_codes": []
+          }
+        },
+        {
+          "evidence_id": "network_layers.L3",
+          "kind": "deterministic",
+          "value": {
+            "layer_number": 3,
+            "layer_name": "네트워크 / Network",
+            "assessment_status": "NO_VIOLATION",
+            "data_quality": "partial",
+            "related_rule_codes": []
+          }
+        },
+        {
+          "evidence_id": "network_layers.L4",
+          "kind": "deterministic",
+          "value": {
+            "layer_number": 4,
+            "layer_name": "전송 / Transport",
+            "assessment_status": "NO_VIOLATION",
+            "data_quality": "low_sample",
+            "related_rule_codes": []
+          }
+        },
+        {
+          "evidence_id": "network_layers.L5",
+          "kind": "deterministic",
+          "value": {
+            "layer_number": 5,
+            "layer_name": "세션 / Session",
+            "assessment_status": "NOT_ASSESSED",
+            "data_quality": "not_assessed",
+            "related_rule_codes": []
+          }
+        },
+        {
+          "evidence_id": "network_layers.L6",
+          "kind": "deterministic",
+          "value": {
+            "layer_number": 6,
+            "layer_name": "표현 / Presentation",
+            "assessment_status": "NOT_ASSESSED",
+            "data_quality": "not_assessed",
+            "related_rule_codes": []
+          }
+        },
+        {
+          "evidence_id": "network_layers.L7",
+          "kind": "deterministic",
+          "value": {
+            "layer_number": 7,
+            "layer_name": "응용 / Application",
+            "assessment_status": "NO_VIOLATION",
+            "data_quality": "partial",
+            "related_rule_codes": []
+          }
+        },
+        {
+          "evidence_id": "collector_status",
+          "kind": "limitation",
+          "value": [
+            {
+              "message": "",
+              "name": "interface",
+              "status": "ok"
+            },
+            {
+              "message": "",
+              "name": "gateway_ping",
+              "status": "ok"
+            },
+            {
+              "message": "",
+              "name": "internet_ping",
+              "status": "ok"
+            },
+            {
+              "message": "some resolver queries failed",
+              "name": "dns",
+              "status": "partial"
+            },
+            {
+              "message": "",
+              "name": "traceroute",
+              "status": "ok"
+            },
+            {
+              "message": "",
+              "name": "http",
+              "status": "ok"
+            },
+            {
+              "message": "",
+              "name": "tshark",
+              "status": "ok"
+            },
+            {
+              "message": "not configured",
+              "name": "iperf3",
+              "status": "skipped"
+            }
+          ]
+        }
+      ],
+      "affected_layers": [
+        {
+          "layer_number": 1,
+          "layer_name": "물리 / Physical",
+          "assessment_status": "INSUFFICIENT_DATA",
+          "data_quality": "unavailable",
+          "related_rule_codes": []
+        },
+        {
+          "layer_number": 2,
+          "layer_name": "데이터 링크 / Data Link",
+          "assessment_status": "INSUFFICIENT_DATA",
+          "data_quality": "unavailable",
+          "related_rule_codes": []
+        },
+        {
+          "layer_number": 3,
+          "layer_name": "네트워크 / Network",
+          "assessment_status": "NO_VIOLATION",
+          "data_quality": "partial",
+          "related_rule_codes": []
+        },
+        {
+          "layer_number": 4,
+          "layer_name": "전송 / Transport",
+          "assessment_status": "NO_VIOLATION",
+          "data_quality": "low_sample",
+          "related_rule_codes": []
+        },
+        {
+          "layer_number": 5,
+          "layer_name": "세션 / Session",
+          "assessment_status": "NOT_ASSESSED",
+          "data_quality": "not_assessed",
+          "related_rule_codes": []
+        },
+        {
+          "layer_number": 6,
+          "layer_name": "표현 / Presentation",
+          "assessment_status": "NOT_ASSESSED",
+          "data_quality": "not_assessed",
+          "related_rule_codes": []
+        },
+        {
+          "layer_number": 7,
+          "layer_name": "응용 / Application",
+          "assessment_status": "NO_VIOLATION",
+          "data_quality": "partial",
+          "related_rule_codes": []
+        }
+      ],
+      "possible_causes": [],
+      "impact": {
+        "text": "현재 자료만으로 사용자 영향이나 실제 장애 위치를 확정할 수 없습니다.",
+        "evidence_ids": [
+          "measurement_scope"
+        ]
+      },
+      "recommended_checks": [
+        {
+          "text": "Resolver별 응답 상태와 연결 실패 유형을 나누어 확인하세요.",
+          "evidence_ids": [
+            "metrics.dns"
+          ]
+        },
+        {
+          "text": "기존 패킷 분석과 통제 시험의 표본 범위를 구분하여 확인하세요.",
+          "evidence_ids": [
+            "metrics.tcp",
+            "metrics.tcp.controlled_probe"
+          ]
+        },
+        {
+          "text": "성능 시험의 목표 전송률과 실제 수신 결과 및 평가 조건을 확인하세요.",
+          "evidence_ids": [
+            "performance.tcp",
+            "performance.udp"
+          ]
+        }
+      ],
+      "limitations": [
+        "평가된 관측 범위와 실제 장애 발생 위치는 다릅니다. 특정 장비나 ISP 원인은 확정되지 않았습니다.",
+        "L5/L6는 독립 측정이 없어 미평가이며 정상 판정이 아닙니다.",
+        "Health Score는 내부 종합 지표이며 만점도 전체 네트워크 정상이나 측정 완전성을 증명하지 않습니다.",
+        "기존 TShark, 통제 TCP Probe, 성능 시험의 표본과 재전송 통계는 서로 다른 측정입니다.",
+        "Collector dns: partial — 실패/미측정을 실제 손실이나 영으로 바꾸지 않습니다.",
+        "Collector iperf3: skipped — 실패/미측정을 실제 손실이나 영으로 바꾸지 않습니다.",
+        "측정 범위/표본 제한이 있습니다. 점수는 수집된 지표에 대한 평가입니다.",
+        "작은 표본 Category가 있어 Overall 해석 신뢰도가 낮습니다.",
+        "Health dns: quality=partial, coverage=0.6667, sample_size=None",
+        "Health tcp: quality=low_sample, coverage=1.0, sample_size=27"
+      ],
+      "confidence": "LOW",
+      "generation": {
+        "model": "qwen3.5:4b-q4_K_M",
+        "elapsed_seconds": 83.441,
+        "deadline_seconds": 120.0,
+        "context_length": 8192,
+        "max_output_tokens": 420,
+        "server_constrained_fields": [
+          "impact"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "done_reason": "length",
+            "eval_count": 420,
+            "prompt_eval_count": 2688,
+            "total_duration": 83319093734,
+            "valid": false,
+            "error": "unfinished_generation"
+          }
+        ]
+      }
+    }
+  }
+}

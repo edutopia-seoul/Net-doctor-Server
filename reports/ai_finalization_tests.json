@@ -1,0 +1,12 @@
+{
+  "tests": {
+    "backend": 367,
+    "image_python312": 367,
+    "isolated_postgres": 154,
+    "frontend": 19
+  },
+  "retained_backend_baseline": 333,
+  "retained_frontend_baseline": 16,
+  "isolated_postgres_removed": true,
+  "production_test_uploads": 0
+}

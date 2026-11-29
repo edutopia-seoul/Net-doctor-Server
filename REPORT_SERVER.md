@@ -1077,3 +1077,37 @@ Backend 기존270+신규63=**333 PASS**, 격리 SQLite와 실제 배포 Python3.
 **Server 수신·저장·계층 평가·화면 준비 PASS**. #51까지는 새 링크 실측이 없어 실제 SERVER-C가 계약을 구현해 전송한 뒤 원문/DB/API/UI 대조가 필요하다. Counter 증가의 원인 확정과 통계적/부하 성능 검증은 별개다. AI 확장·새 Score·추가 부하 시험은 수행하지 않았다.
 
 최종 운영DB 전후전체hash `20c4798959c4cfde9bbba7a7a470fb93d4def32f93602fe7a10744c2549a8403` 동일, Measurement50/Rule50/AI50/Score51/Agent3 보존을 확인했다. 기존 v1 엔진 및 Rule/AI/Score/LAB 소스·YAML hash, 미커밋 Compose/논문/실험 산출물도 동일하다. 배포 소스 hash와 LAN/localhost health·Dashboard200을 확인했고, 기존 두 보고서는 append-only로 검증했다.
+
+## 34. AI Diagnosis 최종 안정화 — 2026-11-30
+
+### 34.1 실제 #52 및 기존 문제 확인
+
+feature/link-layer-measurements/ee67c4a를 복구 태그 recovery/before-ai-finalization-20261130으로 보존하고 feature/ai-diagnosis-finalization에서 작업했다. #52 DB/API/실제 Firefox를 대조해 enp1s0/Carrier true/up/100Mbps/full, RX61701→63382(+1681), TX73799→76569(+2770), errors/drops증가0,41.135040688초, interval valid, L1/L2 NO_VIOLATION/complete를 확인했다. Rule normal/기존AI available/Score100 LOW_CONFIDENCE를 유지하며 TShark26과 별도 Probe240/연결20/20을 구분한다. DNS System27/Google61ms 성공, Cloudflare 연결거부/null이며 RCODE는 null이다.
+
+기존 AI의 문자열32자 제한은 실제 #52 impact를 문장 중간에서 끝냈다. done_reason=stop만으로 완결성을 판단할 수 없었다. 새 복잡한 근거 입력에서4096context가 prompt4030+출력66 또는4052+44로 소진되어 JSON도 잘렸다. 작은 JSON Schema 지원은 실제로 동작하므로 특정 Ollama 버그로 확정하지 않는다. 초기 traceroute 과대해석·인용 오류도 별도 실패 자료로 보존했다.
+
+### 34.2 ai-diagnosis-v2와 안전 경계
+
+실제 Measurement/원래 Rule/저장 Score 및 읽기 전용 LAB·network-layer-v1.1 결과에 evidence_id를 붙인다. AI는 설명만 생성하고 점수/상태/Threshold를 계산하지 않는다. 모델 qwen3.5:4b-q4_K_M·Ollama0.32.1을 유지하고 JSON Schema/필수 필드/참조/Unicode숫자/종료 사유/완결 문장/과대해석을 검증한다. 내부6필드 출력은 서버가 구형 호환 필드와 explanation으로 구성한다. 실측값·계층·한계·impact는 서버 구성과 AI 자유 서술을 구분한다.
+
+context8192/출력최대420/전체120초/최대2회로 제한하고, 검증 실패는 available=false·deterministic_fallback으로 명시한다. Measurement/Rule/Score가 먼저 저장되므로 AI 실패가 원본 저장을 막지 않는다. 미래 결과용 ai_explanations 보조 테이블만 추가하고 기존 AI는 덮어쓰지 않았다. POST /api/v1/measurements/{id}/ai-analysis는 인증된 비저장 분석이며 새/기존 Performance UI에서 요약·근거·계층·가설·점검·한계·출처를 구분한다. 새 AI 경로의 Frontend proxy read timeout만150초로 연결했다.
+
+### 34.3 대표 사례 평가와 남는 한계
+
+실제9건(#22/26/31/36/43/45/48/51/52) 및 격리LOSS/JITTER_HIGH/BANDWIDTH3건을 비저장 평가했다. 12건 중 Ollama설명 채택10, Fallback2(#26근거 불일치, LOSS수집하지 않은 UDP재전송 권고)다. 마지막 후보 JSON/문장완결/실제ID존재는 각각12 PASS지만 자유서술 사실8 PASS/4 PARTIAL, 권고5 PASS/6 PARTIAL/1 FAIL이다. 실패권고는 검증에서 거부했고 채택된 설명에도 부분적인 의미·초점 문제가 남는다. 서버 사실 보존을 AI 정확도로 집계하지 않는다. 가설은12건 모두 유보했으므로 원인 규명 성능을 주장하지 않는다.
+
+원래 호출시간25.491~66.753초/중앙45.505초다. 최종 보완 후 11건은 실제 저장 모델 원문과 입력 본문 동일성을 확인해 현재 검사기로 재검증했으며 새 추론은0회였다. LOSS는 새 비저장 호출했다. 실제 모델 출력과 재생된 서버 Fallback, 원래 추론시간과 재검증 시간을 구분한다. 마지막 실제 UI #52는 Ollama available/stored=false,30.237초/1회였다. 단일 정확도나 속도 개선율은 제시하지 않는다.
+
+### 34.4 테스트·배포·화면
+
+Backend 기존333+신규34=367 PASS, 배포Python3.12이미지367 PASS, 독립PostgreSQL16의 관련154 PASS, Frontend기존16+신규3=19 PASS/build성공이다. 임시DB/네트워크는 제거했고 운영 DB에 가짜 측정값을 삽입하지 않았다. 기존 API/Rule/Score/계층/LAB/결측/실패·Sidecar·Timeout/제한재시도/Fallback·구형 화면을 검증했다. lint명령 부재와 기존 bundle/deprecation경고는 남는다.
+
+실행 소스b0e1823을 Backend/Frontend만 --no-deps로 배포했고 관련 소스7개 hash 일치·localhost/LAN health와Dashboard200을 확인했다. 실제 Firefox에서 기존6개 화면·과거ID·#43/#45차이·#52 L1/L2·비저장AI·다크/라이트/500px·JS오류0을 확인했다. 외부 Caddy 인증세션은 이번 범위에서 별도 확인하지 않았다.
+
+### 34.5 원본 보존·산출물·판정
+
+마지막 UI 호출 후 Agent3/Measurement51/Rule51/기존AI51/Score52가 원본 전체와 동일하다. ID21~52 및 정책Snapshot 포함 canonical SHA256은3391af3abdee15d77c4c31d0505b79bbc9f3386c7db5d48058f0a3ffd0b91735로 같고 새 설명 테이블은0행이다. 보호소스10개/정책YAML4개, 기존미추적91개, 미커밋Compose/논문/실험·보고서 prefix를 유지했다. 원본manifest254+526항목 모두 checksum 통과다. PG/Ollama/iperf3/UFW/Caddy 설정은 변경하지 않았다.
+
+상세: AI_DIAGNOSIS_FINALIZATION.md. 발표표: reports/ai_before_after_comparison.csv, ai_validation_results.csv, ai_representative_cases.md. 평가원문/검토/proof/배포/보존: reports/ai_finalization_*.json, ai_narrative_review.json, ai_*_payload_equivalence.json. 화면: reports/screenshots/ai-finalization/. 비공개 복구 백업은 ~/.local/state/netdoctor/ai-finalization-*/에 있다.
+
+최종 WARNING: 근거·완결성 검증과 안전한Fallback은 확인했지만 자유서술의 의미적 인용/핵심권고·문체 및 수십초 응답은 한계다. 신규 Agent 자동 v2 Sidecar 저장은 격리테스트만 확인했으며 실제 업로드는 다음 통합 단계다. 신규 Collector/Score/LAB Threshold/부하시험은 수행하지 않았다.

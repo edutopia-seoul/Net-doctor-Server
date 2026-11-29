@@ -1,0 +1,153 @@
+[
+  {
+    "case": "length-pattern",
+    "schema": {
+      "$defs": {
+        "GroundedText": {
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "maxLength": 160,
+              "minLength": 8,
+              "title": "Text",
+              "type": "string",
+              "const": "NETDOCTOR_SCHEMA_OK",
+              "pattern": "^[^0-9]+$"
+            },
+            "evidence_ids": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "rule_engine"
+                ]
+              },
+              "maxItems": 4,
+              "minItems": 1,
+              "title": "Evidence Ids",
+              "type": "array"
+            }
+          },
+          "required": [
+            "text",
+            "evidence_ids"
+          ],
+          "title": "GroundedText",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "$ref": "#/$defs/GroundedText"
+        },
+        "possible_causes": {
+          "items": {
+            "$ref": "#/$defs/GroundedText"
+          },
+          "maxItems": 1,
+          "title": "Possible Causes",
+          "type": "array"
+        },
+        "impact": {
+          "$ref": "#/$defs/GroundedText"
+        },
+        "recommended_checks": {
+          "items": {
+            "$ref": "#/$defs/GroundedText"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Recommended Checks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "summary",
+        "possible_causes",
+        "impact",
+        "recommended_checks"
+      ],
+      "title": "NarrativeV2",
+      "type": "object"
+    },
+    "seconds": 31.669,
+    "content": "{ \"summary\": { \"text\": \"NETDOCTOR_SCHEMA_OK\", \"evidence_ids\": [ \"rule_engine\", \"rule_engine\", \"rule_engine\", \"rule_engine\" ] },\"possible_causes\":[],\"impact\":{\"text\":\"NETDOCTOR_SCHEMA_OK\",\"evidence_ids\":[\"rule_engine\",\"rule_engine\",\"rule_engine\"]},\"recommended_checks\": [ { \"text\": \"NETDOCTOR_SCHEMA_OK\", \"evidence_ids\": [\"rule_engine",
+    "done_reason": "length",
+    "eval_count": 128
+  },
+  {
+    "case": "length-no-pattern",
+    "schema": {
+      "$defs": {
+        "GroundedText": {
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "maxLength": 160,
+              "minLength": 8,
+              "title": "Text",
+              "type": "string",
+              "const": "NETDOCTOR_SCHEMA_OK"
+            },
+            "evidence_ids": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "rule_engine"
+                ]
+              },
+              "maxItems": 4,
+              "minItems": 1,
+              "title": "Evidence Ids",
+              "type": "array"
+            }
+          },
+          "required": [
+            "text",
+            "evidence_ids"
+          ],
+          "title": "GroundedText",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "$ref": "#/$defs/GroundedText"
+        },
+        "possible_causes": {
+          "items": {
+            "$ref": "#/$defs/GroundedText"
+          },
+          "maxItems": 1,
+          "title": "Possible Causes",
+          "type": "array"
+        },
+        "impact": {
+          "$ref": "#/$defs/GroundedText"
+        },
+        "recommended_checks": {
+          "items": {
+            "$ref": "#/$defs/GroundedText"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Recommended Checks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "summary",
+        "possible_causes",
+        "impact",
+        "recommended_checks"
+      ],
+      "title": "NarrativeV2",
+      "type": "object"
+    },
+    "seconds": 26.901,
+    "content": "{ \"summary\": { \"text\": \"NETDOCTOR_SCHEMA_OK\", \"evidence_ids\": [ \"rule_engine\", \"rule_engine\", \"rule_engine\", \"rule_engine\" ] },\"possible_causes\":[],\"impact\":{\"text\":\"NETDOCTOR_SCHEMA_OK\",\"evidence_ids\":[\"rule_engine\",\"rule_engine\",\"rule_engine\"]},\"recommended_checks\": [ { \"text\": \"NETDOCTOR_SCHEMA_OK\", \"evidence_ids\": [\"rule_engine",
+    "done_reason": "length",
+    "eval_count": 128
+  }
+]

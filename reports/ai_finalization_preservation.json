@@ -1,0 +1,38 @@
+{
+  "existing_tables_equal": true,
+  "db_sha256": "3391af3abdee15d77c4c31d0505b79bbc9f3386c7db5d48058f0a3ffd0b91735",
+  "counts": {
+    "ai": 51,
+    "rules": 51,
+    "agents": 3,
+    "scores": 52,
+    "measurements": 51
+  },
+  "ids_21_52_present": true,
+  "latest_measurement": 52,
+  "new_ai_explanation_rows": 0,
+  "protected_source_hashes_unchanged": 10,
+  "yaml_files_equal_to_base": [
+    "backend/app/health_score.yaml",
+    "backend/app/iperf_rules.yaml",
+    "backend/app/health_score_v1_1.yaml",
+    "backend/app/rules.yaml"
+  ],
+  "prior_untracked_files_unchanged": 91,
+  "prior_compose_byte_identical": true,
+  "original_experiment_manifests": [
+    {
+      "manifest": "reports/final_tcp_udp_validation/final_tcp_udp_validation_2026-11-29/SHA256SUMS",
+      "entries": 254,
+      "all_pass": true,
+      "manifest_sha256": "d30f8508f4e8c1d63345baf3e2d6bbf510b7525ba06466214b549a251bfcdd88"
+    },
+    {
+      "manifest": "reports/final_tcp_udp_validation/supplement_2026-11-30/final_tcp_udp_supplement_2026-11-30/SHA256SUMS",
+      "entries": 526,
+      "all_pass": true,
+      "manifest_sha256": "2f31c8f38c8eaa7e3839dd5851a6d3d75d903270c51fca0c0be51f92623e5c4a"
+    }
+  ],
+  "checked_after_final_browser_at": "2026-11-30T04:14:02.409828+09:00"
+}
