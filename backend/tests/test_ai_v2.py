@@ -65,6 +65,7 @@ def test_evidence_includes_real_link_probe_dns_and_policy_scopes():
     ('세션 계층은 정상입니다.', 'network_layers.L5', 'unsupported_scope'),
     ('DNS 응답 코드 REFUSED가 확인되었습니다.', 'metrics.dns', 'transport_refusal'),
     ('Cloudflare 질의는 성공했습니다.', 'metrics.dns', 'resolver_status_contradiction'),
+    ('UDP 데이터그램의 재전송을 분석하세요.', 'performance.udp', 'udp_retransmissions_are_not'),
 ])
 def test_rejects_unsupported_claims(text, ref, reason):
     context = build_evidence({'metrics': {'dns': {'resolver_results': {'cloudflare': {'status': 'connection_refused', 'rcode': None}}}}}, RULE, [])

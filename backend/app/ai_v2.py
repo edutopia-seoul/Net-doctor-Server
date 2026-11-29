@@ -92,6 +92,8 @@ def validate_narrative(raw: dict, context: dict) -> NarrativeV2:
             raise ValueError("incomplete_sentence")
         if re.search(r"\d", item.text):
             raise ValueError("model_generated_number")
+        if re.search(r"UDP.*재전송", item.text, re.I) and "TCP" not in item.text:
+            raise ValueError("udp_retransmissions_are_not_supplied")
         families = [
             (r"트레|트래|traceroute|홉|타임아웃", {"metrics.traceroute", "network_layers.L3"}),
             (r"DNS|Resolver|Cloudflare|클라우드플레어", {"metrics.dns", "network_layers.L7", "collector_status"}),

@@ -26,6 +26,7 @@ export default function AIExplanationPanel({ response }) {
     <h4>실제 관측 사실 및 결정론적 판단 · 서버 구성</h4><p className="muted">수치는 서버 원본에서 제공하며 AI가 생성하지 않습니다. null은 미측정입니다. configured는 시험 설정, observed는 실측, derived는 서버 계산입니다.</p>
     <div className="ai-evidence-sources">{explanation.observed_findings.map(item => <details key={item.evidence_id}><summary><code>{item.evidence_id}</code><span>{item.kind}</span></summary><pre>{evidenceValue(item.value)}</pre></details>)}</div>
     <h4>측정 한계</h4><ul className="evidence-list">{explanation.limitations.map((text, i) => <li key={i}>{text}</li>)}</ul>
+    <p className="muted">구조·근거 참조 검증이 자유 서술의 모든 해석을 보장하지는 않습니다. 원본 근거와 함께 검토하세요.</p>
     <p className="muted">설명 신뢰도 · {explanation.confidence} · 응답 {explanation.generation.elapsed_seconds}초 · 시도 {explanation.generation.attempts.length}회 · {explanation.source === 'ollama' ? 'Ollama 생성 후 구조·근거 검증' : '모델 응답을 검증하지 못해 결정론적 안내 제공'}</p>
   </section>;
 }
