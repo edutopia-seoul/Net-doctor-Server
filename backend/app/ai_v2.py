@@ -54,6 +54,18 @@ summary, summary_evidence_ids, possible_cause, possible_cause_evidence_ids,
 recommended_check, check_evidence_ids. Never add an impact field or nested objects.
 """
 
+PERFORMANCE_FOCUS = """
+This request evaluates LAB performance tests. Focus summary and checks on
+performance.tcp and performance.udp: qualified rule states, sender/receiver vs
+configured target, jitter/loss, execution failures and qualification conditions.
+Missing DNS, ICMP, passive TCP or physical-link metrics are EXPECTED in a
+performance-only dataset; they do not invalidate a qualified LAB throughput,
+UDP loss or jitter evaluation. Do not replace the supplied LAB findings with
+a claim that everything is unassessed. Distinguish the production-layer
+assessment from the independent LAB evaluation. Recommend relevant checks
+within the current test scope, without demanding a different physical network.
+"""
+
 
 class AIAnalysisOut(BaseModel):
     measurement_id: int
@@ -141,13 +153,21 @@ def _chat(payload: dict, seconds: float) -> dict:
 
 
 def fallback_narrative(context: dict) -> NarrativeV2:
-    ids = {item["evidence_id"] for item in context["evidence"]}
-    checks = [GroundedText(text="Resolver별 응답 상태와 연결 실패 유형을 나누어 확인하세요.", evidence_ids=["metrics.dns"]),
-              GroundedText(text="기존 패킷 분석과 통제 시험의 표본 범위를 구분하여 확인하세요.", evidence_ids=["metrics.tcp", "metrics.tcp.controlled_probe"]),
-              GroundedText(text="성능 시험의 목표 전송률과 실제 수신 결과 및 평가 조건을 확인하세요.", evidence_ids=["performance.tcp", "performance.udp"])]
+    sources = {item["evidence_id"]: item["value"] for item in context["evidence"]}
+    checks = []
+    if (sources.get("rule_engine") or {}).get("triggered_rules") and sources.get("metrics.gateway_ping") and sources.get("metrics.internet_ping"):
+        checks.append(GroundedText(text="게이트웨이와 인터넷의 지연 및 손실 관측을 같은 조건에서 비교하세요.", evidence_ids=["metrics.gateway_ping", "metrics.internet_ping"]))
+    if sources.get("metrics.dns") is not None:
+        checks.append(GroundedText(text="Resolver별 응답 상태와 연결 실패 유형을 나누어 확인하세요.", evidence_ids=["metrics.dns"]))
+    if sources.get("metrics.tcp") is not None:
+        checks.append(GroundedText(text="기존 패킷 분석과 통제 시험의 표본 범위를 구분하여 확인하세요.", evidence_ids=["metrics.tcp", "metrics.tcp.controlled_probe"]))
+    if any((sources.get(f"performance.{p}") or {}).get("execution_status") != "unknown" for p in ("tcp", "udp")):
+        checks.append(GroundedText(text="성능 시험의 목표 전송률과 실제 수신 결과 및 평가 조건을 확인하세요.", evidence_ids=["performance.tcp", "performance.udp"]))
+    if not checks:
+        checks = [GroundedText(text="수집된 지표의 범위와 실패하거나 미측정된 항목을 확인하세요.", evidence_ids=["measurement_scope"])]
     return NarrativeV2(summary=GroundedText(text="AI 설명을 검증하지 못해 서버의 측정 근거와 결정론적 분석을 제공합니다.", evidence_ids=["rule_engine"]),
         possible_causes=[], impact=GroundedText(text="현재 자료만으로 사용자 영향이나 실제 장애 위치를 확정할 수 없습니다.", evidence_ids=["measurement_scope"]),
-        recommended_checks=[c for c in checks if all(ref in ids for ref in c.evidence_ids)])
+        recommended_checks=checks[:3])
 
 
 def analyze_v2(measurement: dict, rules: dict, history: list[dict]) -> tuple[StructuredAI, str | None]:
@@ -181,6 +201,7 @@ def analyze_v2(measurement: dict, rules: dict, history: list[dict]) -> tuple[Str
         model_evidence.append(item | {"value": value})
     user = {"evidence_context": {"evidence": model_evidence, "confidence": context["confidence"]},
             "response_schema": schema}
+    performance_only = measurement.get("analysis_scope") == "isolated_namespace" or measurement.get("analysis_focus") == "performance"
     for attempt in range(settings.ai_max_attempts):
         remaining = budget - (time.monotonic() - start)
         if remaining <= 0:
@@ -190,7 +211,7 @@ def analyze_v2(measurement: dict, rules: dict, history: list[dict]) -> tuple[Str
         try:
             payload = {"model": settings.ollama_model, "stream": False, "think": False,
                        "format": schema, "options": {"num_ctx": settings.ai_context_length, "num_predict": 420, "temperature": 0},
-                       "messages": [{"role": "system", "content": SYSTEM_PROMPT_V2},
+                       "messages": [{"role": "system", "content": SYSTEM_PROMPT_V2 + (PERFORMANCE_FOCUS if performance_only else "")},
                                     {"role": "user", "content": json.dumps(user, ensure_ascii=False, separators=(",", ":"))}]}
             if error:
                 payload["messages"].append({"role": "user", "content": "Previous response failed validation: " + error + ". Return a shorter, complete, grounded answer."})

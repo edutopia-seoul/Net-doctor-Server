@@ -201,14 +201,14 @@ def explain_performance(measurement_id: int, db: Session = Depends(get_db)):
     row = db.get(Measurement, measurement_id)
     if not row:
         raise HTTPException(404, "measurement not found")
-    result, error = analyze_existing(row)
+    result, error = analyze_existing(row, focus="performance")
     return {"measurement_id": row.id, "available": result is not None and error is None, "stored": False,
             "model": settings.ollama_model,
             "policy_version": load_performance_policy().policy_version,
             "analysis": result, "error": "AI analysis unavailable - rule-based diagnosis is still available." if error else None}
 
 
-def analyze_existing(row: Measurement):
+def analyze_existing(row: Measurement, focus: str = "network"):
     raw = {"metrics": row.metrics, "network": row.network, "target_profile": row.target_profile,
            "collector_status": row.collector_status}
     rule = row.rule_diagnosis
@@ -216,7 +216,7 @@ def analyze_existing(row: Measurement):
         "severity": "warning", "triggered_rules": ["INSUFFICIENT_DATA"], "findings": ["저장된 규칙 결과가 없습니다."]}
     score = stored_score(row, "health-score-v1.1")
     try:
-        return analyze(raw | {"health_score": score.model_dump(mode="json") if score else None}, rules, [])
+        return analyze(raw | {"health_score": score.model_dump(mode="json") if score else None, "analysis_focus": focus}, rules, [])
     except Exception as exc:
         return None, type(exc).__name__
 

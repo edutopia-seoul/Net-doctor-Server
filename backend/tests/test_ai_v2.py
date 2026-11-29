@@ -128,6 +128,17 @@ def test_quality_can_cite_score_sample_and_resolved_ip_is_not_resolver():
         ai_v2.validate_narrative(value, context)
 
 
+def test_performance_focus_and_relevant_fallback_for_isolated_data(monkeypatch):
+    sent = []
+    monkeypatch.setattr(ai_v2, '_chat', lambda body, seconds: sent.append(body) or chat_response(done_reason='length'))
+    raw = {'analysis_scope': 'isolated_namespace', 'metrics': {'throughput': {'tcp_test_status': 'ok', 'udp_test_status': 'error'}}}
+    result, error = ai_v2.analyze_v2(raw, RULE, [])
+    assert error and 'EXPECTED' in sent[0]['messages'][0]['content']
+    assert len(result.explanation['recommended_checks']) == 1
+    assert result.explanation['recommended_checks'][0]['evidence_ids'] == ['performance.tcp', 'performance.udp']
+    assert all('DNS' not in c for c in result.recommendations)
+
+
 @pytest.mark.parametrize('response', [
     chat_response(message={'content': '{"summary":'}),
     chat_response(done_reason='length'),
