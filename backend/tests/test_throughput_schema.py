@@ -126,9 +126,10 @@ def test_round_trip_and_existing_pipeline(api_database, tcp_status, udp_status):
     score["created_at"] = row["health_score"]["created_at"]
     assert row["health_score"] == score
     assert row["health_score"]["overall"]["score"] == 100
-    assert set(sent[-1]["metrics"]["throughput"]) == LEGACY_FIELDS
-    assert "iperf_port" not in sent[-1]["target_profile"]
-    assert not any("target_mbps" in fact or "tcp_retransmits" in fact for fact in diagnosis["ai_diagnosis"]["measured_facts"])
+    assert sent[-1]["metrics"]["throughput"] == expected["metrics"]["throughput"]
+    assert sent[-1]["performance_evaluation"]["mode"] == "LAB"
+    assert sent[-1]["target_profile"]["iperf_port"] == 5201
+    assert not any("target_mbps" in fact or "requested_duration" in fact for fact in diagnosis["ai_diagnosis"]["measured_facts"])
 
 
 def test_old_payload_and_existing_row_are_not_backfilled(api_database):
@@ -254,7 +255,7 @@ def test_aggregate_can_be_derived_and_missing_is_not_zero():
     assert ThroughputMetrics(tcp_test_status="unknown", udp_test_status="skipped").test_status == "unknown"
 
 
-def test_fallback_keeps_new_details_out_of_ai_facts(api_database, monkeypatch):
+def test_fallback_keeps_settings_out_and_preserves_observed_details(api_database, monkeypatch):
     client, _, _ = api_database
     monkeypatch.setattr(main, "analyze", lambda *_: (None, "test unavailable"))
     response = client.post("/api/v1/measurements", json=FULL, headers=HEADERS)
@@ -262,6 +263,6 @@ def test_fallback_keeps_new_details_out_of_ai_facts(api_database, monkeypatch):
     diagnosis = client.get(f"/api/v1/diagnoses/{response.json()['id']}", headers=HEADERS).json()
     assert diagnosis["ai_diagnosis"]["available"] is False
     expected = MeasurementIn.model_validate(FULL).model_dump(mode="json")["metrics"]
-    expected["throughput"] = {key: expected["throughput"][key] for key in LEGACY_FIELDS}
     assert set(diagnosis["ai_diagnosis"]["measured_facts"]) == set(_measured_facts({"metrics": expected}))
+    assert not any("target_mbps" in fact for fact in diagnosis["ai_diagnosis"]["measured_facts"])
     assert response.json()["metrics"]["throughput"]["tcp_retransmits"] == 2

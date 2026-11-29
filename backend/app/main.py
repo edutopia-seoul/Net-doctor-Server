@@ -9,11 +9,12 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
-from .ai import _measured_facts, analyze
+from .ai import _measured_facts, analyze, analyze_performance, PerformanceAnalysisOut
 from .config import settings
 from .db import Base, engine, get_db
 from .models import AIDiagnosis, Agent, Measurement, RuleDiagnosis
 from .rule_engine import diagnose
+from .performance import PerformanceOut, evaluate_performance, load_performance_policy
 from .schemas import AgentOut, AgentRegister, AIDiagnosisOut, DiagnosisOut, HealthScoreOut, MeasurementIn, MeasurementOut, RuleDiagnosisOut, ThroughputMetrics
 from .score_store import store_score, stored_score, validate_stored_policy
 from .scoring import load_score_config
@@ -31,6 +32,7 @@ async def validation_error_handler(request, exc):
 
 @app.on_event("startup")
 def startup():
+    load_performance_policy()
     config = load_score_config(settings.health_score_path)
     Base.metadata.create_all(bind=engine)
     with Session(engine) as db:
@@ -48,7 +50,8 @@ def measurement_out(row: Measurement, score_version: str | None = None) -> Measu
         metrics["throughput"] = {**dict.fromkeys(ThroughputMetrics.model_fields), **metrics["throughput"]}
     return MeasurementOut(id=row.id, agent_id=row.agent_id, timestamp=row.timestamp, target_profile={"iperf_port": None, **row.target_profile},
                           network=row.network, metrics=metrics, collector_status=row.collector_status, created_at=row.created_at,
-                          health_score=stored_score(row, score_version or load_score_config(settings.health_score_path).score_version))
+                          health_score=stored_score(row, score_version or load_score_config(settings.health_score_path).score_version),
+                          performance_evaluation=evaluate_performance({"metrics": row.metrics, "target_profile": row.target_profile}, row.id))
 
 
 def diagnosis_out(measurement: Measurement, score_version: str | None = None) -> DiagnosisOut:
@@ -123,13 +126,8 @@ def create_measurement(payload: MeasurementIn, db: Session = Depends(get_db)):
                      "categories": {name: {"score": value.score, "coverage": value.coverage,
                                            "quality": value.quality, "sample_size": value.sample_size} for name, value in score.categories.items()},
                      "main_deductions": [cause.model_dump() for cause in score.top_causes[:5]]}
-    # Stage 1 stores details without treating configured targets as AI measured facts.
-    ai_metrics = raw["metrics"].copy()
-    if isinstance(ai_metrics.get("throughput"), dict):
-        ai_metrics["throughput"] = {name: ai_metrics["throughput"].get(name) for name in (
-            "tcp_mbps", "udp_mbps", "udp_jitter_ms", "udp_loss_pct"
-        )}
-    ai_raw = raw | {"metrics": ai_metrics, "target_profile": {key: value for key, value in raw["target_profile"].items() if key != "iperf_port"}}
+    # Only future AI calls receive the separate LAB context; legacy Score/Rule stay unchanged.
+    ai_raw = raw | {"performance_evaluation": evaluate_performance(raw, row.id).model_dump(mode="json")}
     result, error = analyze(ai_raw | {"health_score": score_context}, rule, history)
     if result:
         db.add(AIDiagnosis(measurement_id=row.id, available=True, severity=result.severity, primary_cause=result.primary_cause,
@@ -170,6 +168,27 @@ def get_health_score(measurement_id: int, score_version: str | None = Query(None
     if not result:
         raise HTTPException(404, "health score not stored for the requested version")
     return result
+
+
+@app.get("/api/v1/measurements/{measurement_id}/performance", response_model=PerformanceOut, dependencies=[Depends(auth)])
+def get_performance(measurement_id: int, db: Session = Depends(get_db)):
+    row = db.get(Measurement, measurement_id)
+    if not row:
+        raise HTTPException(404, "measurement not found")
+    return evaluate_performance({"metrics": row.metrics, "target_profile": row.target_profile}, row.id)
+
+
+@app.post("/api/v1/measurements/{measurement_id}/performance-analysis", response_model=PerformanceAnalysisOut, dependencies=[Depends(auth)])
+def explain_performance(measurement_id: int, db: Session = Depends(get_db)):
+    row = db.get(Measurement, measurement_id)
+    if not row:
+        raise HTTPException(404, "measurement not found")
+    raw = {"metrics": row.metrics, "target_profile": row.target_profile}
+    result, error = analyze_performance(raw)
+    return {"measurement_id": row.id, "available": result is not None, "stored": False,
+            "model": settings.ollama_model,
+            "policy_version": load_performance_policy().policy_version,
+            "analysis": result, "error": "AI analysis unavailable - rule-based diagnosis is still available." if error else None}
 
 
 @app.get("/api/v1/diagnoses", response_model=list[DiagnosisOut], dependencies=[Depends(auth)])

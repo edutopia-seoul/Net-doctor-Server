@@ -1,7 +1,7 @@
 const apiBase = `${import.meta.env.BASE_URL}api/v1`;
 
-async function request(path, key) {
-  const response = await fetch(`${apiBase}${path}`, { headers: { 'X-NetDoctor-Key': key } });
+async function request(path, key, method = 'GET') {
+  const response = await fetch(`${apiBase}${path}`, { method, headers: { 'X-NetDoctor-Key': key } });
   if (!response.ok) {
     const error = new Error(response.status === 401 ? 'API 키가 올바르지 않습니다.' : `데이터 요청에 실패했습니다 (HTTP ${response.status}).`);
     error.status = response.status;
@@ -16,3 +16,4 @@ export const getDiagnoses = (key, version = 'health-score-v1.1') => request(`/di
 export const getHistory = (key, agentId, version = 'health-score-v1.1') =>
   request(`/agents/${encodeURIComponent(agentId)}/history?limit=100&${policyQuery(version)}`, key);
 export const getDiagnosis = (key, id, version = 'health-score-v1.1') => request(`/diagnoses/${id}?${policyQuery(version)}`, key);
+export const analyzePerformance = (key, id) => request(`/measurements/${id}/performance-analysis`, key, 'POST');

@@ -5,6 +5,8 @@ import TimeSeriesPanel from '@/components/dashboard/TimeSeriesPanel';
 import DiagnosisPanel from '@/components/dashboard/DiagnosisPanel';
 import MeasurementTable from '@/components/dashboard/MeasurementTable';
 import HealthScorePanel from '@/components/dashboard/HealthScorePanel';
+import PerformancePanel from '@/components/dashboard/PerformancePanel';
+import PerformanceHistory from '@/components/dashboard/PerformanceHistory';
 import Icon from '@/components/dashboard/Icon';
 import { getAgents, getDiagnosis, getDiagnoses, getHistory } from '@/lib/api';
 import { formatTime, isRecentContact, metricStatus, metricValue, previousChange } from '@/lib/dashboard';
@@ -12,12 +14,13 @@ import { collectorText, findingText, ruleName, severityNames } from '@/lib/prese
 import './tailwind.css';
 import './styles.css';
 
-const pages = ['개요', '측정 상세', 'AI 진단', '이력'];
+const pages = ['개요', '측정 상세', 'AI 진단', '이력', 'TCP/UDP 성능'];
 const pageInfo = {
   '개요': { icon: 'overview', title: '네트워크 관제', subtitle: '실제 측정으로 상태를 확인하고, 진단의 근거까지 추적하세요' },
   '측정 상세': { icon: 'measurement', title: '측정 데이터', subtitle: '측정값, 수집기 상태, 점수 감소 원인을 함께 확인합니다' },
   'AI 진단': { icon: 'diagnosis', title: '장애 원인을 읽다', subtitle: '실측 사실과 규칙 판단을 바탕으로 AI의 설명을 살펴보세요' },
   '이력': { icon: 'history', title: '시간으로 보는 네트워크', subtitle: '저장된 품질 점수와 지표의 변화, 측정 기록을 비교합니다' },
+  'TCP/UDP 성능': { icon: 'network', title: '끝단 간 성능을 관측하다', subtitle: '송신 목표와 실제 수신 결과를 구분하고, LAB 기준으로 평가합니다' },
 };
 const chartSpecs = [
   { title: '인터넷 RTT', description: '외부 대상의 평균 왕복 지연 · 낮을수록 빠른 응답', metric: 'internet_ping.avg_rtt_ms', unit: ' ms', color: 'var(--chart-1)' },
@@ -190,6 +193,7 @@ function App() {
           </div>
           <div className="section-title"><div><span className="section-index">01</span><h2>관측 결과를 진단으로</h2></div><span>기준: 최신 측정 #{latest?.id ?? '—'}</span></div>
           <DiagnosisPanel diagnosis={latestDiagnosis} measurementId={latest?.id} compact onOpen={() => { setSelectedId(latest?.id); setPage('AI 진단'); window.scrollTo(0, 0); }} />
+          <PerformancePanel key={`overview-${latest?.id}`} measurement={latest} compact />
           <div className="section-title"><div><span className="section-index">02</span><h2>계층별 네트워크 추이</h2></div><span>Gateway · DNS · HTTP · TCP</span></div>
           <Charts measurements={visibleHistory} skipPrimary />
           <div className="section-title"><div><span className="section-index">03</span><h2>측정 기록에서 상세 분석으로</h2></div></div>
@@ -200,6 +204,7 @@ function App() {
           <div className="section-title"><div><span className="section-index">01</span><h2>측정 #{selectedMeasurement?.id ?? '—'} 분석</h2></div><span>{selectedMeasurement ? formatTime(selectedMeasurement.timestamp) : '측정 없음'}</span></div>
           {!selectedMeasurement ? <div className="empty-state">측정 기록이 없습니다.</div> : <>
             <HealthScorePanel key={`${selectedMeasurement.id}-${scoreVersion}`} measurement={selectedMeasurement} />
+            <PerformancePanel key={`detail-${selectedMeasurement.id}`} measurement={selectedMeasurement} apiKey={key} />
             <section className="panel detail-intro"><div><span className="field-label">인터페이스</span><strong>{selectedMeasurement.network?.default_interface || '측정 없음'}</strong></div><div><span className="field-label">Gateway</span><strong>{selectedMeasurement.network?.gateway || '측정 없음'}</strong></div><div><span className="field-label">Internet 대상</span><strong>{selectedMeasurement.target_profile?.internet_host || '측정 없음'}</strong></div><div><span className="field-label">HTTP 대상</span><strong>{selectedMeasurement.target_profile?.http_url || '측정 없음'}</strong></div></section>
             <div className="kpi-grid detail-kpis">{metricSpecs.map(spec => <MetricCard key={spec.path} label={spec.label}
               value={metricValue(selectedMeasurement, spec.path)} unit={spec.unit} change={null}
@@ -227,6 +232,12 @@ function App() {
           <TimeSeriesPanel measurements={visibleHistory} title="Network Health Score" description={`${scoreVersion} · 저장된 점수만 표시 · 미계산 측정 제외`} metric="health_score.overall.score" unit=" 점" color="var(--chart-1)" featured />
           <div className="section-title"><div><span className="section-index">02</span><h2>지표별 측정 이력</h2></div></div>
           <Charts measurements={visibleHistory} />
+          <PerformanceHistory measurements={visibleHistory} />
+          <MeasurementTable measurements={visibleHistory} diagnosesById={diagnosesById} selectedId={selectedId} onSelect={chooseMeasurement} />
+        </>}
+        {page === 'TCP/UDP 성능' && <>
+          <PerformancePanel key={`performance-${selectedMeasurement?.id}`} measurement={selectedMeasurement} apiKey={key} />
+          <PerformanceHistory measurements={visibleHistory} />
           <MeasurementTable measurements={visibleHistory} diagnosesById={diagnosesById} selectedId={selectedId} onSelect={chooseMeasurement} />
         </>}
       </>}

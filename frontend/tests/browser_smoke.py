@@ -3,10 +3,12 @@
 Uses the existing local API key without printing it. No registration or uploads.
 """
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
+import urllib.request
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -40,6 +42,11 @@ def main():
             driver.set_window_size(1600, 1100)
             driver.get(args.url)
             wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, '.welcome-state'))
+            driver.execute_script('''
+                window.__ndErrors = [];
+                addEventListener('error', e => window.__ndErrors.push(e.message));
+                addEventListener('unhandledrejection', e => window.__ndErrors.push(String(e.reason)));
+            ''')
             assert driver.find_element(By.CSS_SELECTOR, '.connection-settings').get_attribute('open')
             driver.find_element(By.ID, 'api-key').send_keys(key)
             driver.find_element(By.CSS_SELECTOR, '.key-form button').click()
@@ -59,14 +66,14 @@ def main():
 
             nav = lambda name: driver.find_element(By.XPATH, f'//nav[@aria-label="대시보드 메뉴"]/button[.//span[text()="{name}"]]')
             nav('이력').click()
-            wait.until(lambda d: len(d.find_elements(By.CSS_SELECTOR, '.chart-panel')) == 7)
+            wait.until(lambda d: len(d.find_elements(By.CSS_SELECTOR, '.chart-panel')) == 11)
             assert len(driver.find_elements(By.CSS_SELECTOR, '.table-link')) > 0
             driver.find_element(By.CSS_SELECTOR, '.connection-settings > summary').click()
             selects = driver.find_elements(By.CSS_SELECTOR, '.select-control select')
             Select(selects[1]).select_by_value('100')
             assert len(driver.find_elements(By.CSS_SELECTOR, 'tbody tr')) <= 100
             driver.find_element(By.CSS_SELECTOR, '.connection-settings > summary').click()
-            print('PASS: History preserves 7 charts, table, Last 100 filter')
+            print('PASS: History preserves 7 charts plus 4 condition-grouped performance charts, table, Last 100 filter')
 
             links = driver.find_elements(By.CSS_SELECTOR, '.table-link')
             representative = next((link for link in links if link.text == '#34'), links[0])
@@ -93,6 +100,53 @@ def main():
             driver.save_screenshot(str(output / 'dashboard-binance-diagnosis.png'))
             print('PASS: AI screen separates facts/rules/hypotheses/recommendations')
 
+            nav('TCP/UDP 성능').click()
+            driver.find_element(By.XPATH, '//button[contains(@class,"table-link") and normalize-space(.)="#43"]').click()
+            wait.until(lambda d: '선택 측정 #43' in d.find_element(By.CSS_SELECTOR, '.measurement-stamp').text)
+            tcp = driver.find_element(By.CSS_SELECTOR, '[data-protocol="tcp"]')
+            udp = driver.find_element(By.CSS_SELECTOR, '[data-protocol="udp"]')
+            assert '수집 성공' in tcp.text and '측정 실패' in udp.text and '미측정' in udp.text
+            driver.find_element(By.CSS_SELECTOR, '.performance-panel').screenshot(str(output / 'performance-43-partial.png'))
+            driver.find_element(By.XPATH, '//button[contains(@class,"table-link") and normalize-space(.)="#45"]').click()
+            wait.until(lambda d: '선택 측정 #45' in d.find_element(By.CSS_SELECTOR, '.measurement-stamp').text)
+            nav('TCP/UDP 성능').click()
+            wait.until(lambda d: len(d.find_elements(By.CSS_SELECTOR, '.protocol-card')) == 2)
+            panel = driver.find_element(By.CSS_SELECTOR, '.performance-panel')
+            assert '0 / 519' in panel.text and '표본 부족' in panel.text
+            assert all('수집 성공' in element.text for element in driver.find_elements(By.CSS_SELECTOR, '.protocol-card'))
+            assert '최대 대역폭 시험이 아닙니다' in panel.text
+            panel.screenshot(str(output / 'performance-45-success.png'))
+            assert driver.find_elements(By.CSS_SELECTOR, '.performance-filter select')
+            driver.find_element(By.CSS_SELECTOR, '.performance-history').screenshot(str(output / 'performance-history.png'))
+            driver.execute_script('''
+                const original = window.fetch;
+                window.fetch = async (...args) => {
+                    const response = await original(...args);
+                    if (String(args[0]).endsWith('/performance-analysis'))
+                        window.__ndPerformanceResult = await response.clone().json();
+                    return response;
+                };
+            ''')
+            driver.find_element(By.CSS_SELECTOR, '.performance-ai-button').click()
+            ai = WebDriverWait(driver, 150).until(lambda d: d.execute_script('return window.__ndPerformanceResult'))
+            assert ai['available'] and ai['stored'] is False, ai.get('error')
+            request = urllib.request.Request(args.url.rstrip('/') + '/api/v1/measurements/45', headers={'X-NetDoctor-Key': key})
+            with urllib.request.urlopen(request, timeout=10) as response:
+                stored = json.load(response)['metrics']['throughput']
+            facts = ai['analysis']['measured_facts']
+            allowed = {'tcp_sender_mbps', 'tcp_receiver_mbps', 'tcp_retransmits', 'tcp_duration_seconds',
+                       'udp_sender_mbps', 'udp_receiver_mbps', 'udp_jitter_ms', 'udp_loss_pct', 'udp_lost_packets',
+                       'udp_total_packets', 'udp_receiver_packets', 'udp_duration_seconds'}
+            assert len(facts) == len(allowed)
+            for fact in facts:
+                path, value = fact.split('=', 1)
+                field = path.removeprefix('throughput.')
+                assert field in allowed and str(stored[field]) == value, fact
+            (output / 'performance-45-ai-response.json').write_text(json.dumps(ai, ensure_ascii=False, indent=2) + '\n')
+            assert 'LOW' in driver.find_element(By.CSS_SELECTOR, '.performance-ai-result').text
+            driver.find_element(By.CSS_SELECTOR, '.performance-ai-result').screenshot(str(output / 'performance-45-ai.png'))
+            print('PASS: #43 partial failure, #45 measured success/short-test, grouped History, actual non-saving AI')
+
             nav('개요').click()
             driver.find_element(By.CSS_SELECTOR, '.theme-toggle').click()
             wait.until(lambda d: 'dark' not in d.find_element(By.TAG_NAME, 'html').get_attribute('class').split())
@@ -117,9 +171,13 @@ def main():
             wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, '.agent-strip'))
             assert driver.execute_script('return innerWidth') == 390
             wait.until(lambda d: d.execute_script('return document.documentElement.scrollWidth <= innerWidth'))
+            nav('TCP/UDP 성능').click()
+            wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, '.protocol-card'))
+            wait.until(lambda d: d.execute_script('return document.documentElement.scrollWidth <= innerWidth'))
             driver.switch_to.default_content()
             frame.screenshot(str(output / 'dashboard-binance-mobile.png'))
             driver.execute_script('document.getElementById("mobile-ui-check").remove()')
+            assert not driver.execute_script('return window.__ndErrors')
             print('PASS: light theme; no document overflow at desktop/tablet/mobile widths')
 
             driver.set_window_size(1600, 1100)

@@ -3,6 +3,7 @@ from math import isclose
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from .performance import PerformanceOut
 
 
 NonnegativeNumber = Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)]
@@ -304,6 +305,7 @@ class MeasurementOut(BaseModel):
     collector_status: list
     created_at: datetime
     health_score: HealthScoreOut | None = None
+    performance_evaluation: PerformanceOut | None = None
 
 
 class DiagnosisOut(BaseModel):

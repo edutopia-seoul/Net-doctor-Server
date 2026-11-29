@@ -918,3 +918,43 @@ AI 화면은 실측 사실/규칙 근거/AI 가설/권고를 4개 명시적 영�
 약558kB 단일 JS 청크 크기 경고와 Compose의 buildx/Bake fallback 경고는 남는다. Frontend는 production Nginx 정적 배포이며 Vite 개발 서버를 공개하지 않았다. 이번에 번들 전면 분할, heartbeat/자동 새로고침, 실험 라벨, 새로운 Score/AI 정책, 생성 이미지/스토리 영상은 추가하지 않았다.
 
 완료 판정: 발표용 Frontend 전면 개편·기능 보존·빌드·실제 브라우저 회귀·Frontend 단독 배포 완료. 외부 인증 후 최종 사용자 화면은 사용자가 확인하면 된다. 복구는 보존 Frontend 이미지를 재태그하여 `docker compose up -d --no-deps frontend`로 수행하며 DB restore/전체 Compose down은 필요 없다.
+
+## 28. TCP/UDP Performance LAB 진단 및 Dashboard (2026-11-29)
+
+### 28.1 환경 확인·보존
+
+SERVER-B `192.168.0.3/enp6s0`, SERVER-C `.4/enp1s0`. 복구된 Ollama·PostgreSQL·Backend·Dashboard·iperf3 보호정책을 확인했다. branch `feature/tcp-udp-performance-lab`에서 작업했고, 복구 tag `recovery/pre-tcp-udp-performance-20261129T211722`, 기존 이미지 및 사용자 전용 snapshot을 확보했다. 기존 Compose 미커밋 변경/논문 자료를 삭제하거나 commit에 섞지 않았다.
+
+#45의 실제27필드가 PostgreSQL JSONB와 인증 GET에서 정확히 일치한다. TCP target5/sender5.23940103771096/receiver5.2387536084077775 Mbps, 재전송0, 실제3.002363초. UDP target2/sender2.003001122089165/receiver2.0027202182570414 Mbps, jitter0.021665299997132167ms, loss0%, lost/total/receiver counter0/519/519, 실제3.001965초, Datagram1448bytes. 두 protocol ok이며 값이 Agent의 반올림 보고와 일치한다.
+
+### 28.2 독립 LAB 평가
+
+`backend/app/performance.py`와 `iperf_rules.yaml`을 추가했다. 정책 `iperf-lab-v1`: receiver/target<0.90, UDP loss>3% 및 lost≥3, jitter>20ms를 후보로 사용한다. 실제시간≥5초·UDP total≥500·단일stream·대상/방향/계약/Client version 등 설정 확인이 선행된다. 기존 설계의 후보값을 유지했으며 실험값에 맞춰 조정하지 않았다. TCP 재전송은 count만으로 높은 재전송률을 만들지 않고 cutoff null/판정비활성이다.
+
+모든 Rule은 code/state/value/unit/threshold/evidence/missing_fields/reason/recommendation/cause_group을 반환한다. 정상범위 위반 미관측, 성능저하 관측, LOW_SAMPLE, 데이터부족, 설정불명, skipped, 오류를 구분한다. 동일 UDP loss/rate 저하는 UDP_DELIVERY로 묶고 rate를 보조근거로 보존한다. #43은 PARTIAL(TCP ok/UDP error), #44는 SKIPPED, #45는 수집성공이지만 3초 short_test로 INSUFFICIENT_DATA다.
+
+기존 `diagnose`와 Score Guard에는 IPERF Rule을 전달하지 않는다. health-score-v1/v1.1의 공식·설정·저장행은 변경하지 않았다.
+
+### 28.3 API·DB 및 AI
+
+기존 Agent POST/27필드/인증을 유지한다. Measurement/Diagnosis/History 응답에 additive `performance_evaluation`을 제공하고 GET `/api/v1/measurements/{id}/performance`를 추가했다. 현재 정책 snapshot/hash 및 `computed_on_read=true`로 당시 저장 진단과 구분한다. 기존 설계의 DB열 추가 대신 이번에는 읽기 전용 평가를 채택해 migration/backfill/과거 진단 갱신을 피했다. 향후 정책 변경 시 조회 결과가 달라질 수 있다는 한계는 명시한다.
+
+POST `/api/v1/measurements/{id}/performance-analysis`는 명시적 비저장 AI 호출이다. Target·설정, Sender/Receiver실측, 계산비율, LAB평가를 분리해 전달한다. observed allowlist로 설정값·alias 중복을 facts에서 제외하며 서버가 facts/primary/rules를 재구성한다. 기존 AI행은 그대로다. 신규 업로드의 기존 단일 AI호출에는 새 성능 context를 제공한다. 가설은 별도hypotheses에 두고 숫자/최대대역폭/장애위치 단정 문구를 제한한다. 실패하면 available=false, 규칙/실측 표시를 유지한다.
+
+### 28.4 UI
+
+기존 Binance 기반 화면과 인증·테마·점수정책·이력·측정선택을 유지하고 PerformancePanel/PerformanceHistory를 추가했다. Target/Sender/Receiver bar, TCP count/시간, UDP jitter/loss/lost·total·receivercounter, LAB상태·품질·부족항목·근거, 명시적AI버튼을 제공한다. 이력은 기존7개 차트에4개성능차트를 더하되 목표/대상/방향/interface/IP/시간/stream/datagram/version별로 비교한다. 실패와 미실측은 null/미측정이며 실측0만 숫자로 표시한다.
+
+### 28.5 테스트·문제와 해결
+
+격리 SQLite Backend174개(기존147+신규27), Frontend7개(기존4+신규3), production build가 통과했다. 이미지 내부의 독립 network-none 테스트도174개 통과했다. 기준 전후 ID21~45 Measurement25행·Rule25행·AI25행·Score45행은 canonical JSON 완전일치이며 SHA256은 `8329e81dfb181a317f45bdb8e457587f4d11564759e9605c17bc52b084ca2f1e`다.
+
+초기 브라우저 자동화의 React 분리 text-node XPath를 normalize-space(.)로 수정했다. 첫 실제AI 호출에서는 Ollama가약79초 응답했으나 Nginx기본60초를 넘어 브라우저가 실패했다. 성능AI 경로만 proxy_read_timeout150초로 조정하고 입력context중복을 제거하며 Pydantic 기반 짧은 narrative Schema를 적용했다. 기존API/인증/Caddy/UFW는 변경하지 않았다. 수정 후 실제AI는약31초로 성공했고 LOW 신뢰도로 짧은 시험임을 설명했다. Firefox는 #43/#45·점수정책·기존AI·이력11차트·테마·Refresh·오류·로딩·빈상태·390/1024/1600px 가로넘침없음/수집된JS오류없음을 확인했다. 최종 재검증에서는 실제AI의 facts12개도 #45 원본과 전부 일치했다. 결과available=true/stored=false이며 기존AI행은 바뀌지 않았다.
+
+### 28.6 발표 자료·한계
+
+실제 #45 평가 `reports/performance_45_evaluation.json`, #43/#45·AI·반응형 화면은 `reports/screenshots/tcp-udp-performance/`에 저장한다. 상세기준/변경파일/검증/롤백은 `TCP_UDP_DIAGNOSIS_IMPLEMENTATION.md`에 기록했다.
+
+현재 3초 실측은 연동 검증이며 운영 장애 탐지 기준의 검증은 아니다. 반복 유선baseline/충분한 표본/hold-out 검증, TCP 재전송 cutoff 결정, 필요 시 평가 immutable저장이 후속 과제다. 신규 부하시험/장애주입, 멀티Agent, Health Score v1.2는 수행하지 않았다.
+
+최종 판정: LAB/Preview 구현·Backend/Frontend 배포 **PASS**. 전체Measurement44건/최신45, Backend·Dashboard200, PostgreSQLhealthy, iperf3정상·기존보호정책유지, 새AI미인증요청401. 기존ID21~45 보존 지문은 최종 재검증에서도 동일하다. 외부 인증 경로는 별도 사용자 확인이 남는다.

@@ -155,3 +155,11 @@ curl http://192.168.0.201:11434/api/tags
 ```
 
 Ollama가 중단되면 측정 저장과 Rule Diagnosis는 계속되고, AI 결과는 `available=false`와 `AI analysis unavailable - rule-based diagnosis is still available.`로 반환됩니다. 모델을 바꾸려면 `OLLAMA_MODEL`만 변경합니다. 현재 호스트의 GPU NVML 드라이버 불일치 때문에 Ollama를 별도 Container로 실행하지 않습니다.
+
+## TCP/UDP Performance LAB (2026-11-29)
+
+현재 LAN은 SERVER-B `192.168.0.3`, SERVER-C `192.168.0.4`이며 Backend 8000 / Dashboard 3001 / iperf3 TCP·UDP 5201을 사용합니다. Backend는 host network에서 Ollama loopback `127.0.0.1:11434`에 연결합니다.
+
+`iperf-summary-v1` 계약은 유지하며 `iperf-lab-v1` 성능 평가는 Health Score v1/v1.1과 분리합니다. 기본 평가 gate는 실제 시험5초·UDP500 packets입니다. 3초 수집 성공은 성능 정상 판정과 다르며 짧은 시험으로 평가 보류됩니다. 후보 Threshold는 운영용 공인 기준이 아닙니다.
+
+인증된 GET `/api/v1/measurements/{id}/performance`와 기존 응답의 `performance_evaluation`은 현재 정책으로 읽기 전용 계산합니다. POST `/api/v1/measurements/{id}/performance-analysis`는 명시적인 비저장 AI 설명이며 기존 진단을 덮어쓰지 않습니다. 화면의 **TCP/UDP 성능** 메뉴에서 실측/설정/계산/가설을 구분하고 시험 조건별 이력을 확인합니다. 자세한 기준·API·테스트·복구 방법은 [구현 보고서](TCP_UDP_DIAGNOSIS_IMPLEMENTATION.md)를 참고하세요.

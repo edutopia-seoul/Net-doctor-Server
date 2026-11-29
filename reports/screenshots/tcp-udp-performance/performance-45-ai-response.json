@@ -1,0 +1,42 @@
+{
+  "measurement_id": 45,
+  "available": true,
+  "stored": false,
+  "policy_version": "iperf-lab-v1",
+  "model": "qwen3.5:4b-q4_K_M",
+  "analysis": {
+    "severity": "normal",
+    "primary_cause": "시험 수집은 성공했지만 시간·표본 또는 설정 부족으로 성능 평가가 보류되었습니다.",
+    "confidence": "LOW",
+    "measured_facts": [
+      "throughput.udp_loss_pct=0.0",
+      "throughput.udp_jitter_ms=0.021665299997132167",
+      "throughput.tcp_retransmits=0",
+      "throughput.tcp_sender_mbps=5.23940103771096",
+      "throughput.udp_sender_mbps=2.003001122089165",
+      "throughput.udp_lost_packets=0",
+      "throughput.tcp_receiver_mbps=5.2387536084077775",
+      "throughput.udp_receiver_mbps=2.0027202182570414",
+      "throughput.udp_total_packets=519",
+      "throughput.tcp_duration_seconds=3.002363",
+      "throughput.udp_duration_seconds=3.001965",
+      "throughput.udp_receiver_packets=519"
+    ],
+    "rule_findings": [
+      "IPERF_TCP_THROUGHPUT_BELOW_TARGET: LOW_SAMPLE — 최소 시험 시간 또는 패킷 수에 미달하여 평가를 보류합니다.",
+      "IPERF_TCP_RETRANSMITS_ELEVATED: LOW_SAMPLE — 최소 시험 시간 또는 패킷 수에 미달하여 평가를 보류합니다.",
+      "IPERF_UDP_THROUGHPUT_BELOW_TARGET: LOW_SAMPLE — 최소 시험 시간 또는 패킷 수에 미달하여 평가를 보류합니다.",
+      "IPERF_UDP_PACKET_LOSS_HIGH: LOW_SAMPLE — 최소 시험 시간 또는 패킷 수에 미달하여 평가를 보류합니다.",
+      "IPERF_UDP_JITTER_HIGH: LOW_SAMPLE — 최소 시험 시간 또는 패킷 수에 미달하여 평가를 보류합니다."
+    ],
+    "hypotheses": [],
+    "impact": "현재 자료만으로 정상 성능이나 장애 영향을 확정할 수 없습니다.",
+    "recommendations": [
+      "현재 관측값을 보존하고 시험 시간과 표본 수를 늘려 재확인하세요."
+    ],
+    "additional_checks": [
+      "동일 조건에서 충분한 시간과 패킷 수를 확보하여 반복 측정하세요."
+    ]
+  },
+  "error": null
+}
