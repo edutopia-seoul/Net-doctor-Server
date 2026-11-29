@@ -995,3 +995,45 @@ DNS에 query_success와 resolver_results를 Optional로 추가했다. Resolver s
 상세 API 계약·예시·검증·복구: `MEASUREMENT_QUALITY_SERVER.md`. 유효 전체 Fixture: `backend/tests/fixtures/measurement_quality.json`. 검증 JSON: `reports/measurement_quality_validation.json`, `reports/measurement_quality_browser.json`. 캡처: `reports/screenshots/measurement-quality/`.
 
 서버 준비 판정 **PASS**. 다음은 SERVER-C가 이 계약대로 실제 수집·전송한 신규 결과를 원문/JSONB/화면에서 비교하는 것이다. 표본 수 자체의 증가나 DNS 실패 경로의 복구는 아직 Agent 측 작업이며 이번 Server 변경으로 해결했다고 주장하지 않는다. 신규 OSI 분석·멀티 Agent·Score 정책·부하 시험은 수행하지 않았다.
+
+## 32. OSI/TCP-IP 계층별 네트워크 관측 분석 — 2026-11-30
+
+### 32.1 실제 지표 조사·보존
+
+`feature/network-layer-diagnosis`에서 기존 코드/미커밋 Compose/논문/#51 검증과 실험 자료를 보존하고 구현했다. Measurement에는 Interface 이름·IP/Gateway, ICMP RTT/Loss, Traceroute, 기존 TCP, Controlled Probe, iperf3, DNS 상세, HTTP/TTFB가 있다. Carrier/operstate/Duplex/errors/drops는 없으며 Link Speed100Mbps는 Agent 등록 시점 정보뿐이다. 등록 정보를 과거 실측에 대입하지 않는다. 사전 DB/Git/문서/정책 사본은 `~/.local/state/netdoctor/network-layers-20261130-014242/`에 보존했다.
+
+### 32.2 network-layer-v1 엔진
+
+별도 `backend/app/network_layers.py`가 저장된 Rule과 실측을 읽어 계층별 상태/자료 품질/근거 path·value·unit·scope/관련 Rule/한계/추가 점검을 반환한다. L1/L2는 자료 부족, L5/L6는 독립 측정/정책이 없어 미평가다. L3는 IP/Gateway 문맥 및 ICMP/경로, L4는 기존 TCP Rule 범위와 독립 Probe/iperf 근거, L7은 DNS/HTTP다. TLS 시간만으로 L6 전체를 정상 판정하지 않는다.
+
+NO_VIOLATION은 평가한 범위 내 위반 미관측, WARNING은 기존 경보/실제 질의 실패 등 관측, CRITICAL은 저장된 연결 불가 Rule의 심각 경보다. 수집 오류·미실행·결측은 정상/손실100%/0Mbps로 변환하지 않는다. Traceroute timeout을 장비 장애나 실제 Hop 수로 해석하지 않는다. 저장 Rule이 없으면 현재 기준으로 과거 Rule을 새로 만들지 않는다.
+
+Gateway/Internet 지연·HTTP 영향, ICMP손실/TCP재전송, 동시 Gateway/Internet 손실, Resolver별 접근 차이, DNS/HTTP 지연 및 LAB 성능을 관련성 그룹으로 정리한다. 모든 실제 장애 위치는 UNDETERMINED이며 인과 확정/독립 장애 개수/새 감점을 만들지 않는다.
+
+### 32.3 API·UI·정책 경계
+
+인증된 `GET /api/v1/measurements/{id}/network-layers`를 추가했다. 요청 시 SELECT 기반 계산이며 DB migration/새 테이블/Backfill은 없다. 정책 버전 network-layer-v1, 저장 Rule 출처와 기존 LAB snapshot/hash를 반환한다. 기존 Measurement API와 Rule/AI/Score/Guard/iperf-lab-v1을 변경하지 않았다. 표본50과 HTTP오류400 경계는 기존 Score YAML을 읽기만 하며 새 기준을 만들지 않는다.
+
+Binance 스타일의 `OSI 계층 분석` 메뉴에서 로드된 실제 History의 Measurement를 선택하고 7계층 카드를 누르면 근거/품질/제약/추가 점검을 볼 수 있다. 기존 TShark·통제 Probe·iperf3·설정값·수집 상태를 구분한다. LAB 결과는 운영 계층 상태/Health Score와 별도 패널에 표시한다. 기존 AI 진단은 별도 메뉴로 유지하며 새 AI 호출/설명 생성은 하지 않는다.
+
+### 32.4 대표 실제 데이터 결과
+
+공통 L1/L2 INSUFFICIENT_DATA, L5/L6 NOT_ASSESSED다. #22는 평가한 L3/L4/L7에서 위반 미관측, #26은 L3/L7 지연과 SHARED_LATENCY, #31은 L3손실/L4재전송과 LOSS_TRANSPORT_ASSOCIATION, #36은 L3 경보와 SHARED_PACKET_LOSS다. Internet104ms를150ms 초과 Rule로 억지 분류하지 않는다.
+
+#43의 UDP실패는 LAB PARTIAL, #45는 짧은 시험의 INSUFFICIENT_DATA, #46~50은 LAB NO_VIOLATION이다. 모두 기존 TShark는 작은 표본으로 표시한다. #51은 L3위반 미관측, L4위반 미관측/low_sample(기존30), 독립 Probe236/연결20/20/재전송0%, L7WARNING/partial(Cloudflare UDP거부, System62/Google63ms 성공), LAB SKIPPED다. 기존 Score100/LOW_CONFIDENCE·Rule normal·저장 AI는 보존한다.
+
+### 32.5 테스트·배포·검증
+
+Backend 기존231+신규39=**270 PASS**, 격리 SQLite와 배포용 Python3.12 이미지에서 모두 통과. Frontend 기존10+신규3=**13 PASS**, production build 성공. 매핑/결측/수집 오류/위치 미확정/그룹화/LAB분리/Score불변/인증401/없는ID404/읽기 전용 SQL/기존 API를 검증했다.
+
+Backend/Frontend만 build 및 `--no-deps` 배포했다. 실제 OpenAPI/health200/대표12건 API와 DB계산 전체 일치·반복조회 동일성을 확인했다. PostgreSQL·Ollama·iperf3·UFW·Caddy는 변경하지 않았다. JSONB key 순서로 근거 배열이 달라지는 문제는 경로순 정렬과 순서 독립성 테스트로 해결했다. 기존 savepoint를 쓰기로 오인한 테스트도 DML/DDL 없이 트랜잭션 제어만 허용하도록 수정했다.
+
+실제 Firefox에서 12건 선택·L5/L6 미평가·#51 범위 분리·LAB 상태와 기존5개 화면, Loading/Error/Retry, 테마 전환·500px 화면을 확인했다. GET503은 브라우저 안에서만 의도적으로 1회 시뮬레이션한 재시도 검증이다. 실측값 대체/운영 업로드/추가 LLM/부하시험은 없고 JS오류0이다. 기존 deprecation/큰 JS bundle 경고는 남긴다.
+
+최종 DB 전후전체hash `20c4798959c4cfde9bbba7a7a470fb93d4def32f93602fe7a10744c2549a8403`가 동일하다. Measurement50/Rule50/AI50/Score51/Agent3, 기존 ID21~51의 모든 행 및 정책 hash가 그대로이며, 기존 미추적 논문/실험·Compose·측정 품질 보고서도 보존했다. localhost/LAN health·Dashboard200과 배포 소스 hash 일치를 확인했다.
+
+### 32.6 산출물·한계
+
+상세 설계·제약·추가 Agent 계약 초안·복구: `NETWORK_LAYER_DIAGNOSIS_SERVER.md`. 실제12건 응답 `reports/network_layer_representatives.json`, 84행 발표CSV `reports/network_layer_summary.csv`, 검증/브라우저 JSON `reports/network_layer_validation.json`, `reports/network_layer_browser.json`, 캡처 `reports/screenshots/network-layers/`.
+
+기능 판정 **PASS**. L1/L2 향후 수집에 필요한 정확한 `metrics.interface.*` 후보(operstate/carrier/link_speed_mbps/duplex/전후errors·drops/관측 구간)는 별도 보고서에 명시했다. 이번 Schema에는 추가하지 않았으므로 Agent가 이미 지원되는 계약으로 착각해 전송하면 안 된다. L1/L2 계측 부족, 원인 위치·인과관계, 과거 Rule Threshold snapshot 부재, 기존 AI 문장 잘림/Cloudflare 원인 미확정은 남는다. Score v1.2/멀티 Agent/새 장애 주입/계층 AI는 구현하지 않았다.

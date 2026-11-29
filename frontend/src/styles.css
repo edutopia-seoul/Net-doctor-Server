@@ -454,3 +454,26 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .quality-result, .quality-sample { font-size: 13px; }
 .quality-captures dd { overflow-wrap: anywhere; }
 @media (max-width: 760px) { .quality-resolvers { grid-template-columns: 1fr; } }
+.layer-intro, .layer-correlations, .layer-lab, .layer-layout { margin-bottom: 24px; }
+.layer-layout { display: grid; grid-template-columns: minmax(260px, .85fr) minmax(0, 2fr); gap: 24px; align-items: start; }
+.layer-stack { display: grid; gap: 10px; }
+.layer-select { display: flex; gap: 16px; width: 100%; text-align: left; padding: 18px; color: var(--text); }
+.layer-select.active { border-color: var(--accent); box-shadow: inset 3px 0 var(--accent); }
+.layer-number { font-size: 24px; font-weight: 600; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.layer-label { display: grid; gap: 8px; min-width: 0; }
+.layer-label small { color: var(--muted); }
+.layer-label .state-badge { justify-self: start; white-space: normal; }
+.layer-detail h4 { margin-top: 24px; }
+.layer-detail li, .layer-correlations p { line-height: 1.75; }
+.layer-evidence { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.layer-evidence summary { line-height: 1.6; color: var(--secondary); }
+.layer-evidence dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 10px 0; }
+.layer-evidence dt, .layer-evidence code { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.layer-evidence dd { margin: 0; overflow-wrap: anywhere; }
+.layer-evidence pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+.layer-correlations article { padding: 20px 0; border-bottom: 1px solid var(--border); }
+.layer-correlations code, .layer-lab code { overflow-wrap: anywhere; }
+.layer-lab-rule { margin: 18px 0; }
+.layer-limitations p:last-child { margin-bottom: 0; }
+@media (max-width: 1050px) { .layer-layout { grid-template-columns: 1fr; } .layer-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .layer-stack, .layer-evidence dl > div { grid-template-columns: 1fr; } }

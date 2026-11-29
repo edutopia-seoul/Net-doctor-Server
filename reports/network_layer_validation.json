@@ -1,0 +1,48 @@
+{
+  "checked_at": "2026-11-30T01:54:51.502252+09:00",
+  "policy_version": "network-layer-v1",
+  "representative_ids": [
+    22,
+    26,
+    31,
+    36,
+    43,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "db_vs_deployed_api": true,
+  "deterministic_repeat_get": true,
+  "auth401": true,
+  "missing404": true,
+  "health200": true,
+  "deployed_openapi": true,
+  "backend_tests": 270,
+  "frontend_tests": 13,
+  "image_python312_tests": 270,
+  "no_measurement_post_or_ai_inference": true,
+  "final_check_at": "2026-11-30T01:57:52.049042+09:00",
+  "db_before_after_unchanged": true,
+  "full_db_sha256": "20c4798959c4cfde9bbba7a7a470fb93d4def32f93602fe7a10744c2549a8403",
+  "counts": {
+    "ai": 50,
+    "rules": 50,
+    "agents": 3,
+    "scores": 51,
+    "measurements": 50
+  },
+  "all_existing_policy_hashes_unchanged": true,
+  "existing_compose_and_research_preserved": true,
+  "deployed_source_matches": true,
+  "lan_and_localhost_http200": true,
+  "report_append_only": true,
+  "final_status": "PASS",
+  "deployed_images": {
+    "backend": "sha256:937c8f25c7a1f0521c95c40f84d7a0d8d7d2cef21dea62a2bd4c791188dedc8b",
+    "frontend": "sha256:f204e74b08027726c5e77e8e7dfe976ef0bd1f6dd48c14178e6a51153d195f79"
+  }
+}

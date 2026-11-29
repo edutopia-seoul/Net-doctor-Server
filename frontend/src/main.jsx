@@ -8,6 +8,7 @@ import HealthScorePanel from '@/components/dashboard/HealthScorePanel';
 import PerformancePanel from '@/components/dashboard/PerformancePanel';
 import PerformanceHistory from '@/components/dashboard/PerformanceHistory';
 import MeasurementQualityPanel from '@/components/dashboard/MeasurementQualityPanel';
+import NetworkLayerPanel from '@/components/dashboard/NetworkLayerPanel';
 import Icon from '@/components/dashboard/Icon';
 import { getAgents, getDiagnosis, getDiagnoses, getHistory } from '@/lib/api';
 import { formatTime, isRecentContact, metricStatus, metricValue, previousChange } from '@/lib/dashboard';
@@ -15,13 +16,14 @@ import { collectorText, findingText, ruleName, severityNames } from '@/lib/prese
 import './tailwind.css';
 import './styles.css';
 
-const pages = ['개요', '측정 상세', 'AI 진단', '이력', 'TCP/UDP 성능'];
+const pages = ['개요', '측정 상세', 'AI 진단', '이력', 'TCP/UDP 성능', 'OSI 계층 분석'];
 const pageInfo = {
   '개요': { icon: 'overview', title: '네트워크 관제', subtitle: '실제 측정으로 상태를 확인하고, 진단의 근거까지 추적하세요' },
   '측정 상세': { icon: 'measurement', title: '측정 데이터', subtitle: '측정값, 수집기 상태, 점수 감소 원인을 함께 확인합니다' },
   'AI 진단': { icon: 'diagnosis', title: '장애 원인을 읽다', subtitle: '실측 사실과 규칙 판단을 바탕으로 AI의 설명을 살펴보세요' },
   '이력': { icon: 'history', title: '시간으로 보는 네트워크', subtitle: '저장된 품질 점수와 지표의 변화, 측정 기록을 비교합니다' },
   'TCP/UDP 성능': { icon: 'network', title: '끝단 간 성능을 관측하다', subtitle: '송신 목표와 실제 수신 결과를 구분하고, LAB 기준으로 평가합니다' },
+  'OSI 계층 분석': { icon: 'network', title: '관측을 계층으로 연결하다', subtitle: '측정 근거와 해석 범위를 구분하고, 함께 관측된 변화를 살펴봅니다' },
 };
 const chartSpecs = [
   { title: '인터넷 RTT', description: '외부 대상의 평균 왕복 지연 · 낮을수록 빠른 응답', metric: 'internet_ping.avg_rtt_ms', unit: ' ms', color: 'var(--chart-1)' },
@@ -93,9 +95,9 @@ function App() {
 
   useEffect(() => { if (key) load(key); }, []);
 
-  async function chooseMeasurement(id) {
+  async function chooseMeasurement(id, nextPage = '측정 상세') {
     setSelectedId(id);
-    setPage('측정 상세');
+    setPage(nextPage);
     if (diagnoses.some(item => item.measurement.id === id)) return;
     try {
       const detail = await getDiagnosis(key, id, scoreVersion);
@@ -241,6 +243,14 @@ function App() {
           <PerformancePanel key={`performance-${selectedMeasurement?.id}`} measurement={selectedMeasurement} apiKey={key} />
           <PerformanceHistory measurements={visibleHistory} />
           <MeasurementTable measurements={visibleHistory} diagnosesById={diagnosesById} selectedId={selectedId} onSelect={chooseMeasurement} />
+        </>}
+        {page === 'OSI 계층 분석' && <>
+          <div className="section-title"><h2>OSI / TCP-IP 관측 지도</h2><label className="select-control">분석할 측정
+            <select aria-label="계층 분석 Measurement" value={selectedMeasurement?.id ?? ''} onChange={event => chooseMeasurement(Number(event.target.value), 'OSI 계층 분석')}>
+              {!history.length && <option value="">측정 없음</option>}
+              {[...history].reverse().map(row => <option key={row.id} value={row.id}>#{row.id} · {formatTime(row.timestamp)}</option>)}
+            </select></label></div>
+          <NetworkLayerPanel key={`layers-${selectedMeasurement?.id}`} measurement={selectedMeasurement} apiKey={key} />
         </>}
       </>}
       <footer><span className="footer-brand">NetDoctor.</span><span>실측 데이터 → 규칙 판단 → AI 가설 <span className="footer-divider">/</span> 모든 진단은 측정 근거에서 시작합니다</span></footer>

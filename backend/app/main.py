@@ -15,6 +15,7 @@ from .db import Base, engine, get_db
 from .models import AIDiagnosis, Agent, Measurement, RuleDiagnosis
 from .rule_engine import diagnose
 from .performance import PerformanceOut, evaluate_performance, load_performance_policy
+from .network_layers import NetworkLayerOut, analyze_network_layers
 from .schemas import AgentOut, AgentRegister, AIDiagnosisOut, DiagnosisOut, HealthScoreOut, MeasurementIn, MeasurementOut, RuleDiagnosisOut, ThroughputMetrics
 from .score_store import store_score, stored_score, validate_stored_policy
 from .scoring import load_score_config
@@ -199,6 +200,17 @@ def explain_performance(measurement_id: int, db: Session = Depends(get_db)):
             "model": settings.ollama_model,
             "policy_version": load_performance_policy().policy_version,
             "analysis": result, "error": "AI analysis unavailable - rule-based diagnosis is still available." if error else None}
+
+
+@app.get("/api/v1/measurements/{measurement_id}/network-layers", response_model=NetworkLayerOut, dependencies=[Depends(auth)])
+def get_network_layers(measurement_id: int, db: Session = Depends(get_db)):
+    row = db.get(Measurement, measurement_id)
+    if not row:
+        raise HTTPException(404, "measurement not found")
+    rule = row.rule_diagnosis
+    stored_rule = {"severity": rule.severity, "triggered_rules": rule.triggered_rules, "findings": rule.findings} if rule else None
+    return analyze_network_layers({"metrics": row.metrics, "network": row.network,
+                                   "target_profile": row.target_profile, "collector_status": row.collector_status}, stored_rule, row.id)
 
 
 @app.get("/api/v1/diagnoses", response_model=list[DiagnosisOut], dependencies=[Depends(auth)])

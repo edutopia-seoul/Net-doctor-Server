@@ -1,0 +1,27 @@
+{
+  "actual_data": true,
+  "representatives": [
+    22,
+    26,
+    31,
+    36,
+    43,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "all_seven_layers": true,
+  "l5_l6_not_assessed": true,
+  "probe_and_dns_scopes": true,
+  "lab_separate": true,
+  "simulated_get503_retry": true,
+  "existing_five_pages": true,
+  "light_dark_narrow500": true,
+  "loading_state_verified": true,
+  "js_errors": [],
+  "post_or_ai_requests": 0
+}
