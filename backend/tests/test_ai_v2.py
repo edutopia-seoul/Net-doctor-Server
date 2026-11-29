@@ -111,6 +111,7 @@ def test_schema_output_and_completion_metadata(monkeypatch):
     assert error is None and result.explanation['source'] == 'ollama'
     assert sent[0]['format']['required'] == ['summary', 'summary_evidence_ids', 'possible_cause', 'possible_cause_evidence_ids', 'recommended_check', 'check_evidence_ids']
     assert '$defs' not in sent[0]['format']
+    assert sent[0]['format']['properties']['summary']['pattern'] == '^[^0-9]+$'
     assert result.explanation['generation']['attempts'][0]['done_reason'] == 'stop'
     assert result.rule_findings == RULE['findings']
     assert 'metrics.dns' in sent[0]['format']['properties']['summary_evidence_ids']['items']['enum']

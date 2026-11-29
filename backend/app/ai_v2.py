@@ -158,6 +158,11 @@ def analyze_v2(measurement: dict, rules: dict, history: list[dict]) -> tuple[Str
     narrative = None
     error = None
     schema = NarrativeDraft.model_json_schema()
+    for field in ("summary", "recommended_check"):
+        schema["properties"][field]["pattern"] = "^[^0-9]+$"
+    for variant in schema["properties"]["possible_cause"]["anyOf"]:
+        if variant.get("type") == "string":
+            variant["pattern"] = "^[^0-9]+$"
     known_ids = [item["evidence_id"] for item in context["evidence"]]
     for field in ("summary_evidence_ids", "possible_cause_evidence_ids", "check_evidence_ids"):
         schema["properties"][field]["items"]["enum"] = known_ids
