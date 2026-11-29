@@ -1,0 +1,17 @@
+{
+  "actual_legacy_id": 51,
+  "v1_v11_switch": true,
+  "new_fields_fixture_only": true,
+  "labelled_cases": [
+    "normal",
+    "errors",
+    "reset",
+    "carrier_down",
+    "unsupported"
+  ],
+  "l5_l6_unassessed": true,
+  "narrow500_no_page_overflow": true,
+  "existing_five_pages": true,
+  "js_errors": [],
+  "posts": 0
+}

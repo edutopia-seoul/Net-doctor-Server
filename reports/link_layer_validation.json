@@ -1,0 +1,40 @@
+{
+  "checked_at": "2026-11-30T02:20:35.915748+09:00",
+  "deployed_openapi_models": [
+    "LinkLayerMetrics",
+    "LinkCounters",
+    "NetworkLayerV11Out"
+  ],
+  "v1_12_saved_outputs_exact": true,
+  "v11_old_rows_no_backfill": true,
+  "l3_l7_and_lab_unchanged": true,
+  "health51_score100": true,
+  "version422_auth401": true,
+  "backend_tests": 332,
+  "frontend_tests": 16,
+  "postgresql_new_tests": 62,
+  "image_python312_tests": 332,
+  "no_production_posts": true,
+  "final_checked_at": "2026-11-30T02:25:37.789347+09:00",
+  "db_before_after_same": true,
+  "db_sha256": "20c4798959c4cfde9bbba7a7a470fb93d4def32f93602fe7a10744c2549a8403",
+  "counts": {
+    "ai": 50,
+    "rules": 50,
+    "agents": 3,
+    "scores": 51,
+    "measurements": 50
+  },
+  "all_original_policy_sources_unchanged": true,
+  "v1_engine_file_unchanged": true,
+  "prior_uncommitted_material_preserved": true,
+  "deployed_backend_sources_match": true,
+  "lan_local_http200": true,
+  "report_append_only": true,
+  "final_verdict": "PASS_SERVER_READY",
+  "real_agent_link_measurement_received": false,
+  "deployed_images": {
+    "backend": "sha256:29eb8302764671fe501eed0a3f157168476dbf3a08bd71e344dfccae89f76744",
+    "frontend": "sha256:6932c4efcbaec57cf368e53b8e8890df82be2ada3c928b0a32929749ba1d394e"
+  }
+}

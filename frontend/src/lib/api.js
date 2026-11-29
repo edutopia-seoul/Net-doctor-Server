@@ -16,5 +16,5 @@ export const getDiagnoses = (key, version = 'health-score-v1.1') => request(`/di
 export const getHistory = (key, agentId, version = 'health-score-v1.1') =>
   request(`/agents/${encodeURIComponent(agentId)}/history?limit=100&${policyQuery(version)}`, key);
 export const getDiagnosis = (key, id, version = 'health-score-v1.1') => request(`/diagnoses/${id}?${policyQuery(version)}`, key);
-export const getNetworkLayers = (key, id) => request(`/measurements/${id}/network-layers`, key);
+export const getNetworkLayers = (key, id, version) => request(`/measurements/${id}/network-layers${version ? `?policy_version=${encodeURIComponent(version)}` : ''}`, key);
 export const analyzePerformance = (key, id) => request(`/measurements/${id}/performance-analysis`, key, 'POST');

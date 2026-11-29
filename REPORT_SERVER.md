@@ -1037,3 +1037,41 @@ Backend/Frontend만 build 및 `--no-deps` 배포했다. 실제 OpenAPI/health200
 상세 설계·제약·추가 Agent 계약 초안·복구: `NETWORK_LAYER_DIAGNOSIS_SERVER.md`. 실제12건 응답 `reports/network_layer_representatives.json`, 84행 발표CSV `reports/network_layer_summary.csv`, 검증/브라우저 JSON `reports/network_layer_validation.json`, `reports/network_layer_browser.json`, 캡처 `reports/screenshots/network-layers/`.
 
 기능 판정 **PASS**. L1/L2 향후 수집에 필요한 정확한 `metrics.interface.*` 후보(operstate/carrier/link_speed_mbps/duplex/전후errors·drops/관측 구간)는 별도 보고서에 명시했다. 이번 Schema에는 추가하지 않았으므로 Agent가 이미 지원되는 계약으로 착각해 전송하면 안 된다. L1/L2 계측 부족, 원인 위치·인과관계, 과거 Rule Threshold snapshot 부재, 기존 AI 문장 잘림/Cloudflare 원인 미확정은 남는다. Score v1.2/멀티 Agent/새 장애 주입/계층 AI는 구현하지 않았다.
+
+## 33. L1/L2 Optional 계측 및 network-layer-v1.1 확장 — 2026-11-30
+
+### 33.1 보존 및 계약 확정
+
+`feature/link-layer-measurements`를 기존9975038에서 분기하고 Git/DB/정책·미커밋 Compose/논문/과거 분석 자료를 백업했다. 경로는 `~/.local/state/netdoctor/link-layer-20261130-020210/`다. 기존 Docker 이미지는 `before-link-layer-20261130` 태그로 보존했다. 이전의 미구현 metrics.interface 초안 대신 **metrics.link_layer/link-layer-v1**으로 확정했다.
+
+객체의 contract_version/status는 필수이며 interface, timezone 포함 관측 시작/끝, 양수 duration, carrier/operstate/speed_mbps/duplex, counters_before/after/delta, counter_interval_valid/reason은 nullable이다. Counter 객체는 rx/tx_packets/errors/dropped6개이며 엄격한 비음수 U64 정수 또는 null이다. NaN/Infinity/음수/숫자 문자열/잘못된 Enum을 거부하고 미지원값을0으로 보충하지 않는다. 기존 Measurement Schema1.0/Endpoint/API Key를 유지한다.
+
+### 33.2 Counter 검증
+
+같은 Interface·시간 구간의 유효한 시작/종료가 있을 때만 delta=after-before 정합성을 검사한다. 유효한 delta의 불일치/없는 endpoint는422다. Counter 감소/reset 가능성·무효 시각/구간·Interface 미확인 등은 valid=false와 사유를 남기고 **delta 객체 전체를 null**로 정리한다. 무효/미확인 구간에서 보내온 임의의0이나 양수 delta를 유지하지 않는다. 누적값은 그대로 보존한다. 빠진 delta를 Server가 생성하지 않는다.
+
+시각 차이와 duration의0.01초 오차 허용은 직렬화/시각 정합성 검증이며 성능 장애 기준이 아니다. Server는 Counter 생명주기를 독립적으로 입증할 수 없으므로 Agent가 reset/Interface 교체를 감지하면 명시적으로 무효화해야 한다. error/skipped는 관측값을 null로 보내고 실제0/Carrier false를 수집 실패로 대체하지 않는다.
+
+### 33.3 계층 및 기존 정책 분리
+
+기존 network-layer-v1 소스와 기본 API 응답을 보존했다. 새 `network-layer-v1.1`은 v1을 재사용하고 L1/L2만 확장한다. GET의 policy_version 생략 기본은v1, 명시적v1.1도 지원하며 Dashboard 기본은v1.1/기존v1 선택이 가능하다.
+
+L1은 관측된 Carrier/down을 WARNING, Carrier true+up은 평가 범위 내 위반 미관측으로 표시한다. 100Mbps/half duplex를 장애로 단정하거나 full duplex만으로 정상 판정하지 않는다. L2는 유효 구간의 오류/drop 증가를 점검 필요로 표시하고 누적 과거 오류로 현재 장애를 만들지 않는다. 결측/무효 구간은 미평가한다. Counter 증가의 물리적 원인/장애 위치는 미확정이다.
+
+L3~L7/관련성/LAB와 L5/L6 미평가는 유지된다. 새 링크 객체는 기존 Rule/AI 입력에서 제외하며 Score v1/v1.1·Guard·iperf-lab-v1·AI Prompt를 변경하지 않는다. 새 L1 경고로 기존 점수를 낮추지 않는다.
+
+### 33.4 저장·UI·테스트·배포
+
+기존 metrics JSONB에 새 필드를 보존한다. 별도 PostgreSQL16 테스트 컨테이너에서 신규62개 PASS로 POST→JSONB→GET/History/Diagnosis 및 reset delta null을 확인했고 테스트 컨테이너/전용 볼륨은 제거했다. 운영 DB에 가짜 Measurement는 삽입하지 않았다.
+
+Backend 기존270+신규62=**332 PASS**, 격리 SQLite와 실제 배포 Python3.12 이미지에서 모두 통과했다. Frontend 기존13+신규3=**16 PASS**, production/Compose build 성공. Backend/Frontend만 `--no-deps`로 배포했으며 실제 OpenAPI의 신규 모델/Enum/필드와 버전 선택을 확인했다. 기존 대표12건의 기본/v1 전체 응답이 과거 결과와 동일하고 v1.1의 L3~L7/LAB도 그대로다. 과거 GET에 새 값을 보충하지 않았다.
+
+화면은 Interface/Carrier/속도/Duplex/관측 시간·자료 품질과 Counter 시작 누적/종료 누적/구간 증가량을 구분한다. 미지원/무효는 미측정이며 JS 안전 정수 범위 밖 값은 정확한 숫자처럼 반올림하지 않는다. 실제 Firefox에서 #51 링크 미측정/버전 전환/기존5개 화면, 명시적UI Fixture5종(정상/오류 증가/reset/down/미지원), 테마/500px/JS오류0을 확인했다. Fixture가 실제 Agent 수치인 것처럼 보이지 않게 표기했다.
+
+### 33.5 인계·한계
+
+정확한 Agent 계약과 유효 JSON/오류 규칙/정규화/조회 방법은 `LINK_LAYER_API_CONTRACT.md`에 기록했다. 전체 Fixture는 `backend/tests/fixtures/link_layer_full.json`, 근거는 `reports/link_layer_validation.json`, `link_layer_browser.json`, `link_layer_ui_fixtures.json`, 캡처는 `reports/screenshots/link-layer/`다. `NETWORK_LAYER_DIAGNOSIS_SERVER.md`13절도 갱신했다.
+
+**Server 수신·저장·계층 평가·화면 준비 PASS**. #51까지는 새 링크 실측이 없어 실제 SERVER-C가 계약을 구현해 전송한 뒤 원문/DB/API/UI 대조가 필요하다. Counter 증가의 원인 확정과 통계적/부하 성능 검증은 별개다. AI 확장·새 Score·추가 부하 시험은 수행하지 않았다.
+
+최종 운영DB 전후전체hash `20c4798959c4cfde9bbba7a7a470fb93d4def32f93602fe7a10744c2549a8403` 동일, Measurement50/Rule50/AI50/Score51/Agent3 보존을 확인했다. 기존 v1 엔진 및 Rule/AI/Score/LAB 소스·YAML hash, 미커밋 Compose/논문/실험 산출물도 동일하다. 배포 소스 hash와 LAN/localhost health·Dashboard200을 확인했고, 기존 두 보고서는 append-only로 검증했다.

@@ -173,3 +173,22 @@ Interface 교체/재시작/카운터 초기화도 구분해야 하며 단순 err
 - localhost/LAN `.3:8000/health`와 Dashboard3001은 HTTP200이다. 배포 Backend `main.py`/`network_layers.py` hash도 작업 소스와 일치한다. 상세 검증 시각과 실제 Docker image ID는 `reports/network_layer_validation.json`에 남겼다.
 
 기능 구현·대표 실측·회귀 판정 **PASS**. 남은 L1/L2 관측 부족, 과거 Rule 기준 snapshot 부재, 실제 장애 위치 미확정, AI 문장 잘림 등은 후속 작업으로 남는다. 계층 분석의 목적은 새로운 원인을 확정하거나 점수를 낮추는 것이 아니라 현재 확보된 사실과 기존 판정을 계층별로 추적 가능하게 하는 것이다.
+
+## 13. L1/L2 Optional 계측 확장 — network-layer-v1.1
+
+2026-11-30, 앞선 10절의 `metrics.interface` 초안을 이번의 **metrics.link_layer/link-layer-v1** 계약으로 확정했다. 실제 계약은 `LINK_LAYER_API_CONTRACT.md`가 기준이며 이전 초안의 필드명을 전송하면 안 된다. 신규 Optional 모델은 Carrier/operstate/speed/duplex 및 전후·구간 Counter와 유효성·시각을 기존 JSONB에 저장한다. 구형 데이터를 보충하지 않는다.
+
+기존 `backend/app/network_layers.py` v1 소스와 해석은 변경하지 않았다. 새 `network_layers_v1_1.py`가 기존 분석을 호출하고 **L1/L2만 교체**한다. 기존 route의 기본값은 계속 v1이며 `?policy_version=network-layer-v1.1`로 새 분석을 요청한다. 새 Dashboard 기본 선택은 v1.1이고 v1 선택도 가능하다. L3~L7/관련성/LAB·L5/L6 미평가는 그대로다.
+
+- L1: 실제 Carrier false/down은 WARNING 관측, Carrier true+up이면 평가 범위 내 위반 미관측. 100Mbps/half duplex만으로 경고를 만들지 않고 full duplex/속도만으로 정상 판정하지 않는다. 결측은 미측정/부분 자료로 남는다.
+- L2: 유효한 동일 구간의 errors/drops 증가를 추가 점검 필요로 표시한다. 누적 오류만으로 현재 장애를 판단하지 않는다. Counter 감소/reset/불일치 시간·Interface 미확인 등 무효 구간은 delta 전체 null이며 수집된 시작/종료 값은 보존한다. 유효 구간의 제공된 delta만 정확한 차이인지 검증한다.
+- Counter 증가는 netdev 관측이며 케이블 손상/손실률/원인 위치를 확정하지 않는다. 유효한 지표가 부족하면 INSUFFICIENT_DATA다. 기본 Interface와 다른 Interface를 경로 상태에 대입하지 않는다.
+- 신규 링크 값은 기존 Rule/AI 입력에서 제외하고 Score·Guard·iperf 정책은 변경하지 않는다. 새 계층 상태가 기존 점수에 감점을 추가하지 않는다.
+
+Backend332 PASS/Frontend16 PASS 및 신규62개의 별도 PostgreSQL JSONB 테스트가 통과했다. 실제 배포 OpenAPI와 대표12건의 과거 v1 전체 응답 일치, v1.1의 L3~L7/LAB 불변을 확인했다. Backend/Frontend만 배포했다. 브라우저에서 #51 링크 미측정과 버전 선택·기존화면, **명시적으로 Fixture인** 정상/증가/reset/down/미지원 Counter 표를 확인했다. 실제 Agent 링크 값이 생긴 것으로 주장하지 않는다.
+
+주요 추가 파일은 `backend/app/link_layer.py`, `network_layers_v1_1.py`, `backend/tests/test_link_layer.py`, `fixtures/link_layer_full.json`, `frontend/src/components/dashboard/LinkLayerDetails.jsx`, `frontend/src/lib/link-layer.js`/테스트, `frontend/tests/browser_link_layer.py`다. Schema/main/API client/계층 화면을 최소 확장했다. 계약·운영·검증은 `LINK_LAYER_API_CONTRACT.md`, 증거·캡처는 `reports/link_layer_*` 및 `reports/screenshots/link-layer/`에 기록한다.
+
+**수신 준비 PASS**, 실제 SERVER-C 계약 구현 후 실측 통합 검증은 다음 단계다. 기존 v1 결과·DB·미커밋 연구자료는 보존하고 AI 확장/새 Score/추가 부하는 수행하지 않았다.
+
+최종 DB 전체hash는 이전과 같은 `20c4798959c4cfde9bbba7a7a470fb93d4def32f93602fe7a10744c2549a8403`이며 Measurement50/Rule50/AI50/Score51/Agent3이 유지됐다. v1 엔진/기존정책 hash와 배포 소스 일치·LAN/localhost health/UI200도 확인했다. 별도 계약 문서9절과 검증 JSON에 실제 확인 결과를 남겼다.

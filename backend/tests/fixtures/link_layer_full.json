@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "agent_id": "demo-agent",
+  "timestamp": "2026-11-30T02:00:05+09:00",
+  "target_profile": {
+    "internet_host": "1.1.1.1",
+    "dns_domain": "example.com",
+    "http_url": "https://example.com",
+    "iperf_host": null
+  },
+  "network": {
+    "default_interface": "enp3s0",
+    "local_ip": "192.168.0.20",
+    "gateway": "192.168.0.1",
+    "dns_servers": [
+      "192.168.0.1"
+    ]
+  },
+  "metrics": {
+    "gateway_ping": {
+      "min_rtt_ms": 1.1,
+      "avg_rtt_ms": 2,
+      "max_rtt_ms": 3.2,
+      "packet_loss_pct": 0,
+      "jitter_ms": 0.8
+    },
+    "internet_ping": {
+      "min_rtt_ms": 15,
+      "avg_rtt_ms": 18,
+      "max_rtt_ms": 24,
+      "packet_loss_pct": 0,
+      "jitter_ms": 3
+    },
+    "dns": {
+      "system_ms": 25,
+      "cloudflare_ms": 20,
+      "google_ms": 23,
+      "resolved_ip": "93.184.216.34"
+    },
+    "traceroute": {
+      "hop_count": 8,
+      "latency_jump_hop": null,
+      "latency_jump_ms": null,
+      "hops": []
+    },
+    "http": {
+      "dns_ms": 20,
+      "connect_ms": 35,
+      "tls_ms": 60,
+      "ttfb_ms": 110,
+      "total_ms": 180,
+      "status_code": 200
+    },
+    "tcp": {
+      "captured_packets": 500,
+      "retransmissions": 2,
+      "retransmission_pct": 0.4,
+      "duplicate_ack": 1,
+      "rst": 0,
+      "zero_window": 0
+    },
+    "throughput": {
+      "tcp_mbps": null,
+      "udp_mbps": null,
+      "udp_jitter_ms": null,
+      "udp_loss_pct": null
+    },
+    "link_layer": {
+      "contract_version": "link-layer-v1",
+      "interface": "enp3s0",
+      "status": "ok",
+      "sample_started_at": "2026-11-30T02:00:00+09:00",
+      "sample_finished_at": "2026-11-30T02:00:05+09:00",
+      "duration_seconds": 5,
+      "carrier": true,
+      "operstate": "up",
+      "speed_mbps": 100,
+      "duplex": "full",
+      "counters_before": {
+        "rx_packets": 1000,
+        "tx_packets": 2000,
+        "rx_errors": 8,
+        "tx_errors": 3,
+        "rx_dropped": 10,
+        "tx_dropped": 4
+      },
+      "counters_after": {
+        "rx_packets": 1100,
+        "tx_packets": 2090,
+        "rx_errors": 8,
+        "tx_errors": 3,
+        "rx_dropped": 10,
+        "tx_dropped": 4
+      },
+      "counters_delta": {
+        "rx_packets": 100,
+        "tx_packets": 90,
+        "rx_errors": 0,
+        "tx_errors": 0,
+        "rx_dropped": 0,
+        "tx_dropped": 0
+      },
+      "counter_interval_valid": true,
+      "counter_invalid_reason": null
+    }
+  },
+  "collector_status": [
+    {
+      "name": "tshark",
+      "status": "ok",
+      "message": ""
+    }
+  ]
+}

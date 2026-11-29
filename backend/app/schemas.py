@@ -4,6 +4,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 from .performance import PerformanceOut
+from .link_layer import LinkLayerMetrics
 
 
 NonnegativeNumber = Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)]
@@ -244,6 +245,7 @@ class ThroughputMetrics(BaseModel):
 
 
 class Metrics(BaseModel):
+    link_layer: LinkLayerMetrics | None = None
     gateway_ping: PingMetrics | None = None
     internet_ping: PingMetrics | None = None
     dns: DNSMetrics | None = None

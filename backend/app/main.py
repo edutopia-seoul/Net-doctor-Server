@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from math import isfinite
 from secrets import compare_digest
+from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from fastapi.encoders import jsonable_encoder
@@ -16,6 +17,7 @@ from .models import AIDiagnosis, Agent, Measurement, RuleDiagnosis
 from .rule_engine import diagnose
 from .performance import PerformanceOut, evaluate_performance, load_performance_policy
 from .network_layers import NetworkLayerOut, analyze_network_layers
+from .network_layers_v1_1 import NetworkLayerV11Out, analyze_network_layers_v1_1
 from .schemas import AgentOut, AgentRegister, AIDiagnosisOut, DiagnosisOut, HealthScoreOut, MeasurementIn, MeasurementOut, RuleDiagnosisOut, ThroughputMetrics
 from .score_store import store_score, stored_score, validate_stored_policy
 from .scoring import load_score_config
@@ -48,6 +50,7 @@ def auth(x_netdoctor_key: str | None = Header(default=None)):
 def legacy_diagnostic_metrics(metrics: dict) -> dict:
     # Quality metadata is stored/displayed only; keep Rule and AI inputs unchanged.
     result = metrics.copy()
+    result.pop("link_layer", None)
     for category, fields in (("dns", ("query_success", "resolver_results")), ("tcp", ("controlled_probe",))):
         if isinstance(result.get(category), dict):
             result[category] = {key: value for key, value in result[category].items() if key not in fields}
@@ -202,15 +205,16 @@ def explain_performance(measurement_id: int, db: Session = Depends(get_db)):
             "analysis": result, "error": "AI analysis unavailable - rule-based diagnosis is still available." if error else None}
 
 
-@app.get("/api/v1/measurements/{measurement_id}/network-layers", response_model=NetworkLayerOut, dependencies=[Depends(auth)])
-def get_network_layers(measurement_id: int, db: Session = Depends(get_db)):
+@app.get("/api/v1/measurements/{measurement_id}/network-layers", response_model=NetworkLayerOut | NetworkLayerV11Out, dependencies=[Depends(auth)])
+def get_network_layers(measurement_id: int, policy_version: Literal["network-layer-v1", "network-layer-v1.1"] = "network-layer-v1", db: Session = Depends(get_db)):
     row = db.get(Measurement, measurement_id)
     if not row:
         raise HTTPException(404, "measurement not found")
     rule = row.rule_diagnosis
     stored_rule = {"severity": rule.severity, "triggered_rules": rule.triggered_rules, "findings": rule.findings} if rule else None
-    return analyze_network_layers({"metrics": row.metrics, "network": row.network,
-                                   "target_profile": row.target_profile, "collector_status": row.collector_status}, stored_rule, row.id)
+    analyze_layers = analyze_network_layers_v1_1 if policy_version == "network-layer-v1.1" else analyze_network_layers
+    return analyze_layers({"metrics": row.metrics, "network": row.network,
+                           "target_profile": row.target_profile, "collector_status": row.collector_status}, stored_rule, row.id)
 
 
 @app.get("/api/v1/diagnoses", response_model=list[DiagnosisOut], dependencies=[Depends(auth)])

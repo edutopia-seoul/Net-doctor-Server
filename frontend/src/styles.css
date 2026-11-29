@@ -477,3 +477,8 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .layer-limitations p:last-child { margin-bottom: 0; }
 @media (max-width: 1050px) { .layer-layout { grid-template-columns: 1fr; } .layer-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .layer-stack, .layer-evidence dl > div { grid-template-columns: 1fr; } }
+.link-layer-details dd { overflow-wrap: anywhere; }
+.link-counter-scroll { overflow-x: auto; max-width: 100%; margin: 16px 0; }
+.link-counter-scroll table { min-width: 600px; width: 100%; font-variant-numeric: tabular-nums; }
+.link-counter-scroll caption { text-align: left; padding: 10px 0; color: var(--muted); }
+.link-interval { color: var(--secondary); }

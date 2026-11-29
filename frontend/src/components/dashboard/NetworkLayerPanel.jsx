@@ -3,6 +3,7 @@ import { getNetworkLayers } from '@/lib/api';
 import { layerStatuses, layerQualities, layerTone, layerValue, layerEvidenceGroups } from '@/lib/network-layers';
 import { performanceStates, qualityNames } from '@/lib/performance';
 import { ruleName } from '@/lib/presentation';
+import LinkLayerDetails from './LinkLayerDetails';
 
 export default function NetworkLayerPanel({ measurement, apiKey }) {
   const [data, setData] = useState(null);
@@ -10,20 +11,24 @@ export default function NetworkLayerPanel({ measurement, apiKey }) {
   const [error, setError] = useState('');
   const [selected, setSelected] = useState(7);
   const [revision, setRevision] = useState(0);
+  const [policyVersion, setPolicyVersion] = useState('network-layer-v1.1');
   useEffect(() => {
     if (!measurement || !apiKey) return;
     let active = true;
     setState('loading'); setError(''); setData(null);
-    getNetworkLayers(apiKey, measurement.id).then(result => {
+    getNetworkLayers(apiKey, measurement.id, policyVersion).then(result => {
       if (active) { setData(result); setState('ready'); }
     }).catch(cause => { if (active) { setError(cause.message); setState('error'); } });
     return () => { active = false; };
-  }, [measurement, apiKey, revision]);
+  }, [measurement, apiKey, revision, policyVersion]);
   if (!measurement) return <section className="panel network-layers"><div className="empty-state">계층 분석할 측정 기록이 없습니다.</div></section>;
   const layer = data?.layers.find(item => item.layer_number === selected);
   const lab = data?.lab_evaluation;
+  const showLink = data?.policy_version === 'network-layer-v1.1' && [1, 2].includes(selected);
+  const evidence = layer?.observed_evidence.filter(item => !showLink || !['link_sample', 'physical_link', 'link_counters'].includes(item.scope)) || [];
   return <section className="network-layers" aria-label="OSI 계층별 관측 분석">
-    <div className="panel layer-intro"><div className="panel-heading"><div><p className="eyebrow">Network Layer Analysis · 결정론적 분석</p><h3>관측 계층에서 근거를 읽다</h3><p className="muted">측정 #{measurement.id} · {data?.policy_version || 'network-layer-v1'} · 저장 데이터 읽기 전용</p></div>
+    <div className="panel layer-intro"><div className="panel-heading"><div><p className="eyebrow">Network Layer Analysis · 결정론적 분석</p><h3>관측 계층에서 근거를 읽다</h3><p className="muted">측정 #{measurement.id} · {data?.policy_version || policyVersion} · 저장 데이터 읽기 전용</p></div>
+      <label className="select-control">계층 정책<select aria-label="계층 분석 정책" value={policyVersion} onChange={event => setPolicyVersion(event.target.value)}><option value="network-layer-v1.1">v1.1 · L1/L2 실측</option><option value="network-layer-v1">v1 · 기존 분석</option></select></label>
       <button className="button secondary" onClick={() => setRevision(n => n + 1)} disabled={state === 'loading'}>분석 다시 조회</button></div>
       <p>관측 지표가 관련된 계층과 실제 장애 위치는 다릅니다. 아래 결과는 AI 추론과 별도이며 기존 Health Score와 경보를 변경하지 않습니다.</p>
     </div>
@@ -39,8 +44,9 @@ export default function NetworkLayerPanel({ measurement, apiKey }) {
         <p className="muted">자료 품질: {layerQualities[layer.data_quality]} · 기존 Rule: {layer.related_rule_codes.length ? layer.related_rule_codes.map(ruleName).join(', ') : '연결된 경보 없음'}</p>
         {layer.assessment_basis.map((text, i) => <p key={i}>{text}</p>)}
         <h4>실제 관측 근거</h4>
+        {showLink && <LinkLayerDetails link={data.link_layer} layerNumber={selected} />}
         {!layer.observed_evidence.length && <p className="muted">독립적으로 평가할 측정값이 없습니다. 정상 상태로 표시하지 않습니다.</p>}
-        {layerEvidenceGroups(layer.observed_evidence).map(group => <details key={group.scope} className="layer-evidence" open={['passive_tcp', 'controlled_probe', 'dns_resolvers', 'icmp_path'].includes(group.scope)}>
+        {layerEvidenceGroups(evidence).map(group => <details key={group.scope} className="layer-evidence" open={['passive_tcp', 'controlled_probe', 'dns_resolvers', 'icmp_path'].includes(group.scope)}>
           <summary>{group.name} · {group.items.length}개 항목</summary><dl>{group.items.map(item => <div key={item.path}><dt>{item.path}</dt><dd>{typeof item.value === 'object' && item.value !== null
             ? <details><summary>구조화된 원문 보기</summary><pre>{layerValue(item.value)}</pre></details> : layerValue(item.value, item.unit)}</dd></div>)}</dl>
         </details>)}
