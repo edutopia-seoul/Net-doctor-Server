@@ -20,6 +20,7 @@ class StructuredAI(BaseModel):
     impact: str = "제공된 측정값만으로 영향 범위를 판단할 수 없습니다."
     recommendations: list[str] = Field(default_factory=list)
     additional_checks: list[str] = Field(default_factory=list)
+    explanation: dict | None = None
 
 
 class PerformanceAnalysisOut(BaseModel):

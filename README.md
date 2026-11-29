@@ -163,3 +163,14 @@ Ollama가 중단되면 측정 저장과 Rule Diagnosis는 계속되고, AI 결�
 `iperf-summary-v1` 계약은 유지하며 `iperf-lab-v1` 성능 평가는 Health Score v1/v1.1과 분리합니다. 기본 평가 gate는 실제 시험5초·UDP500 packets입니다. 3초 수집 성공은 성능 정상 판정과 다르며 짧은 시험으로 평가 보류됩니다. 후보 Threshold는 운영용 공인 기준이 아닙니다.
 
 인증된 GET `/api/v1/measurements/{id}/performance`와 기존 응답의 `performance_evaluation`은 현재 정책으로 읽기 전용 계산합니다. POST `/api/v1/measurements/{id}/performance-analysis`는 명시적인 비저장 AI 설명이며 기존 진단을 덮어쓰지 않습니다. 화면의 **TCP/UDP 성능** 메뉴에서 실측/설정/계산/가설을 구분하고 시험 조건별 이력을 확인합니다. 자세한 기준·API·테스트·복구 방법은 [구현 보고서](TCP_UDP_DIAGNOSIS_IMPLEMENTATION.md)를 참고하세요.
+
+
+## AI Diagnosis v2 — 근거와 설명의 분리
+
+`ai-diagnosis-v2` / `ai-evidence-v2`는 기존 모델을 유지하고, 실측·설정·서버 계산·Rule·Health Score·LAB·OSI 계층 분석·측정 한계를 evidence_id로 연결합니다. AI는 점수나 계층 상태를 결정하지 않습니다. 실측 숫자는 서버가 제공하고, AI는 원본에 존재하는 근거를 인용한 설명·가설·추가 점검만 생성합니다.
+
+기존 저장 AI는 그대로 조회합니다. AI 진단 화면의 **AI v2 비저장 분석** 또는 인증된 `POST /api/v1/measurements/{id}/ai-analysis`로 새 설명을 미리 볼 수 있습니다. `stored=false`이며 기존 AI 결과를 덮어쓰지 않습니다. 미래 Agent 업로드에는 기존 호환 필드와 별도 `ai_explanations` JSONB 보조 테이블로 버전이 있는 설명을 저장합니다. 과거 행의 backfill은 하지 않습니다.
+
+JSON Schema/Pydantic, 종료 사유, 문장 완결성, 실제 근거 ID, 수치 생성과 과대해석을 검증합니다. 총 120초·최대 2회 내에서만 시도하고 실패 시 `available=false`, `source=deterministic_fallback`으로 서버 근거와 안내를 제공합니다. Fallback은 Ollama 생성 성공이 아닙니다. 호출 단위 context 8192 / 출력 상한 420토큰을 사용하며 모델·Ollama 전역 설정은 변경하지 않습니다. 동시 대량 요청보다 순차 요청을 권장합니다.
+
+새 설명은 기존 `ai_diagnosis.explanation` 또는 비저장 응답의 `analysis.explanation`에 있습니다. 실제 근거와 원인 가설은 구분되며 자유 서술의 의미적 정확성이 완전히 보장되는 것은 아닙니다. 자세한 검증·원인·복구 절차와 발표 자료는 [AI 최종 안정화 보고서](AI_DIAGNOSIS_FINALIZATION.md)를 확인하세요.

@@ -482,3 +482,12 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .link-counter-scroll table { min-width: 600px; width: 100%; font-variant-numeric: tabular-nums; }
 .link-counter-scroll caption { text-align: left; padding: 10px 0; color: var(--muted); }
 .link-interval { color: var(--secondary); }
+.ai-v2-result { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+.ai-preview-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+.ai-preview-controls small, .grounded-text small { color: var(--muted); overflow-wrap: anywhere; }
+.ai-layer-statuses { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 8px; margin: 16px 0; }
+.ai-layer { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--border); }
+.ai-layer.affected { border-left: 3px solid var(--warning); }
+.ai-evidence-sources details { border-bottom: 1px solid var(--border); padding: 10px 0; }
+.ai-evidence-sources summary { display: flex; justify-content: space-between; gap: 12px; cursor: pointer; overflow-wrap: anywhere; }
+.ai-evidence-sources pre { overflow: auto; max-height: 350px; font-size: 12px; }

@@ -10,10 +10,11 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
-from .ai import _measured_facts, analyze, analyze_performance, PerformanceAnalysisOut
+from .ai import _measured_facts, PerformanceAnalysisOut
+from .ai_v2 import AIAnalysisOut, analyze_v2 as analyze
 from .config import settings
 from .db import Base, engine, get_db
-from .models import AIDiagnosis, Agent, Measurement, RuleDiagnosis
+from .models import AIDiagnosis, AIExplanation, Agent, Measurement, RuleDiagnosis
 from .rule_engine import diagnose
 from .performance import PerformanceOut, evaluate_performance, load_performance_policy
 from .network_layers import NetworkLayerOut, analyze_network_layers
@@ -75,7 +76,8 @@ def diagnosis_out(measurement: Measurement, score_version: str | None = None) ->
         ai_diagnosis=AIDiagnosisOut(available=ai.available, severity=ai.severity, primary_cause=ai.primary_cause,
                                     confidence=ai.confidence, measured_facts=ai.measured_facts, rule_findings=ai.rule_findings,
                                     hypotheses=ai.hypotheses, impact=ai.impact, recommendations=ai.recommendations,
-                                    additional_checks=ai.additional_checks, model=ai.model, error=ai.error),
+                                    additional_checks=ai.additional_checks, model=ai.model, error=ai.error,
+                                    explanation=measurement.ai_explanation.result if measurement.ai_explanation else None),
     )
 
 
@@ -135,19 +137,21 @@ def create_measurement(payload: MeasurementIn, db: Session = Depends(get_db)):
     history = [{"timestamp": h.timestamp.isoformat(), "metrics": {"gateway_ping": h.metrics.get("gateway_ping"),
                                                                     "internet_ping": h.metrics.get("internet_ping"),
                                                                     "dns": legacy_diagnostic_metrics(h.metrics).get("dns")}} for h in history_rows if h.id != row.id][:4]
-    score_context = {"score_version": score.score_version, "overall": score.overall.model_dump(),
-                     "categories": {name: {"score": value.score, "coverage": value.coverage,
-                                           "quality": value.quality, "sample_size": value.sample_size} for name, value in score.categories.items()},
-                     "main_deductions": [cause.model_dump() for cause in score.top_causes[:5]]}
     # Only future AI calls receive the separate LAB context; legacy Score/Rule stay unchanged.
     ai_raw = raw | {"metrics": legacy_diagnostic_metrics(raw["metrics"]),
                     "performance_evaluation": evaluate_performance(raw, row.id).model_dump(mode="json")}
-    result, error = analyze(ai_raw | {"health_score": score_context}, rule, history)
+    try:
+        result, error = analyze(ai_raw | {"health_score": score.model_dump(mode="json"), "evidence_measurement": raw}, rule, history)
+    except Exception as exc:
+        # Measurement, Rule and Score were committed before any AI work.
+        result, error = None, type(exc).__name__
     if result:
-        db.add(AIDiagnosis(measurement_id=row.id, available=True, severity=result.severity, primary_cause=result.primary_cause,
+        db.add(AIDiagnosis(measurement_id=row.id, available=error is None, error=error, severity=result.severity, primary_cause=result.primary_cause,
                            confidence=result.confidence, measured_facts=result.measured_facts, rule_findings=result.rule_findings,
                            hypotheses=result.hypotheses, impact=result.impact, recommendations=result.recommendations,
                            additional_checks=result.additional_checks, model=settings.ollama_model))
+        if result.explanation:
+            db.add(AIExplanation(measurement_id=row.id, policy_version="ai-diagnosis-v2", result=result.explanation))
     else:
         db.add(AIDiagnosis(measurement_id=row.id, available=False, error=error, model=settings.ollama_model,
                            severity=rule["severity"], measured_facts=_measured_facts(ai_raw), rule_findings=rule["findings"],
@@ -197,12 +201,36 @@ def explain_performance(measurement_id: int, db: Session = Depends(get_db)):
     row = db.get(Measurement, measurement_id)
     if not row:
         raise HTTPException(404, "measurement not found")
-    raw = {"metrics": row.metrics, "target_profile": row.target_profile}
-    result, error = analyze_performance(raw)
-    return {"measurement_id": row.id, "available": result is not None, "stored": False,
+    result, error = analyze_existing(row)
+    return {"measurement_id": row.id, "available": result is not None and error is None, "stored": False,
             "model": settings.ollama_model,
             "policy_version": load_performance_policy().policy_version,
             "analysis": result, "error": "AI analysis unavailable - rule-based diagnosis is still available." if error else None}
+
+
+def analyze_existing(row: Measurement):
+    raw = {"metrics": row.metrics, "network": row.network, "target_profile": row.target_profile,
+           "collector_status": row.collector_status}
+    rule = row.rule_diagnosis
+    rules = {"severity": rule.severity, "triggered_rules": rule.triggered_rules, "findings": rule.findings} if rule else {
+        "severity": "warning", "triggered_rules": ["INSUFFICIENT_DATA"], "findings": ["저장된 규칙 결과가 없습니다."]}
+    score = stored_score(row, "health-score-v1.1")
+    try:
+        return analyze(raw | {"health_score": score.model_dump(mode="json") if score else None}, rules, [])
+    except Exception as exc:
+        return None, type(exc).__name__
+
+
+@app.post("/api/v1/measurements/{measurement_id}/ai-analysis", response_model=AIAnalysisOut, dependencies=[Depends(auth)])
+def explain_measurement(measurement_id: int, db: Session = Depends(get_db)):
+    """Explicit preview: no DB insert, update, commit or legacy regeneration."""
+    row = db.get(Measurement, measurement_id)
+    if not row:
+        raise HTTPException(404, "measurement not found")
+    result, error = analyze_existing(row)
+    return AIAnalysisOut(measurement_id=row.id, available=result is not None and error is None,
+                         model=settings.ollama_model, analysis=result,
+                         error="AI explanation unavailable; deterministic evidence remains available." if error else None)
 
 
 @app.get("/api/v1/measurements/{measurement_id}/network-layers", response_model=NetworkLayerOut | NetworkLayerV11Out, dependencies=[Depends(auth)])

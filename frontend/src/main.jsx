@@ -228,7 +228,7 @@ function App() {
 
         {page === 'AI 진단' && <>
           <div className="section-title"><div><span className="section-index">01</span><h2>사실과 추론을 구분하는 진단</h2></div><span>측정 #{selectedMeasurement?.id ?? '—'}</span></div>
-          <DiagnosisPanel diagnosis={selectedDiagnosis} measurementId={selectedMeasurement?.id} />
+          <DiagnosisPanel key={`ai-${selectedMeasurement?.id}`} diagnosis={selectedDiagnosis} measurementId={selectedMeasurement?.id} apiKey={key} />
         </>}
 
         {page === '이력' && <>

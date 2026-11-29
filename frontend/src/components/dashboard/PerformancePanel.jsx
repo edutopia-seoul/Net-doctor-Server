@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { analyzePerformance } from '@/lib/api';
 import { formatNumber } from '@/lib/dashboard';
 import { performanceStates, executionNames, qualityNames } from '@/lib/performance';
+import AIExplanationPanel from './AIExplanationPanel';
 
 const ruleNames = {
   IPERF_TCP_THROUGHPUT_BELOW_TARGET: 'TCP 수신/목표 비율', IPERF_TCP_RETRANSMITS_ELEVATED: 'TCP 재전송 횟수',
@@ -73,7 +74,8 @@ export default function PerformancePanel({ measurement, apiKey, compact = false 
           {loading && <p role="status">Ollama 응답을 기다리고 있습니다.</p>}
           {error && <p role="alert">{error} · LAB 규칙 평가는 계속 제공됩니다.</p>}
           {ai && !ai.available && <p className="notice">AI 분석을 사용할 수 없습니다. LAB 규칙 평가는 계속 제공됩니다.</p>}
-          {ai?.available && <div className="performance-ai-result"><strong>{ai.analysis.primary_cause}</strong><p>신뢰도 {ai.analysis.confidence} · {ai.model}</p>
+          {ai?.analysis?.explanation && <AIExplanationPanel response={ai} />}
+          {ai?.available && !ai.analysis.explanation && <div className="performance-ai-result"><strong>{ai.analysis.primary_cause}</strong><p>신뢰도 {ai.analysis.confidence} · {ai.model}</p>
             <details><summary>실측 사실 · 서버 검증</summary><ul>{ai.analysis.measured_facts.map((fact, i) => <li key={i}>{fact}</li>)}</ul></details>
             <h5>가설 · 확정 원인이 아닙니다</h5><ul>{ai.analysis.hypotheses.map((text, i) => <li key={i}>{text}</li>)}</ul>
             <h5>권장 조치</h5><ul>{ai.analysis.recommendations.map((text, i) => <li key={i}>{text}</li>)}</ul><p>{ai.analysis.impact}</p>

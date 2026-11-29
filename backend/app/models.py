@@ -36,6 +36,7 @@ class Measurement(Base):
     agent: Mapped[Agent] = relationship(back_populates="measurements")
     rule_diagnosis: Mapped["RuleDiagnosis | None"] = relationship(back_populates="measurement", uselist=False)
     ai_diagnosis: Mapped["AIDiagnosis | None"] = relationship(back_populates="measurement", uselist=False)
+    ai_explanation: Mapped["AIExplanation | None"] = relationship(uselist=False, lazy="selectin")
     health_scores: Mapped[list["HealthScore"]] = relationship(back_populates="measurement", lazy="selectin")
 
 
@@ -86,3 +87,12 @@ class AIDiagnosis(Base):
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now())
     measurement: Mapped[Measurement] = relationship(back_populates="ai_diagnosis")
+
+
+class AIExplanation(Base):
+    """Only new AI results use this sidecar; legacy diagnosis rows are untouched."""
+    __tablename__ = "ai_explanations"
+    measurement_id: Mapped[int] = mapped_column(ForeignKey("measurements.id"), primary_key=True)
+    policy_version: Mapped[str] = mapped_column(String(64))
+    result: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now())

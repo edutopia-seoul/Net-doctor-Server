@@ -5,6 +5,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 from .performance import PerformanceOut
 from .link_layer import LinkLayerMetrics
+from .ai_evidence import AIExplanationOut
 
 
 NonnegativeNumber = Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)]
@@ -307,6 +308,7 @@ class AIDiagnosisOut(BaseModel):
     additional_checks: list[str] = Field(default_factory=list)
     model: str | None = None
     error: str | None = None
+    explanation: AIExplanationOut | None = None
 
 
 class AgentOut(BaseModel):

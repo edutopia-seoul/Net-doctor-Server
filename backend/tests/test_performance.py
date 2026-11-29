@@ -170,7 +170,8 @@ def test_readonly_api_ai_and_history_do_not_change_stored_rows(api_database, mon
     assert response.status_code == 200, response.text
     identifier = response.json()['id']
     from app import ai
-    monkeypatch.setattr(ai, 'analyze', lambda *a: (None, 'unavailable'))
+    # The API now invokes the versioned engine; the legacy helper remains unit tested.
+    monkeypatch.setattr('app.main.analyze', lambda *a: (None, 'unavailable'))
     models = [Measurement, RuleDiagnosis, AIDiagnosis, HealthScore]
     counts = [connection.scalar(select(func.count()).select_from(m)) for m in models]
     original = client.get(f'/api/v1/diagnoses/{identifier}', headers=HEADERS).json()
