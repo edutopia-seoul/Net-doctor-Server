@@ -443,3 +443,14 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+.measurement-quality { margin-bottom: 24px; }
+.measurement-quality h4 { margin: 20px 0 12px; }
+.quality-resolvers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.quality-resolvers h5 { font-size: 14px; margin: 0; }
+.quality-resolvers strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.quality-resolvers dl { margin: 16px 0 0; }
+.quality-resolvers dt { color: var(--muted); font-size: 12px; }
+.quality-resolvers dd { margin: 4px 0 12px; overflow-wrap: anywhere; }
+.quality-result, .quality-sample { font-size: 13px; }
+.quality-captures dd { overflow-wrap: anywhere; }
+@media (max-width: 760px) { .quality-resolvers { grid-template-columns: 1fr; } }

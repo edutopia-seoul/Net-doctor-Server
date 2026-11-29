@@ -1,0 +1,120 @@
+{
+  "time": "2026-11-30T01:11:46.065644+09:00",
+  "health": 200,
+  "lan_health": 200,
+  "deployed_openapi_models": [
+    "DNSQuerySuccess",
+    "DNSResolverResults",
+    "DNSResolverResult",
+    "ControlledTCPProbe"
+  ],
+  "legacy_api": {
+    "21": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "22": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "26": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "31": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "34": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "36": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "38": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "40": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "41": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "42": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "43": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "44": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "45": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "46": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "47": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "48": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "49": {
+      "measurement": 200,
+      "diagnosis": 200
+    },
+    "50": {
+      "measurement": 200,
+      "diagnosis": 200
+    }
+  },
+  "history_rows": 41,
+  "frontend_http": 200,
+  "rule_ai_score_policy_files_unchanged": true,
+  "db_unchanged": true,
+  "db_sha256": "66ad1cd680f24e41361fae92c29f4a80554e29d00e2fbe3bc870844e593d1bfb",
+  "counts": {
+    "ai": 49,
+    "rules": 49,
+    "agents": 3,
+    "scores": 50,
+    "measurements": 49
+  },
+  "final_preservation_check": "2026-11-30T01:14:54.455123+09:00",
+  "prior_untracked_files_unchanged": true,
+  "prior_compose_unchanged": true,
+  "report_append_only": true,
+  "tests": {
+    "backend": 231,
+    "new_backend": 57,
+    "postgresql_contract": 140,
+    "frontend": 10,
+    "new_frontend": 3,
+    "python312_image": 231,
+    "production_build": true
+  },
+  "source_sha256": {
+    "backend/app/main.py": "bbe5d0032e450b9f75ceb5d5867c1dbd321647752cad3c868d2cf41e98ec32d6",
+    "backend/app/schemas.py": "87ff70e461dd7e31bc8806ffcda4042f1d9b3d424148e6c8c86cb71a0bebcdf2",
+    "frontend/src/main.jsx": "84269ceec09c3336d62f9246f2c9c62e5a4ce6a61cdcd0c29e30bcb53b75228f",
+    "frontend/src/styles.css": "29677c36c772dad024f4807d7c937bc6a1620901997c32b8e66abd09e2f2e2d4"
+  },
+  "deployed_images": {
+    "backend": "sha256:9885dd8499650e81064a8d90f78361a7356d4b6a032886d8a9006c4179954da9",
+    "frontend": "sha256:36c86a34b9365714d0c81a2219bd4c5640b02942f16bc1f0a639441845bda100"
+  }
+}

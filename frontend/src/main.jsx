@@ -7,6 +7,7 @@ import MeasurementTable from '@/components/dashboard/MeasurementTable';
 import HealthScorePanel from '@/components/dashboard/HealthScorePanel';
 import PerformancePanel from '@/components/dashboard/PerformancePanel';
 import PerformanceHistory from '@/components/dashboard/PerformanceHistory';
+import MeasurementQualityPanel from '@/components/dashboard/MeasurementQualityPanel';
 import Icon from '@/components/dashboard/Icon';
 import { getAgents, getDiagnosis, getDiagnoses, getHistory } from '@/lib/api';
 import { formatTime, isRecentContact, metricStatus, metricValue, previousChange } from '@/lib/dashboard';
@@ -218,6 +219,7 @@ function App() {
                 : <p className="muted">{selectedRule ? '발동된 규칙이 없습니다.' : '진단이 아직 생성되지 않았습니다.'}</p>}
                 <div className="rule-tags">{selectedRule?.triggered_rules?.map(code => <span key={code}>{ruleName(code)}</span>)}</div></section>
             </div>
+            <MeasurementQualityPanel measurement={selectedMeasurement} />
             <MeasurementTable measurements={visibleHistory} diagnosesById={diagnosesById} selectedId={selectedId} onSelect={chooseMeasurement} />
           </>}
         </>}

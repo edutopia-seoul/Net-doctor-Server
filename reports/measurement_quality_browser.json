@@ -1,0 +1,15 @@
+{
+  "live_legacy_ids": [
+    43,
+    45,
+    46,
+    50
+  ],
+  "history": true,
+  "fixture_only_in_browser": true,
+  "fixture_labels_visible": true,
+  "light_dark_mobile": true,
+  "narrow_viewport_width": 500,
+  "js_errors": [],
+  "writes": 0
+}

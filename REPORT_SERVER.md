@@ -958,3 +958,40 @@ POST `/api/v1/measurements/{id}/performance-analysis`는 명시적 비저장 AI 
 현재 3초 실측은 연동 검증이며 운영 장애 탐지 기준의 검증은 아니다. 반복 유선baseline/충분한 표본/hold-out 검증, TCP 재전송 cutoff 결정, 필요 시 평가 immutable저장이 후속 과제다. 신규 부하시험/장애주입, 멀티Agent, Health Score v1.2는 수행하지 않았다.
 
 최종 판정: LAB/Preview 구현·Backend/Frontend 배포 **PASS**. 전체Measurement44건/최신45, Backend·Dashboard200, PostgreSQLhealthy, iperf3정상·기존보호정책유지, 새AI미인증요청401. 기존ID21~45 보존 지문은 최종 재검증에서도 동일하다. 외부 인증 경로는 별도 사용자 확인이 남는다.
+
+## 31. TShark 및 DNS 측정 품질 계약·시각화 개선
+
+### 31.1 목적 및 실제 Agent 계약 조사
+
+2026-11-30, `feature/measurement-quality`에서 기존 Schema 1.0을 확장했다. 실제 Agent NORMAL-01~05의 `measurement-original.json` 및 C의 DNS 수집기/parser를 읽기 전용 확인했다. `metrics.dns.query_success`는 system/google/cloudflare를 key로 하는 boolean 객체이며 실제 A 응답 존재 여부였다. 기존 Server 모델에서 필드가 없어 저장 전 제외되고 있었다. 실제 성공한 System DNS 0ms는 보존하며 과거 DB의 결측을 원문으로 소급 보충하지 않는다.
+
+### 31.2 Schema 및 검증
+
+DNS에 query_success와 resolver_results를 Optional로 추가했다. Resolver status는 ok/timeout/connection_refused/dns_error/no_answer/error/skipped, rcode는 실제 응답 문자열 또는 null, transport는 udp/tcp/unknown 또는 null이다. TCP/UDP 연결 거부는 connection_refused와 null RCODE, 실제 DNS REFUSED 응답은 dns_error와 REFUSED로 구분한다. 실패·생략의 응답시간은 null이어야 하며 0ms로 치환하지 않는다. query_success와 상세 status의 모순은 422다. Cloudflare 단독 실패를 전체 장애로 확대하지 않는다.
+
+별도 `metrics.tcp.controlled_probe`는 status/target/duration_seconds/requested_connections/successful_connections/captured_packets/retransmissions/retransmission_pct/duplicate_ack/rst/zero_window를 제공한다. 미측정은 null, duration은 유한 양수, count는 엄격한 비음수 정수, 비율은 유한 0~100이다. 성공 연결≤요청, 각 TCP 이벤트≤캡처 표본, 분모 0일 때 비율 null, 비율과 count의 정합성(0.01 percentage point 이내)을 검증한다. skipped의 관측값은 null이다. 기존 TShark와 iperf3 필드에 합산하거나 덮어쓰지 않는다.
+
+### 31.3 저장·정책·AI 보호
+
+기존 `/api/v1/measurements`와 API Key 인증을 유지한다. 신규 필드는 Pydantic→model_dump→기존 metrics JSONB→GET/Diagnosis/History에 보존된다. DB migration은 없다. 구형 행은 신규 필드 없이 그대로 조회한다.
+
+기존 Rule의 데이터 부족 판정과 AI 입력·최근 DNS history에는 신규 메타데이터를 제외한 사본을 전달한다. Rule/AI Prompt/Health Score v1/v1.1/Severity Guard/iperf-lab-v1 및 YAML은 변경하지 않았다. 새 Probe가 1000 packets이어도 기존 TShark 30 packets의 low_sample·Score·Guard는 그대로임을 검증했다.
+
+### 31.4 Dashboard
+
+측정 상세에 DNS Resolver별 상태/응답시간/실제 RCODE/전송 방식과 기존 TShark 대 통제 Probe의 독립 통계를 추가했다. Probe 대상·시간·성공/요청 연결을 표시한다. 50 미만 작은 표본, 50 이상도 통계적 신뢰성 확증이 아님을 명시한다. 0과 null을 구분하며 통제 재전송률은 캡처 TCP 패킷 기준 통계이지 네트워크 손실률이 아님을 설명한다. 기존 디자인·Performance 메뉴·History·인증을 유지했다.
+
+### 31.5 테스트·배포·데이터 보존
+
+- Backend 기존174+신규57=231 PASS. 격리 SQLite 및 실제 배포 Python3.12 이미지에서 모두 통과.
+- 별도 PostgreSQL16 테스트 컨테이너의 품질/Throughput 계약140 PASS. 실제 JSONB 타입 및 POST→DB→GET/History/Diagnosis 동일성 확인 후 테스트 컨테이너 제거. 운영 가짜 Measurement 0건.
+- Frontend 기존7+신규3=10 PASS, Vite/Compose build 성공. 기존 큰 JS chunk 및 deprecation 경고는 남아 있다.
+- Backend/Frontend만 `--no-deps` 재배포. localhost/LAN health·Dashboard200, 실제 OpenAPI 신규 모델/enum 확인. 기존 ID21/22/26/31/34/36/38/40~50 API 및 실제 Agent History41건 조회 정상.
+- Firefox 실제 #43/#45/#46/#50·Performance·History 확인. 신규 상태는 명시적으로 Fixture임을 표시한 브라우저 내부 GET 응답으로 Light/Dark/500px 화면 검증, JS 오류0·운영 POST0. 실제 신규 Agent 전송 성공으로 혼동하지 않는다.
+- 운영 DB 전체 hash 전후 `66ad1cd680f24e41361fae92c29f4a80554e29d00e2fbe3bc870844e593d1bfb` 동일. 최신 #50/Measurement49/Rule49/AI49/Score50/Agent3 보존. 기존 미커밋 Compose·논문·실험 산출물도 보존.
+
+### 31.6 산출물·남은 작업
+
+상세 API 계약·예시·검증·복구: `MEASUREMENT_QUALITY_SERVER.md`. 유효 전체 Fixture: `backend/tests/fixtures/measurement_quality.json`. 검증 JSON: `reports/measurement_quality_validation.json`, `reports/measurement_quality_browser.json`. 캡처: `reports/screenshots/measurement-quality/`.
+
+서버 준비 판정 **PASS**. 다음은 SERVER-C가 이 계약대로 실제 수집·전송한 신규 결과를 원문/JSONB/화면에서 비교하는 것이다. 표본 수 자체의 증가나 DNS 실패 경로의 복구는 아직 Agent 측 작업이며 이번 Server 변경으로 해결했다고 주장하지 않는다. 신규 OSI 분석·멀티 Agent·Score 정책·부하 시험은 수행하지 않았다.

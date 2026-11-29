@@ -44,6 +44,15 @@ def auth(x_netdoctor_key: str | None = Header(default=None)):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid API key")
 
 
+def legacy_diagnostic_metrics(metrics: dict) -> dict:
+    # Quality metadata is stored/displayed only; keep Rule and AI inputs unchanged.
+    result = metrics.copy()
+    for category, fields in (("dns", ("query_success", "resolver_results")), ("tcp", ("controlled_probe",))):
+        if isinstance(result.get(category), dict):
+            result[category] = {key: value for key, value in result[category].items() if key not in fields}
+    return result
+
+
 def measurement_out(row: Measurement, score_version: str | None = None) -> MeasurementOut:
     metrics = row.metrics.copy()
     if isinstance(metrics.get("throughput"), dict):
@@ -113,7 +122,7 @@ def create_measurement(payload: MeasurementIn, db: Session = Depends(get_db)):
                       network=raw["network"], metrics=raw["metrics"], collector_status=raw["collector_status"])
     db.add(row)
     db.flush()
-    rule = diagnose(raw["metrics"], settings.rules_path)
+    rule = diagnose(legacy_diagnostic_metrics(raw["metrics"]), settings.rules_path)
     db.add(RuleDiagnosis(measurement_id=row.id, **rule))
     score = store_score(db, row, load_score_config(settings.health_score_path), rule_diagnosis=rule)
     db.commit()
@@ -121,13 +130,14 @@ def create_measurement(payload: MeasurementIn, db: Session = Depends(get_db)):
     history_rows = db.scalars(select(Measurement).where(Measurement.agent_id == payload.agent_id).order_by(desc(Measurement.timestamp)).limit(5)).all()
     history = [{"timestamp": h.timestamp.isoformat(), "metrics": {"gateway_ping": h.metrics.get("gateway_ping"),
                                                                     "internet_ping": h.metrics.get("internet_ping"),
-                                                                    "dns": h.metrics.get("dns")}} for h in history_rows if h.id != row.id][:4]
+                                                                    "dns": legacy_diagnostic_metrics(h.metrics).get("dns")}} for h in history_rows if h.id != row.id][:4]
     score_context = {"score_version": score.score_version, "overall": score.overall.model_dump(),
                      "categories": {name: {"score": value.score, "coverage": value.coverage,
                                            "quality": value.quality, "sample_size": value.sample_size} for name, value in score.categories.items()},
                      "main_deductions": [cause.model_dump() for cause in score.top_causes[:5]]}
     # Only future AI calls receive the separate LAB context; legacy Score/Rule stay unchanged.
-    ai_raw = raw | {"performance_evaluation": evaluate_performance(raw, row.id).model_dump(mode="json")}
+    ai_raw = raw | {"metrics": legacy_diagnostic_metrics(raw["metrics"]),
+                    "performance_evaluation": evaluate_performance(raw, row.id).model_dump(mode="json")}
     result, error = analyze(ai_raw | {"health_score": score_context}, rule, history)
     if result:
         db.add(AIDiagnosis(measurement_id=row.id, available=True, severity=result.severity, primary_cause=result.primary_cause,

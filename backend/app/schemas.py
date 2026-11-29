@@ -2,7 +2,7 @@ from datetime import datetime
 from math import isclose
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 from .performance import PerformanceOut
 
 
@@ -45,11 +45,56 @@ class PingMetrics(BaseModel):
     jitter_ms: float | None = None
 
 
+class DNSQuerySuccess(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    system: StrictBool | None = None
+    google: StrictBool | None = None
+    cloudflare: StrictBool | None = None
+
+
+class DNSResolverResult(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    status: Literal["ok", "timeout", "connection_refused", "dns_error", "no_answer", "error", "skipped"]
+    rcode: Annotated[str, Field(min_length=1, max_length=64)] | None = None
+    transport: Literal["udp", "tcp", "unknown"] | None = None
+
+    @model_validator(mode="after")
+    def validate_response(self):
+        if self.status in ("timeout", "connection_refused", "skipped") and self.rcode is not None:
+            raise ValueError("no DNS response code exists for timeout/connection_refused/skipped")
+        if self.status == "ok" and self.rcode is not None and self.rcode.upper() != "NOERROR":
+            raise ValueError("ok requires NOERROR or an unobserved (null) rcode")
+        return self
+
+
+class DNSResolverResults(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    system: DNSResolverResult | None = None
+    google: DNSResolverResult | None = None
+    cloudflare: DNSResolverResult | None = None
+
+
 class DNSMetrics(BaseModel):
     system_ms: float | None = None
     cloudflare_ms: float | None = None
     google_ms: float | None = None
     resolved_ip: str | None = None
+    query_success: DNSQuerySuccess | None = None
+    resolver_results: DNSResolverResults | None = None
+
+    @model_validator(mode="after")
+    def validate_resolvers(self):
+        for name in ("system", "google", "cloudflare"):
+            success = getattr(self.query_success, name, None)
+            result = getattr(self.resolver_results, name, None)
+            if (success is False or (result is not None and result.status != "ok")) and getattr(self, f"{name}_ms") is not None:
+                raise ValueError(f"{name}_ms must be null for a failed/skipped query; real successful 0 ms is allowed")
+            if result is not None and success is not None and success != (result.status == "ok"):
+                raise ValueError(f"{name} query_success disagrees with resolver status")
+        return self
 
 
 class TracerouteMetrics(BaseModel):
@@ -68,6 +113,43 @@ class HTTPMetrics(BaseModel):
     status_code: int | None = None
 
 
+class ControlledTCPProbe(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+
+    status: Literal["ok", "partial", "error", "skipped"]
+    target: Annotated[str, Field(min_length=1, max_length=2048)] | None = None
+    duration_seconds: PositiveNumber | None = None
+    requested_connections: NonnegativeCount | None = None
+    successful_connections: NonnegativeCount | None = None
+    captured_packets: NonnegativeCount | None = None
+    retransmissions: NonnegativeCount | None = None
+    retransmission_pct: Annotated[float, Field(strict=True, ge=0, le=100, allow_inf_nan=False)] | None = None
+    duplicate_ack: NonnegativeCount | None = None
+    rst: NonnegativeCount | None = None
+    zero_window: NonnegativeCount | None = None
+
+    @model_validator(mode="after")
+    def validate_capture(self):
+        if self.requested_connections is not None and self.successful_connections is not None and self.successful_connections > self.requested_connections:
+            raise ValueError("successful_connections must not exceed requested_connections")
+        if self.captured_packets is not None:
+            for field in ("retransmissions", "duplicate_ack", "rst", "zero_window"):
+                count = getattr(self, field)
+                if count is not None and count > self.captured_packets:
+                    raise ValueError(f"{field} must not exceed captured_packets")
+            if self.captured_packets == 0 and self.retransmission_pct is not None:
+                raise ValueError("retransmission_pct must be null for an empty capture")
+            if self.captured_packets and self.retransmissions is not None and self.retransmission_pct is not None and not isclose(
+                self.retransmission_pct, 100 * self.retransmissions / self.captured_packets, rel_tol=0, abs_tol=0.010000000001
+            ):
+                raise ValueError("retransmission_pct disagrees with retransmissions/captured_packets by more than 0.01 percentage point")
+        if self.status == "skipped" and any(getattr(self, field) is not None for field in (
+            "duration_seconds", "successful_connections", "captured_packets", "retransmissions", "retransmission_pct", "duplicate_ack", "rst", "zero_window"
+        )):
+            raise ValueError("skipped probe observations must be null")
+        return self
+
+
 class TCPMetrics(BaseModel):
     captured_packets: int | None = None
     retransmissions: int | None = None
@@ -75,6 +157,7 @@ class TCPMetrics(BaseModel):
     duplicate_ack: int | None = None
     rst: int | None = None
     zero_window: int | None = None
+    controlled_probe: ControlledTCPProbe | None = None
 
 
 class ThroughputMetrics(BaseModel):
