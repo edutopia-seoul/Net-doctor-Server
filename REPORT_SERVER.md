@@ -1062,13 +1062,15 @@ L3~L7/관련성/LAB와 L5/L6 미평가는 유지된다. 새 링크 객체는 기
 
 ### 33.4 저장·UI·테스트·배포
 
-기존 metrics JSONB에 새 필드를 보존한다. 별도 PostgreSQL16 테스트 컨테이너에서 신규62개 PASS로 POST→JSONB→GET/History/Diagnosis 및 reset delta null을 확인했고 테스트 컨테이너/전용 볼륨은 제거했다. 운영 DB에 가짜 Measurement는 삽입하지 않았다.
+기존 metrics JSONB에 새 필드를 보존한다. 별도 PostgreSQL16 테스트 컨테이너에서 신규63개 PASS로 POST→JSONB→GET/History/Diagnosis 및 reset delta null을 확인했고 테스트 컨테이너/전용 볼륨은 제거했다. 운영 DB에 가짜 Measurement는 삽입하지 않았다.
 
-Backend 기존270+신규62=**332 PASS**, 격리 SQLite와 실제 배포 Python3.12 이미지에서 모두 통과했다. Frontend 기존13+신규3=**16 PASS**, production/Compose build 성공. Backend/Frontend만 `--no-deps`로 배포했으며 실제 OpenAPI의 신규 모델/Enum/필드와 버전 선택을 확인했다. 기존 대표12건의 기본/v1 전체 응답이 과거 결과와 동일하고 v1.1의 L3~L7/LAB도 그대로다. 과거 GET에 새 값을 보충하지 않았다.
+Backend 기존270+신규63=**333 PASS**, 격리 SQLite와 실제 배포 Python3.12 이미지에서 모두 통과했다. Frontend 기존13+신규3=**16 PASS**, production/Compose build 성공. Backend/Frontend만 `--no-deps`로 배포했으며 실제 OpenAPI의 신규 모델/Enum/필드와 버전 선택을 확인했다. 기존 대표12건의 기본/v1 전체 응답이 과거 결과와 동일하고 v1.1의 L3~L7/LAB도 그대로다. 과거 GET에 새 값을 보충하지 않았다.
 
 화면은 Interface/Carrier/속도/Duplex/관측 시간·자료 품질과 Counter 시작 누적/종료 누적/구간 증가량을 구분한다. 미지원/무효는 미측정이며 JS 안전 정수 범위 밖 값은 정확한 숫자처럼 반올림하지 않는다. 실제 Firefox에서 #51 링크 미측정/버전 전환/기존5개 화면, 명시적UI Fixture5종(정상/오류 증가/reset/down/미지원), 테마/500px/JS오류0을 확인했다. Fixture가 실제 Agent 수치인 것처럼 보이지 않게 표기했다.
 
 ### 33.5 인계·한계
+
+마지막 검토에서 valid=null이고 duration만 결측인 경우를 실제 무효와 구분하도록 보완했다. 단순 결측은 null을 유지하고, 실제 감소/시각 모순 또는 true 선언의 필수 구간 정보 부족만 false로 정리한다. 전자는 미확인·후자는 무효이며 양쪽 모두 delta는 null이다. 이 회귀 테스트1개를 추가하고 Backend/별도 PostgreSQL/배포 이미지를 재검증했다.
 
 정확한 Agent 계약과 유효 JSON/오류 규칙/정규화/조회 방법은 `LINK_LAYER_API_CONTRACT.md`에 기록했다. 전체 Fixture는 `backend/tests/fixtures/link_layer_full.json`, 근거는 `reports/link_layer_validation.json`, `link_layer_browser.json`, `link_layer_ui_fixtures.json`, 캡처는 `reports/screenshots/link-layer/`다. `NETWORK_LAYER_DIAGNOSIS_SERVER.md`13절도 갱신했다.
 

@@ -125,6 +125,15 @@ def test_agent_invalid_or_unknown_interval_never_retains_delta():
         assert parsed.counters_delta is None and parsed.counter_invalid_reason == reason
 
 
+def test_missing_timing_in_unknown_interval_stays_unknown_not_invalid():
+    for field in ("duration_seconds", "sample_started_at", "sample_finished_at"):
+        raw = copy.deepcopy(LINK); raw.update(counter_interval_valid=None); raw[field] = None
+        result = LinkLayerMetrics.model_validate(raw)
+        assert result.counter_interval_valid is None and result.counter_invalid_reason is None
+        assert result.counters_delta is None
+        assert analysis(result.model_dump(mode="json")).layers[1].assessment_status == "INSUFFICIENT_DATA"
+
+
 def test_valid_delta_mismatch_or_missing_endpoint_is_rejected():
     raw = copy.deepcopy(LINK); raw["counters_delta"]["rx_packets"] = 99
     with pytest.raises(ValidationError): LinkLayerMetrics.model_validate(raw)

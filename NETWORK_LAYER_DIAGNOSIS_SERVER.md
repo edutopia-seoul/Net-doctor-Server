@@ -185,7 +185,7 @@ Interface 교체/재시작/카운터 초기화도 구분해야 하며 단순 err
 - Counter 증가는 netdev 관측이며 케이블 손상/손실률/원인 위치를 확정하지 않는다. 유효한 지표가 부족하면 INSUFFICIENT_DATA다. 기본 Interface와 다른 Interface를 경로 상태에 대입하지 않는다.
 - 신규 링크 값은 기존 Rule/AI 입력에서 제외하고 Score·Guard·iperf 정책은 변경하지 않는다. 새 계층 상태가 기존 점수에 감점을 추가하지 않는다.
 
-Backend332 PASS/Frontend16 PASS 및 신규62개의 별도 PostgreSQL JSONB 테스트가 통과했다. 실제 배포 OpenAPI와 대표12건의 과거 v1 전체 응답 일치, v1.1의 L3~L7/LAB 불변을 확인했다. Backend/Frontend만 배포했다. 브라우저에서 #51 링크 미측정과 버전 선택·기존화면, **명시적으로 Fixture인** 정상/증가/reset/down/미지원 Counter 표를 확인했다. 실제 Agent 링크 값이 생긴 것으로 주장하지 않는다.
+Backend333 PASS/Frontend16 PASS 및 신규63개의 별도 PostgreSQL JSONB 테스트가 통과했다. 실제 배포 OpenAPI와 대표12건의 과거 v1 전체 응답 일치, v1.1의 L3~L7/LAB 불변을 확인했다. Backend/Frontend만 배포했다. 브라우저에서 #51 링크 미측정과 버전 선택·기존화면, **명시적으로 Fixture인** 정상/증가/reset/down/미지원 Counter 표를 확인했다. 실제 Agent 링크 값이 생긴 것으로 주장하지 않는다.
 
 주요 추가 파일은 `backend/app/link_layer.py`, `network_layers_v1_1.py`, `backend/tests/test_link_layer.py`, `fixtures/link_layer_full.json`, `frontend/src/components/dashboard/LinkLayerDetails.jsx`, `frontend/src/lib/link-layer.js`/테스트, `frontend/tests/browser_link_layer.py`다. Schema/main/API client/계층 화면을 최소 확장했다. 계약·운영·검증은 `LINK_LAYER_API_CONTRACT.md`, 증거·캡처는 `reports/link_layer_*` 및 `reports/screenshots/link-layer/`에 기록한다.
 

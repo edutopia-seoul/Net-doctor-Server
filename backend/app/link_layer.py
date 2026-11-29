@@ -77,7 +77,8 @@ class LinkLayerMetrics(BaseModel):
         decreased = any(start is not None and finish is not None and finish < start for start, finish in pairs)
         elapsed = (self.sample_finished_at - self.sample_started_at).total_seconds() if self.sample_started_at and self.sample_finished_at else None
         timing_valid = elapsed is not None and elapsed > 0 and self.duration_seconds is not None and isclose(elapsed, self.duration_seconds, rel_tol=0, abs_tol=0.01)
-        detected = "counter_decreased" if decreased else "invalid_timing" if elapsed is not None and not timing_valid else None
+        inconsistent_timing = elapsed is not None and (elapsed <= 0 or (self.duration_seconds is not None and not timing_valid))
+        detected = "counter_decreased" if decreased else "invalid_timing" if inconsistent_timing else None
         if self.counter_interval_valid is True and not timing_valid:
             detected = detected or "incomplete_interval"
         if self.counter_interval_valid is True and not any(start is not None and finish is not None for start, finish in pairs):

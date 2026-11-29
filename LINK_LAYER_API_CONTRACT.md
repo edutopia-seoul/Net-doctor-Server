@@ -45,6 +45,8 @@ Counter 객체의 **정확한 필드 6개**: `rx_packets`, `tx_packets`, `rx_err
 
 Carrier/operstate/speed/duplex는 종료 샘플에 가까운 시점에 읽은 관측값을 제공한다. 여러 sysfs/도구 읽기는 원자적 동시 측정이 아니므로 구간 전체의 상태를 증명하지 않는다. Counter 시작/종료 시각은 해당 실제 읽기 범위를 나타내고, Agent는 동일 clock에서 일관된 duration을 기록해야 한다.
 
+시각은 Pydantic의 ISO 직렬화를 거친다. UTC의 `+00:00`이 `Z`로 정규화될 수 있으므로 POST/GET 대조 시 문자열 모양이 아니라 timezone-aware 시각의 동일성을 확인한다. 실제 관측 시각을 다른 시각으로 보정하는 동작은 아니다.
+
 0 Counter가 실제 관측됐으면 error/skipped 대신 ok/partial을 사용한다. 실패 상태와 실제 0을 혼합한 요청은 422다. Collector 목록에 새 항목을 추가한다면 `name="link_layer"`와 같은 실행 상태를 사용한다.
 
 ## 3. Counter 정합성 및 정규화
@@ -57,6 +59,8 @@ Carrier/operstate/speed/duplex는 종료 샘플에 가까운 시점에 읽은 �
 6. 유효 구간에서 보내온 non-null delta만 `after-before`와 정확히 일치하는지 검증한다. 해당 양쪽 Counter가 없거나 수치가 다르면 422다. 빠진 delta를 Server가 계산해 채우지 않는다.
 7. 일부 Counter가 미지원이면 before/after/delta의 해당 필드를 null로 유지한다. 다른 Counter 쌍이 유효하면 valid=true를 유지할 수 있으나 L2 전체 정상으로 해석하지 않는다.
 8. valid=false이고 알려진 자동 검증 사유가 없다면 설명 문자열이 필수다. valid=true인데 invalid_reason이 있으면 모순이므로 422다.
+
+valid=null인 구간에 단순히 시각/duration이 누락됐다면 null(미확인)을 유지한다. 실제 Counter 감소·시각 역전·제공된 시간 간 불일치가 있을 때만 false(무효)로 바꾼다. valid=true라고 선언했지만 필수 시각/시간이 빠진 경우는 그 선언을 검증할 수 없어 false/incomplete_interval로 정리한다. 두 경우 모두 delta는 null이다.
 
 자동 무효 사유: `counter_decreased`, `invalid_timing`, `incomplete_interval`, `no_counter_pair`, `interface_unidentified`. Agent가 이미 유효한 사유를 제공했다면 이를 보존한다. Server가 무효를 발견하면 valid를 false로 정리하고 사유가 없을 때 위 사유를 붙인다. 따라서 무효 입력의 GET 값은 원래 요청의 신뢰할 수 없는 delta와 의도적으로 달라질 수 있다.
 
@@ -137,7 +141,7 @@ L2는 유효 구간의 errors/drops 증가만 관측한다. 하나라도 실제 
 
 ## 7. 검증 및 배포 기록
 
-- 별도 PostgreSQL16 컨테이너에서 신규62개 테스트 PASS. 실제 JSONB 타입/POST→DB→GET/History/Diagnosis와 유효 delta 및 reset 무효화 경로를 확인했다. 운영 가짜 Measurement는 생성하지 않았으며 테스트 컨테이너/전용 볼륨을 제거했다.
+- 별도 PostgreSQL16 컨테이너에서 신규63개 테스트 PASS. 실제 JSONB 타입/POST→DB→GET/History/Diagnosis와 유효 delta 및 reset 무효화 경로를 확인했다. 운영 가짜 Measurement는 생성하지 않았으며 테스트 컨테이너/전용 볼륨을 제거했다.
 - 기존 테스트는 보존한다. v1 분석·L3~L7·Rule/AI 입력·Score 불변, Carrier down/100Mbps/half duplex, Counter 증가/reset/미지원/결측/NaN/Infinity/자료형/버전 선택을 검증한다.
 - 실제 배포 OpenAPI/브라우저/전체 회귀 및 DB 보존의 최종 결과는 후속 절에 기록한다. SERVER-C는 배포 OpenAPI의 LinkLayerMetrics/LinkCounters를 확인하고 구현해야 한다.
 
@@ -149,7 +153,7 @@ Branch `feature/link-layer-measurements`, 기반 commit `9975038`. 기존 미커
 
 ## 9. 배포 및 최종 확인
 
-- Backend 기존270+신규62=**332 PASS**, 격리 SQLite와 실제 배포 Python3.12 이미지에서 모두 통과했다. Frontend 기존13+신규3=**16 PASS**, Vite/Compose production build 성공. 의존성을 추가하지 않았다.
+- Backend 기존270+신규63=**333 PASS**, 격리 SQLite와 실제 배포 Python3.12 이미지에서 모두 통과했다. Frontend 기존13+신규3=**16 PASS**, Vite/Compose production build 성공. 의존성을 추가하지 않았다.
 - Backend/Frontend만 `docker compose up -d --no-deps backend frontend`로 배포했다. 운영 OpenAPI의 Metrics.link_layer, LinkLayerMetrics의15필드/필수2개, LinkCounters6필드, 상태 Enum과 v1/v1.1 분석 응답을 확인했다. localhost/LAN health 및 Dashboard200 확인 결과는 검증 JSON에 기록한다.
 - 기존 대표12건의 **기본/v1 응답은 이전 `reports/network_layer_representatives.json`과 완전히 동일**하다. v1.1에서도 L3~L7/관련성/LAB 결과가 그대로이며, 과거 Measurement GET에는 새 링크 필드를 추가하지 않는다. #51 Score100 및 기존 데이터는 유지된다.
 - 실제 Firefox에서 #51의 링크 미측정 표시와 v1/v1.1 전환, 기존5개 화면을 확인했다. 새 링크 화면은 **브라우저 내부 GET 응답만 바꾼 명시적 UI Fixture** 5종(정상/오류 증가/reset/carrier down/미지원)으로 검증했다. 실제 Agent 측정으로 표현하지 않았고 운영 POST/새 측정/LLM 호출은0회다. 테마 전환·500px 페이지 넘침 없음·JS오류0을 확인했다.
@@ -158,3 +162,4 @@ Branch `feature/link-layer-measurements`, 기반 commit `9975038`. 기존 미커
 - Server 수신·계층 평가·화면·배포 준비 판정 **PASS**. 실제 SERVER-C의 새 계약 구현 및 최초 실측 교차 확인은 남아 있다.
 - 최종 운영 DB 전후 hash는 `20c4798959c4cfde9bbba7a7a470fb93d4def32f93602fe7a10744c2549a8403`로 동일하다. Measurement50(최신51)/Rule50/AI50/Score51/Agent3 모두 보존됐다. 기존 v1 엔진·Rule/AI/Score/LAB 소스와 YAML hash, 미커밋 Compose/논문/실험 파일도 동일하다. 두 기존 보고서는 append-only로 확인했다.
 - localhost/LAN health·Dashboard HTTP200, 배포 Backend 소스 hash 일치, 원본 v1 응답12건 일치를 확인했다. 검증 시각과 이미지 ID는 `reports/link_layer_validation.json`에 기록했다. 테스트용 PostgreSQL 컨테이너/볼륨 외 운영 저장소를 변경하지 않았다.
+- 최종 결측 구간 보완 뒤 Backend만 다시 배포했다. 재생성 직후 최초 GET은 listen 준비 전 연결 거부였으며, 추가 재시작/설정 변경 없이 readiness 확인 후 health200과 대표12건 일치를 재확인했다.
