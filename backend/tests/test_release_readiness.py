@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 import uvicorn
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import create_engine, delete, func, select
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
@@ -117,6 +117,13 @@ def request_server(tmp_path, monkeypatch):
         assert not thread.is_alive()
         listener.close()
         main.app.dependency_overrides.clear()
+        with Session(engine) as db:
+            mids = select(Measurement.id).where(Measurement.agent_id == agent_id)
+            for model in (AIExplanation, AIDiagnosis, HealthScore, RuleDiagnosis):
+                db.execute(delete(model).where(model.measurement_id.in_(mids)))
+            db.execute(delete(Measurement).where(Measurement.agent_id == agent_id))
+            db.execute(delete(Agent).where(Agent.agent_id == agent_id))
+            db.commit()
         engine.dispose()
 
 
