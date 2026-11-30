@@ -1,0 +1,25 @@
+[
+  {
+    "agent_id": "demo-agent",
+    "timestamp": "2026-09-28T06:02:00+00:00",
+    "ids": [
+      2,
+      3,
+      6,
+      7,
+      8
+    ],
+    "same_stored_payload": true,
+    "real_agent": false
+  },
+  {
+    "agent_id": "demo-agent",
+    "timestamp": "2026-09-28T06:00:00+00:00",
+    "ids": [
+      4,
+      5
+    ],
+    "same_stored_payload": true,
+    "real_agent": false
+  }
+]

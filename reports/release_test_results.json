@@ -1,0 +1,15 @@
+{
+  "host_backend_before_fixture_cleanup": 384,
+  "fresh_python312_image_backend": 384,
+  "new_release_checks": 17,
+  "retained_backend": 367,
+  "fresh_frontend": 19,
+  "postgresql": "16-alpine; internal network/tmpfs/no host ports. DB-aware tests use isolated netdoctor_schema_test; other unit tests retain SQLite.",
+  "production_uploads": 0,
+  "fresh_backend_install": "pip requirements from clean worktree / Docker no-cache build",
+  "fresh_frontend_install": "npm ci in clean worktree / node:22-alpine",
+  "frontend_build": "PASS",
+  "frontend_lint": "no lint script configured",
+  "new_llm_inference": 0,
+  "initial_pg_attempt": "57 failed because new real-commit fixtures left 10 isolated rows; own fixture cleanup fixed, full rerun passed"
+}

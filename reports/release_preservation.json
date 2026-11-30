@@ -1,0 +1,30 @@
+{
+  "all_existing_rows_equal": true,
+  "db_sha256_with_explanation_table": "b615dad52be0a8079a6439f9727e0bde652b050f38cc09779fe892f34f9f92b6",
+  "counts": {
+    "ai": 51,
+    "rules": 51,
+    "agents": 3,
+    "scores": 52,
+    "explanations": 0,
+    "measurements": 51
+  },
+  "latest_id": 52,
+  "actual_agent_count": 43,
+  "ids_21_52_present": true,
+  "prior_untracked_files_unchanged": 91,
+  "protected_policy_sources": 10,
+  "environment_compose_quality_report_preserved": true,
+  "original_manifests": [
+    {
+      "file": "reports/final_tcp_udp_validation/final_tcp_udp_validation_2026-11-29/SHA256SUMS",
+      "entries": 254,
+      "all_pass": true
+    },
+    {
+      "file": "reports/final_tcp_udp_validation/supplement_2026-11-30/final_tcp_udp_supplement_2026-11-30/SHA256SUMS",
+      "entries": 526,
+      "all_pass": true
+    }
+  ]
+}

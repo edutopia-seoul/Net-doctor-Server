@@ -1,0 +1,201 @@
+{
+  "127.0.0.1:8000/health": 200,
+  "127.0.0.1:8000/docs": 200,
+  "127.0.0.1:3001/": 200,
+  "192.168.0.3:8000/health": 200,
+  "192.168.0.3:8000/docs": 200,
+  "192.168.0.3:3001/": 200,
+  "/api/v1/measurements/52": 200,
+  "/api/v1/diagnoses/52": 200,
+  "/api/v1/measurements/52/health-score": 200,
+  "/api/v1/measurements/52/performance": 200,
+  "/api/v1/measurements/52/network-layers?policy_version=network-layer-v1.1": 200,
+  "/api/v1/agents/549dc09b-4438-4e02-ad3b-2e70c4110b95/history?limit=1": 200,
+  "measurement_metric_models": {
+    "link_layer": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/LinkLayerMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "gateway_ping": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/PingMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "internet_ping": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/PingMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dns": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/DNSMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "traceroute": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/TracerouteMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "http": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/HTTPMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tcp": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/TCPMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "throughput": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/ThroughputMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "ollama_model_present": true,
+  "netdoctor_caddy_routes": [
+    {
+      "handle": [
+        {
+          "handler": "static_response",
+          "headers": {
+            "Location": [
+              "/NetDoctorServer/"
+            ]
+          },
+          "status_code": 301
+        }
+      ],
+      "match": [
+        {
+          "path": [
+            "/NetDoctorServer"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group42",
+      "handle": [
+        {
+          "handler": "subroute",
+          "routes": [
+            {
+              "handle": [
+                {
+                  "handler": "rewrite",
+                  "strip_path_prefix": "/NetDoctorServer"
+                }
+              ]
+            },
+            {
+              "handle": [
+                {
+                  "handler": "reverse_proxy",
+                  "headers": {
+                    "request": {
+                      "replace": {
+                        "Cookie": [
+                          {
+                            "search_regexp": "(^|;[ \\\\t]*)(__Host-ikea_portal_session|__Host-ikea_portal_csrf)=[^;]*"
+                          },
+                          {
+                            "search_regexp": "^;[ \\\\t]*"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "upstreams": [
+                    {
+                      "dial": "127.0.0.1:3001"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "match": [
+        {
+          "path": [
+            "/NetDoctorServer/*"
+          ]
+        }
+      ]
+    }
+  ],
+  "deployed_backend_files_match": 22,
+  "nginx_matches": true,
+  "caddy_auth_precedes_netdoctor_route": true,
+  "external_unauthenticated_status": {
+    "/NetDoctorServer/": 401,
+    "/NetDoctorServer/api/v1/measurements/52": 401
+  },
+  "checked_after_safety_deployment_at": "2026-11-30T09:09:04.284493+09:00",
+  "deployed_runtime_source_commit": "b623821",
+  "deployed_backend_image": "sha256:11625aba634fb986398b8430e5120e90a634e94237badfb35c85fa4af46bd195",
+  "backend_restart_count": 0,
+  "backend_source_matches": 22,
+  "health_status": "HTTP 200",
+  "additional_llm_inference": 0,
+  "ufw_unchanged": true,
+  "iperf_unit_unchanged": true,
+  "untouched_service_images": {
+    "frontend": true,
+    "postgres": true
+  },
+  "system_services": [
+    "active",
+    "active",
+    "active",
+    "active",
+    "active"
+  ],
+  "time_sync": "NTPSynchronized=yes",
+  "external_anonymous_dashboard": "HTTP 401",
+  "external_anonymous_measurement_api": "HTTP 401",
+  "no_release_tag_created": true
+}

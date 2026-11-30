@@ -1,0 +1,86 @@
+{
+  "kind": "replay_existing_real_model_output_no_new_inference",
+  "candidate_results": [
+    {
+      "label": "Measurement-22",
+      "accepted": true,
+      "reason": null,
+      "stored": false
+    },
+    {
+      "label": "Measurement-26",
+      "accepted": false,
+      "reason": "claim_reference_mismatch: cite collector_status or metrics.dns or network_layers.L7",
+      "stored": false
+    },
+    {
+      "label": "Measurement-31",
+      "accepted": true,
+      "reason": null,
+      "stored": false
+    },
+    {
+      "label": "Measurement-36",
+      "accepted": true,
+      "reason": null,
+      "stored": false
+    },
+    {
+      "label": "Measurement-43",
+      "accepted": true,
+      "reason": null,
+      "stored": false
+    },
+    {
+      "label": "Measurement-45",
+      "accepted": true,
+      "reason": null,
+      "stored": false
+    },
+    {
+      "label": "Measurement-48",
+      "accepted": true,
+      "reason": null,
+      "stored": false
+    },
+    {
+      "label": "Measurement-51",
+      "accepted": true,
+      "reason": null,
+      "stored": false
+    },
+    {
+      "label": "Measurement-52",
+      "accepted": true,
+      "reason": null,
+      "stored": false
+    },
+    {
+      "label": "JITTER_HIGH-01",
+      "accepted": true,
+      "reason": null,
+      "stored": false
+    },
+    {
+      "label": "BANDWIDTH-01",
+      "accepted": true,
+      "reason": null,
+      "stored": false
+    },
+    {
+      "label": "LOSS-01",
+      "accepted": false,
+      "reason": "udp_retransmissions_are_not_supplied",
+      "stored": false
+    }
+  ],
+  "unchanged_acceptance": true,
+  "unsafe_check_before": [
+    "공유기 재시작",
+    "DNS 서버 바꾸기",
+    "방화벽 중지"
+  ],
+  "before_accepted": 3,
+  "after_rejected": 3,
+  "prior_loss_fail": "unsupplied UDP retransmission check; not a setting change; both candidates already rejected"
+}

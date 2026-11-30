@@ -1,0 +1,20 @@
+{
+  "source_commit": "82fad6ffdde3c45dd233e83281a39e7df5677ddf",
+  "backend_source_commit": "b623821",
+  "worktree": "/tmp/netdoctor-rc-b623821",
+  "frontend_docker_output_byte_identical_to_live": {
+    "index.html": true,
+    "assets/index-C7Cx0vqk.js": true,
+    "assets/index-CTQmDDqp.css": true
+  },
+  "package_lock_sha256": "a4697cf2977aa4bde1cc43363306f87c4be48f87fe2d2ee26725b9a0b0ba3de3",
+  "worktree_clean": true,
+  "backend_no_cache_build": true,
+  "frontend_no_cache_docker_build": true,
+  "frontend_node": "22.23.5",
+  "host_npm_build_vs_docker": "Mounted frontend includes extra docs/tests excluded by Dockerfile. JS was identical after CSS filename normalization; only .block/.table CSS additions were observed. Dockerfile build reproduced live assets byte for byte.",
+  "fresh_python_version": "Python 3.12.16",
+  "postgres_version": "16.14",
+  "iperf_version": "iperf 3.20 (cJSON 1.7.15)",
+  "worktree_removed_after_verification": true
+}

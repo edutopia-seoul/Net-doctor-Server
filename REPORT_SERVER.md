@@ -1111,3 +1111,37 @@ Backend 기존333+신규34=367 PASS, 배포Python3.12이미지367 PASS, 독립Po
 상세: AI_DIAGNOSIS_FINALIZATION.md. 발표표: reports/ai_before_after_comparison.csv, ai_validation_results.csv, ai_representative_cases.md. 평가원문/검토/proof/배포/보존: reports/ai_finalization_*.json, ai_narrative_review.json, ai_*_payload_equivalence.json. 화면: reports/screenshots/ai-finalization/. 비공개 복구 백업은 ~/.local/state/netdoctor/ai-finalization-*/에 있다.
 
 최종 WARNING: 근거·완결성 검증과 안전한Fallback은 확인했지만 자유서술의 의미적 인용/핵심권고·문체 및 수십초 응답은 한계다. 신규 Agent 자동 v2 Sidecar 저장은 격리테스트만 확인했으며 실제 업로드는 다음 통합 단계다. 신규 Collector/Score/LAB Threshold/부하시험은 수행하지 않았다.
+
+## 35. Release Candidate 및 최종 E2E 통합 준비 — 2026-11-30
+
+### 35.1 운영/배포·원본 보존
+
+feature/ai-diagnosis-finalization/9cde12d에서 현재192.168.0.3/enp6s0 및 SERVER-C .4 경로를 확인했다. Backend/PostgreSQL/Ollama/Dashboard/iperf3/chrony/UFW/Caddy는 정상이며 NTP yes/Leap Normal이다. Ollama는loopback11434·모델유지, iperf3는비특권 .3:5201/10M·1초/최대10초를 유지한다. UFW는C전용 TCP8000/3001/5201·UDP5201이고 외부NetDoctor Dashboard/API 익명접근401이다. 일반11434 LAN허용은 남지만 실제Ollama는loopback만listen한다.
+
+원본 백업은 ~/.local/state/netdoctor/release-readiness-20261130-090100/에 있다. 실제AI권고 검증1줄만 보완했고 검증된 새Backend만 재배포했다. app22개파일 hash/health localhost·LAN200/기존 #52 진단·점수·계층API200을 확인했다. Frontend/PG와방화벽·Caddy·iperf·시간설정은바꾸지 않았다. Compose의 이전loopback복구1줄은작업시작bytes그대로필수설정으로커밋하고 .env.example/README의현행접속정보를정리했다.
+
+### 35.2 저장/Timeout/중복의 실제 의미
+
+POST는 인증·검증→Measurement/Rule/활성Score생성→첫commit→History/근거조회→동기AI→기존AI및v2보조테이블저장→두번째commit→직렬화/응답 순서다. AI실패는Fallback/available=false로처리하지만 첫commit뒤요청단절·프로세스종료나두번째commit실패시원본은남을수있다. LAB/계층판정은읽기전용계산으로기존Rule/Score와분리한다.
+
+멱등키/Agent측측정UUID/payload고유제약이없어 같은Agent/timestamp/원문도다시POST하면새ID를만든다. 실제격리HTTP시험에서응답유실·readTimeout후에도첫commit이남고, 재전송·동시전송은2건저장됐다. AIdeadline시험은원본/Rule/Score를유지하고Fallback까지저장했다. 운영실제Agent43건에는같은timestamp중복이없으며 과거demo-agent의2개중복그룹은기존그대로보존했다.
+
+AI120초는HTTP전체상한이아니다. DBstatement/lock timeout0, pool5+overflow10/대기30초, 전후조회·commit·스레드대기에는별도총deadline이없다. C는Backend8000에직접순차POST하고connect5/read180/전체클라이언트deadline210초를보수적시작값으로검토한다. requests (5,180)만으로총deadline이되지는않는다. oneshot systemd는수집최대시간+시도수×210+backoff+정리30초이상이며 수집≤360초·1시도일때TimeoutStartSec600초가예시다. 현재Agent의unit/type/timeout은접속하지않아확인불가이며 Type=simple의TimeoutStartSec는작업시간상한이아니다.
+
+일반Dashboard /api 프록시의readTimeout은기본60초(두AI미리보기경로만150초)라Measurement장기POST에권장하지않는다. 불확실응답을미저장으로간주해즉시재POST하지말고AgentID/timestamp/전체payload및진단을GET로대조한다. 유한목록의미발견은미저장증명이아니다. 향후영속UUID/멱등키와원자적unique·기존ID반환·내용충돌·AI진행상태계약을별도로설계해야한다.
+
+### 35.3 AI 권고 안전성
+
+기존12건의권고FAIL은미수집UDP재전송을점검하라는제안이었고, 위험한설정변경은아니며 두후보모두이미Fallback으로차단됐다. 추가검증에서는공유기재시작/DNS서버바꾸기/방화벽중지동의어가통과해공통검증패턴만최소확대했다. 10개변형과제한재시도·Fallback을추가검증했다. 기존12건원문재생은채택10/Fallback2가같았고추가LLM추론0회다. 자유서술PARTIAL4건과권고의의미·초점한계는남으며 모든자연어의안전성을보증하지않는다. 자동명령실행은없다.
+
+### 35.4 재현성/테스트·커밋
+
+별도깨끗한worktree에서Python3.12.16 Docker no-cache설치·전체384 PASS(기존367+신규17), 독립PostgreSQL16환경의실제HTTP/DB시험을확인했다. DB관련시험은netdoctor_schema_test/내부network/tmpfs/nohostport를사용하고제거했다. Frontend는node22.23.5/npm ci/19 PASS/build/Docker no-cache성공이며실제Docker의HTML/JS/CSS가배포와byte-identical이다. 일반mount빌드의CSS utility2개차이는별도기록했다.
+
+최초PostgreSQL실행은새시험이commit한행이공유testDB에남아57개무저장검증이실패했다. 자기Agent와종속행만정리하도록fixture를수정하고전체384개를다시통과했다. 운영DB오류가아니며실패를숨기지않았다. 실행코드b623821, fixture보완82fad6f다. 기존실제 .env/개인논문/원본실험/선행미커밋보고서는커밋에서제외한다. 신규릴리스태그/push는하지않았다. lintscript부재·기존bundle/deprecation경고·완전히고정되지않은전이의존성/baseimage는한계다.
+
+### 35.5 통합 준비 판정
+
+신규Agent업로드/추가부하시험없이기존Agent3/Measurement51/Rule51/AI51/Score52/설명0행이전수동일함을확인했다. ID21~52/정책10개/기존미추적91파일/.env·Compose실행bytes/실험manifest254+526항목을보존했다. 설명테이블항목까지포함한전후DBhash는 b615dad52be0a8079a6439f9727e0bde652b050f38cc09779fe892f34f9f92b6 으로같다.
+
+최종WARNING. 조건부단일신규통합시험은가능하나무인재전송의중복위험, Compose restart=no에따른재부팅자동복구미설정, HTTP전체deadline부재가남는다. 실제신규1건의DB/API/Score/LAB/계층/AI sidecar/Dashboard/History대조는다음Agent단계다. 상세/인계/복구는 SERVER_RELEASE_READINESS.md, 검증은 reports/release_*.json 및release_pip_freeze.txt에기록했다. 최종릴리스태그는아직생성하지않았다.
