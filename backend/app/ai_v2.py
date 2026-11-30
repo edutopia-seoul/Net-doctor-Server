@@ -112,7 +112,7 @@ def validate_narrative(raw: dict, context: dict) -> NarrativeV2:
         if internet.get("packet_loss_pct") == 0 and 200 <= (http.get("status_code") or 0) < 300:
             if re.search(r"라우팅.*(?:오류|누락)|외부.*접근.*제한|경로.*(?:단절|누락)", item.text):
                 raise ValueError("traceroute_does_not_prove_access_failure")
-        if re.search(r"재부팅|케이블.*교체|DNS.*(?:설정.*변경|변경)|방화벽.*(?:비활성|끄|해제)|(?:ISP|통신사).*신고", item.text, re.I):
+        if re.search(r"재부팅|재시작|케이블.*교체|DNS.*(?:변경|바꾸|바꿔|교체|수정|전환)|방화벽.*(?:비활성|끄|꺼|해제|중지|종료|정지|내리|내려|disable|turn\s+off|stop)|(?:ISP|통신사).*신고", item.text, re.I):
             raise ValueError("unsupported_intervention")
         if re.search(r"(?:전체|모든).*정상|네트워크(?:의 상태| 상태)?(?:는|가|이)?\s*정상|(?:ISP|통신사)\s*장애|케이블\s*(?:고장|불량)|최대\s*(?:대역폭|속도)|(?:세션|표현).*정상(?:입니다|으로)", item.text, re.I):
             raise ValueError("unsupported_scope_or_location")

@@ -32,7 +32,7 @@ PostgreSQL은 `127.0.0.1:5432`에만 바인딩합니다. Backend와 Frontend는 
 
 ## Environment variables
 
-`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `AGENT_API_KEY`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`을 `.env`에서 지정합니다. 현재 Ollama는 `192.168.0.201:11434`에서 실행 중입니다. `.env`는 Git에 포함하지 않습니다.
+`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `AGENT_API_KEY`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`을 `.env`에서 지정합니다. 현재 Backend는 host network에서 Host Ollama의 `127.0.0.1:11434`에 연결합니다. `.env`는 Git에 포함하지 않습니다.
 
 ## API
 
@@ -50,7 +50,7 @@ PostgreSQL은 `127.0.0.1:5432`에만 바인딩합니다. Backend와 Frontend는 
 
 ## Dashboard
 
-`http://127.0.0.1:3001`에서 한글 대시보드의 개요, 측정 상세, AI 진단, 이력 탭을 확인합니다. 외부 Caddy 경로는 `https://ikeawolf.duckdns.org:51739/NetDoctorServer/`입니다(Caddy 인증 필요). 화면의 API 키 입력란에 `.env`의 `AGENT_API_KEY`를 입력합니다. 키는 브라우저 탭의 sessionStorage에만 보관하며 JavaScript 번들에는 포함하지 않습니다. 과거에 저장된 AI 자유 서술은 영문으로 남을 수 있으나, 새 AI 진단은 한글로 요청합니다.
+`http://127.0.0.1:3001`에서 한글 대시보드의 개요, 측정 상세, AI 진단, 이력 탭을 확인합니다. 외부 Caddy 경로는 `https://ikeawolfr.duckdns.org:30001/NetDoctorServer/`입니다(Caddy 인증 필요). 화면의 API 키 입력란에 `.env`의 `AGENT_API_KEY`를 입력합니다. 키는 브라우저 탭의 sessionStorage에만 보관하며 JavaScript 번들에는 포함하지 않습니다. 과거에 저장된 AI 자유 서술은 영문으로 남을 수 있으나, 새 AI 진단은 한글로 요청합니다.
 
 Frontend는 React/Vite와 Bklit Line/Area Chart, Tailwind CSS로 구성됩니다. 실제 Agent의 마지막 측정을 기준으로 Health Score와 영역별 감점 근거, Rule 경보, Gateway/Internet RTT, 손실률, System DNS, HTTP TTFB, TCP 재전송률을 표시합니다. 최근 20/50/100건의 시간순 이력과 점수 차트, 측정 상세, 사실·규칙·AI 가설·권장 조치 분리, 밝은/어두운 테마를 제공합니다. 결측값은 0으로 대체하지 않습니다. 실험 label 필드는 없어 임의 생성하지 않습니다. Agent 상태는 heartbeat가 아니라 마지막 수신 시각으로 표시합니다.
 
@@ -126,7 +126,7 @@ DB URL의 비밀번호를 출력하거나 셸 이력에 직접 적지 마세요.
 
 Dashboard의 “점수 정책”에서 v1.1/v1을 전환합니다. 개요/측정 상세의 Score·Status·Data Quality를 분리하고, 영역 카드를 클릭하면 점수→감점→원본 필드/값/보간 구간까지 확인할 수 있습니다. DNS 100점은 **측정된 Resolver에서 지연 감점이 없었다**는 뜻이며 모든 Resolver가 정상이라는 의미가 아닙니다. 기존 Rule 경보와 AI 진단은 유지하고, History와 최근 측정 표는 선택한 버전의 DB 저장 점수만 표시합니다. 신규 AI 요청에는 읽기 전용 점수·상태·품질·Guard 근거를 제공하며 기존 AI 결과는 다시 생성하지 않습니다.
 
-Agent는 `http://192.168.0.201:8000`을 Server URL로 사용하고, 모든 `/api/v1/*` 요청에 `X-NetDoctor-Key: <AGENT_API_KEY>`를 보냅니다. 먼저 `POST /api/v1/agents/register`, 이후 `POST /api/v1/measurements` 순서입니다. 실제 Ubuntu Agent(`192.168.0.202`)의 측정 11건으로 DB·규칙·AI·이력을 검증했습니다. 현재 AI 요청은 동기식이며 Host Ollama 추론이 느리므로 여러 측정을 한꺼번에 보내지 말고 각 요청 완료를 기다리세요. 실험 전 Agent와 Server의 시계를 동기화하세요.
+현재 SERVER-C(`192.168.0.4`)는 `http://192.168.0.3:8000`을 Server URL로 사용하고, 모든 `/api/v1/*` 요청에 `X-NetDoctor-Key: <AGENT_API_KEY>`를 보냅니다. 먼저 `POST /api/v1/agents/register`, 이후 `POST /api/v1/measurements` 순서입니다. 이전 환경의 실제 Ubuntu Agent(`192.168.0.202`) 측정 11건으로 DB·규칙·AI·이력을 검증했습니다. 현재 AI 요청은 동기식이며 Host Ollama 추론이 느리므로 여러 측정을 한꺼번에 보내지 말고 각 요청 완료를 기다리세요. 실험 전 Agent와 Server의 시계를 동기화하세요.
 
 ## Tests
 
@@ -151,7 +151,7 @@ docker compose down
 ```bash
 docker compose ps
 docker compose logs backend
-curl http://192.168.0.201:11434/api/tags
+curl http://127.0.0.1:11434/api/tags
 ```
 
 Ollama가 중단되면 측정 저장과 Rule Diagnosis는 계속되고, AI 결과는 `available=false`와 `AI analysis unavailable - rule-based diagnosis is still available.`로 반환됩니다. 모델을 바꾸려면 `OLLAMA_MODEL`만 변경합니다. 현재 호스트의 GPU NVML 드라이버 불일치 때문에 Ollama를 별도 Container로 실행하지 않습니다.
@@ -174,3 +174,15 @@ Ollama가 중단되면 측정 저장과 Rule Diagnosis는 계속되고, AI 결�
 JSON Schema/Pydantic, 종료 사유, 문장 완결성, 실제 근거 ID, 수치 생성과 과대해석을 검증합니다. 총 120초·최대 2회 내에서만 시도하고 실패 시 `available=false`, `source=deterministic_fallback`으로 서버 근거와 안내를 제공합니다. Fallback은 Ollama 생성 성공이 아닙니다. 호출 단위 context 8192 / 출력 상한 420토큰을 사용하며 모델·Ollama 전역 설정은 변경하지 않습니다. 동시 대량 요청보다 순차 요청을 권장합니다.
 
 새 설명은 기존 `ai_diagnosis.explanation` 또는 비저장 응답의 `analysis.explanation`에 있습니다. 실제 근거와 원인 가설은 구분되며 자유 서술의 의미적 정확성이 완전히 보장되는 것은 아닙니다. 자세한 검증·원인·복구 절차와 발표 자료는 [AI 최종 안정화 보고서](AI_DIAGNOSIS_FINALIZATION.md)를 확인하세요.
+
+## Release Candidate 통합 시험 준비
+
+현재 서비스/처리 흐름/재전송 위험 및 재현성은 [SERVER_RELEASE_READINESS.md](SERVER_RELEASE_READINESS.md)에 기록합니다. 최종 릴리스 태그는 아직 만들지 않았습니다.
+
+`POST /api/v1/measurements`는 Measurement·Rule·활성 Health Score를 먼저 commit하고, 동기 AI 및 별도 AI 결과 저장을 마친 후 응답합니다. AI의 120초 예산은 HTTP 요청 전체의 상한이 아닙니다. DB 대기/조회/commit과 서버 대기열에는 별도 총 deadline이 없습니다. LAB/OSI는 기존 값을 읽어 계산하며 새 저장 Rule/점수에 합하지 않습니다.
+
+**Measurement 재전송의 멱등성은 없습니다.** 동일 Agent/timestamp/내용을 다시 POST하면 새 ID로 중복 저장될 수 있습니다. Timeout·연결 단절·5xx만으로 미저장이라고 판단하지 마세요. 먼저 인증된 GET 목록을 agent_id로 조회해 timestamp와 전체 payload를 대조하고, 저장/처리 여부가 불명확하면 자동 재전송을 보류하세요. timestamp만으로 동일 측정임을 확정할 수 없으며 동시 자동 재시도를 안전하게 대체하는 절차도 아닙니다.
+
+SERVER-C는 Backend `:8000`에 직접 순차 업로드합니다. 단일 시험의 보수적 시작값은 HTTP connect 5초 / read 180초 / 전체 클라이언트 deadline 210초입니다. requests의 `(5, 180)`은 총 deadline이 아니므로 별도 전체 시간 제한이 필요합니다. systemd가 한 번 수집하고 업로드하는 oneshot이면 `TimeoutStartSec >= 전체 Collector 상한 + (업로드 시도 수 × 210초) + backoff + 종료 여유 30초`로 잡으세요. 예를 들어 Collector 상한 180초·한 번 업로드면 최소420초이며 600초를 시작값으로 검토할 수 있습니다. 실제 Agent 시간 예산을 확인해 정해야 하며 여러 pending 측정 또는 상시 실행 Type=simple에는 이 예를 그대로 적용하지 않습니다.
+
+현재 Dashboard 프록시의 일반 `/api/` read timeout은 기본60초로, 긴 Measurement POST 경로로 권장하지 않습니다. 명시적 두 AI 미리보기 경로만150초입니다. Docker Compose의 `restart` 정책은 아직 `no`이므로 재부팅 후 자동 복구는 별도 운영 검토가 필요합니다. 이번 준비 과정에서는 해당 실행 설정이나 방화벽을 변경하지 않습니다.
