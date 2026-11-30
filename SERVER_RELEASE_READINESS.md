@@ -142,3 +142,9 @@ Python 전이 의존성은 현재 설치 목록 `reports/release_pip_freeze.txt`
 최소 안전성 코드만 되돌리려면 이전 Backend image tag와 이전 커밋의 Compose 구성을 사용하고 PostgreSQL volume/기존 행은 되돌리지 않는다. 신규 데이터 재생성·Score/AI 덮어쓰기·방화벽 완화는 복구 절차가 아니다. 최종 릴리스 태그는 후속 실제 E2E 확인 및 위 운영 제한의 수용/해결 이후 결정한다.
 
 자료: `reports/release_runtime_checks.json`, `release_ai_safety_review.json`, `release_existing_timestamp_groups.json`, `release_test_results.json`, `release_reproducibility.json`, `release_preservation.json`, `release_pip_freeze.txt` 및 `backend/tests/test_release_readiness.py`.
+
+## 12. 최종 demo 릴리스 승인 — 2026-11-30
+
+#53 최종 실제 E2E 검증을 거쳐 총괄 담당자가 **대학교 발표·시연 및 수동 통제 운영에 한정한 조건부 릴리스**를 승인했다. 장기간 무인 자동 운영은 지원 범위에서 제외한다. 위1~11절은 이전RC점검기록이며 무인운영차단요인이해결됐다는뜻으로갱신하지않는다.
+
+태그식별은 v3.0.0-demo이고 검증제품b623821/기준f411323을유지한다. 최종문서커밋을로컬annotated tag로고정하며원격push하지않는다. Backend384/Frontend19, #53 자동AI sidecar/JSONB/API/Firefox를확인했고독립Agent원본미대조·AI자유서술PARTIAL을공개한다. 최종범위는 FINAL_PROJECT_SERVER.md, RELEASE_NOTES.md, KNOWN_LIMITATIONS.md, 발표자료는 release/presentation_server/를따른다. 운영코드/정책/Threshold/DB/환경설정은변경하지않았다.

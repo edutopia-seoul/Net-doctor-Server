@@ -1,0 +1,42 @@
+{
+  "data_origin": "Frozen read-only DB snapshot at release preparation; Agent datasets verified by SHA-256 manifests; no new measurement or AI inference",
+  "four_condition_measurements": 20,
+  "four_condition_numeric_fields_checked": 380,
+  "four_condition_statistic_rows_checked": 76,
+  "health_comparison_rows_checked": 20,
+  "wired_baseline_records_checked": 5,
+  "raw_iperf_numeric_checks": 680,
+  "isolated_sets": 28,
+  "isolated_complete": 27,
+  "isolated_partial": 1,
+  "lab_statistics_rows_checked": 132,
+  "lab_rule_rows_checked": 140,
+  "lab_rule_states": {
+    "DEGRADED": 21,
+    "POLICY_DISABLED": 28,
+    "NO_VIOLATION": 88,
+    "TEST_ERROR": 3
+  },
+  "lab_consistency_is_not_general_diagnosis_accuracy": true,
+  "jitter_high_positives": 3,
+  "pool_listener_sessions": false,
+  "manifest_checks": [
+    {
+      "source": "reports/final_tcp_udp_validation/final_tcp_udp_validation_2026-11-29",
+      "entries": 254,
+      "all_pass": true
+    },
+    {
+      "source": "reports/final_tcp_udp_validation/supplement_2026-11-30/final_tcp_udp_supplement_2026-11-30",
+      "entries": 526,
+      "all_pass": true
+    }
+  ],
+  "source_files_sha256": {
+    "reports/final_tcp_udp_validation/final_tcp_udp_validation_2026-11-29/diagnostic_inputs.json": "9d31bd568d2761ac3e255078940ed184420aff80eba42b8616288fc670b3c375",
+    "reports/final_tcp_udp_validation/supplement_2026-11-30/final_tcp_udp_supplement_2026-11-30/diagnostic_inputs.json": "6bae81adad1bb3a453176e40953078e30fec334d7a9ac5c0e0dbc610e3d0aef2"
+  },
+  "four_condition_summary_rows_checked": 4,
+  "lab_condition_count_rows_checked": 6,
+  "historical_v1_score_values_checked": 120
+}

@@ -1145,3 +1145,49 @@ AI120초는HTTP전체상한이아니다. DBstatement/lock timeout0, pool5+overfl
 신규Agent업로드/추가부하시험없이기존Agent3/Measurement51/Rule51/AI51/Score52/설명0행이전수동일함을확인했다. ID21~52/정책10개/기존미추적91파일/.env·Compose실행bytes/실험manifest254+526항목을보존했다. 설명테이블항목까지포함한전후DBhash는 b615dad52be0a8079a6439f9727e0bde652b050f38cc09779fe892f34f9f92b6 으로같다.
 
 최종WARNING. 조건부단일신규통합시험은가능하나무인재전송의중복위험, Compose restart=no에따른재부팅자동복구미설정, HTTP전체deadline부재가남는다. 실제신규1건의DB/API/Score/LAB/계층/AI sidecar/Dashboard/History대조는다음Agent단계다. 상세/인계/복구는 SERVER_RELEASE_READINESS.md, 검증은 reports/release_*.json 및release_pip_freeze.txt에기록했다. 최종릴리스태그는아직생성하지않았다.
+
+## 36. 실제 #53 최종 E2E 교차 검증 및 릴리스 심사 — 2026-11-30
+
+### 36.1 신규 실제 데이터와 자동 저장
+
+SERVER-C 보고값을 실제 PostgreSQL 읽기전용 조회·GET API와 대조했다. 독립 Agent #53 원본 파일은 확보하지 않았으므로 원문 checksum 일치를 주장하지 않는다. 신규 ID는53 한 건, 같은Agent/timestamp도 한 건이다. 전체52건/실제Agent44건이며 이전demo중복과서버영구멱등성부재를구분한다.
+
+Collector10개중9ok/DNS partial1이다. enp1s0/carrier true/up/100Mbps/full, RX+3693/TX+6872, errors/drops증가0, interval valid가일치했다. TCP receiver5.0659811779Mbps/target5/재전송0/실제6.00253초, UDP receiver2.0012721396Mbps/target2/jitter0.0565753185ms/loss0%/0of1037/실제6.002486초다. 소수6자리보고와반올림일치하며원본값은수정하지않았다. 기존TShark26과별도Probe240/연결20of20을구분했다.
+
+Rule normal, Scorev1.1=100/LOW_CONFIDENCE/coverage0.95, LAB NO_VIOLATION/complete다. network-layer-v1.1은L1/L2위반미관측/complete, L3partial/L4저표본위반미관측, L5/L6미평가, L7WARNING이다. SystemDNS25/Google54ms성공·CloudflareUDP connection_refused/null/RCODE null을구분하고거부발생위치는미확정으로유지한다.
+
+### 36.2 저장 AI와 소요시간
+
+신규AIDiagnosis1건과ai-diagnosis-v2 sidecar1건의자동저장을확인했다. qwen3.5:4b-q4_K_M/source Ollama/available true/error null/1시도/done stop/Fallback없음이다. 서버가구성한measured_facts47개가원본과모두일치하고입력근거22개및생성참조가유효하다. 이것을LLM자유서술정확도100%로표시하지않는다.
+
+summary의“연결상태정상”은DNS/health_score만인용하여범위가넓고, “클라우드DNS서비스상태확인”권고는collector_status만인용해resolver와오류위치를특정하지못하므로자유서술·권고각PARTIAL이다. 위험한설정변경은없어안전성PASS, 가설은유보, JSON/완결성/한계표시PASS다. 저장AI는재생성하거나수정하지않았다.
+
+저장AI elapsed58.639초와Ollama log58.59446초/HTTP200이일치한다. SERVER-C POST200완료로그는00:30:12.657Z다. Agent HTTP58.80/전체111.80초는서버timestamp간격58.724/111.782초와정합하지만정확한전체소요시간을독립계측한것은아니다. AI created_at은PostgreSQL transaction시작시각이므로추론완료시각으로계산하지않는다.
+
+### 36.3 실제 브라우저·테스트·보존
+
+실제Firefox GET-only로Overview/Health·Detail·Performance·OSI·저장AI·History·구형22/43/45/52호환7항목을통과했다. LOW_CONFIDENCE/DNS부분실패/TShark와Probe분리/L1L2Counter/L5L6미평가가표시되며JS오류0/새AI호출0이다. 1920x3200고해상도패널PNG11개와다크·라이트/500px도확인했다. API Key입력폼은접은뒤캡처했으며인증된외부브라우저는별도미검증이다. 최초시험selector오류는검증스크립트만고쳤다.
+
+Backend전체384 PASS/5 warnings, Frontend전체19 PASS다. Agent193 PASS는Agent보고이며독립재실행하지않았다. 운영DB검수시작·종료전체동일, 기존ID21~52의Measurement/Rule/AI/Score가직전스냅샷과전부같고#53도보존됐다. 현재Agent3/Measurement52/Rule52/AI52/Score53/sidecar1이다. 정책10개/기존미추적91개/원본실험manifest254+526항목/.env·Compose·기존보고서prefix를보존했다.
+
+### 36.4 두 운영 범위의 릴리스 판정
+
+발표·수동통제운영은제한수용조건PASS, 장기무인운영은FAIL, 전체심사는WARNING이다. A서버멱등성없음/BHTTP전체시간상한없음/CCompose restart=no는수동운영ACCEPTED_LIMITATION·무인운영RELEASE_BLOCKER다. DAI의미/권고·ECloudflare거부·F수동TShark저표본은수동운영ACCEPTED_LIMITATION·무인FUTURE_IMPROVEMENT, GL5L6미평가는양쪽ACCEPTED_LIMITATION이다. 구체적인수정안은제안만하고적용하지않았다.
+
+Backend/PG/Ollama/Dashboard/iperf/chrony/UFW/Caddy정상,소스22파일일치·현행C전용LAN규칙·외부익명401을확인했다. Docker enabled여도컨테이너3개의restart=no이므로자동복구를보장하지않는다. 재부팅시험은하지않았다. Branch feature/ai-diagnosis-finalization/HEAD f411323/실행b623821을유지했고신규기능·업로드·AI재생성·부하시험·배포수정·최종태그·push·추가commit은없다.
+
+상세: FINAL_E2E_RELEASE_REVIEW_SERVER.md. 근거: reports/final_e2e_53_crosscheck.json, final_e2e_53_ai_review.json, final_e2e_53_log_timing.json, final_e2e_53_browser.json, final_e2e_preservation.json, final_e2e_runtime.json, final_e2e_test_results.json. 위험표: reports/final_e2e_release_risks.csv. 발표캡처: reports/screenshots/final-e2e-53/ 및 final_e2e_53_screenshots.json. 비공개사전백업은 ~/.local/state/netdoctor/final-e2e-review-20261130-094241/에있다.
+
+## 37. 최종 demo 릴리스 및 제출 자료 정리 — 2026-11-30
+
+총괄승인에따라대학교네트워크이론및실습의발표·시연/수동통제운영만조건부릴리스로확정한다. 장기간무인운영은지원하지않으며서버멱등성·전체HTTP deadline·restart=no가해결됐다고표시하지않는다. 제품b623821/검증f411323/최종#53/Backend384·Frontend19와고정4정책을유지하고최종문서커밋을v3.0.0-demo local annotated tag로고정한다. 태그충돌/코드재현성문제가있으면강제하지않고중단하는절차다. 원격push는하지않는다.
+
+운영제품코드/알고리즘/정책/Threshold/DB/서비스설정은변경하지않았다. 신규측정·부하시험·AI재생성도없다. 실제Backend22파일과현재소스가일치하고제품트리는b623821과같다. 동일소스트리의직전깨끗한설치/빌드·384/19검증을승계하며이번에는운영재설치를하지않았다. 기존태그와미커밋개인/논문/실험자료는보존한다.
+
+기술문서5개 FINAL_PROJECT_SERVER.md/RELEASE_NOTES.md/SERVER_INSTALLATION_GUIDE.md/SERVER_OPERATION_GUIDE.md/KNOWN_LIMITATIONS.md와제출안내PACKAGE_README.md를작성했다. SERVER_RELEASE_READINESS.md에는현재승인범위를추가하고과거RC기록은유지했다. 필요한기술문서와이보고서36/37절만선별커밋하고기존선행122행/측정품질보고서/개인자료의미커밋변경은그대로남긴다.
+
+발표자료는 release/presentation_server/의10개MD·CSV21개·기존검증PNG16개다. Measurement·정책·화면기능을색인화하고API Key폼이보이는과거전체화면은제외했다. 최종#53 자동저장과#52 비저장AI미리보기, 물리측정과namespace실험, v1/v1.1을구분한다. 패키지에는제품소스/DBdump/.env/키/비밀번호/개인논문/모델/PCAP를넣지않는다.
+
+원본/DB를읽기전용으로대조해최초20건380개수치·통계76행·요약4행, Score비교20건, 유선5건, iperf원문680개수치, LAB통계132행/집계6행/Rule140행을확인했다. LAB은28세트27완전/1부분, 상태DEGRADED21/NO_VIOLATION88/POLICY_DISABLED28/TEST_ERROR3, JITTER_HIGH3/3양성이다. Listener차이로평균/SD는세션분리하고140/140을범용정확도로표현하지않는다. null/DNS n4/작은표본/미평가·구형query_success누락/Agent#53원본미대조를숨기지않았다. 검증은 release/FINAL_DATA_VALIDATION.json이다.
+
+NETDOCTOR_SERVER_FINAL_PACKAGE.zip은공유가능문서/발표자료만담고내부PACKAGE_FILE_LIST.txt와SHA256SUMS, 외부release/SHA256SUMS·manifest로검증한다. tag/commit실제식별은ZIP의RELEASE_IDENTITY.json으로기록해패키지와commit의해시순환참조를피한다. 원본파일은삭제/이동하지않는다. 최종판정은승인범위내조건부PASS이며, 장기간무인운영은제외된상태다.

@@ -1,0 +1,8 @@
+layer_number,layer_name,tcp_ip_layer,assessment_status,data_quality
+1,물리 / Physical,Network Access,NO_VIOLATION,complete
+2,데이터 링크 / Data Link,Network Access,NO_VIOLATION,complete
+3,네트워크 / Network,Internet,NO_VIOLATION,partial
+4,전송 / Transport,Transport,NO_VIOLATION,low_sample
+5,세션 / Session,Application,NOT_ASSESSED,not_assessed
+6,표현 / Presentation,Application,NOT_ASSESSED,not_assessed
+7,응용 / Application,Application,WARNING,partial

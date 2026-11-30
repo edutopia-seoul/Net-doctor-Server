@@ -1,0 +1,23 @@
+{
+  "checked_at": "2026-11-30T10:16:46.008708+09:00",
+  "validated_base_commit": "f411323",
+  "runtime_product_commit": "b623821",
+  "new_measurements_ai_and_load_tests": 0,
+  "operational_code_policy_threshold_settings_changes": 0,
+  "db_unchanged": true,
+  "db_sha256": "f0ed1179b3d2f17454286b4db3cd4d635e59734083254916c08a3f03ad79b559",
+  "counts": {
+    "ai": 52,
+    "rules": 52,
+    "agents": 3,
+    "scores": 53,
+    "explanations": 1,
+    "measurements": 52
+  },
+  "latest_measurement": 53,
+  "frozen_source_files": 162,
+  "prior_untracked_files_unchanged": 114,
+  "prior_report_prefix_preserved": true,
+  "env_and_compose_and_quality_report_preserved": true,
+  "scope": "Approved university presentation and manually controlled demo only; unattended long-term operation excluded"
+}
