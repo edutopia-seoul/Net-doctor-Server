@@ -1,0 +1,41 @@
+{
+  "label": "JITTER_HIGH-01",
+  "available": true,
+  "stored": false,
+  "seconds": 26.49,
+  "facts_exact": true,
+  "error": null,
+  "result": {
+    "severity": "warning",
+    "primary_cause": "LAB 성능 저하 관측: IPERF_TCP_THROUGHPUT_BELOW_TARGET, IPERF_UDP_JITTER_HIGH",
+    "confidence": "MEDIUM",
+    "measured_facts": [
+      "throughput.tcp_receiver_mbps=0.34639696461308517",
+      "throughput.tcp_sender_mbps=0.34940205264242596",
+      "throughput.tcp_duration_seconds=6.054187",
+      "throughput.tcp_retransmits=0",
+      "throughput.udp_receiver_mbps=1.9697918401881536",
+      "throughput.udp_sender_mbps=2.0014181825936745",
+      "throughput.udp_duration_seconds=6.06313",
+      "throughput.udp_jitter_ms=28.804832738516748",
+      "throughput.udp_loss_pct=0.3857280617164899",
+      "throughput.udp_lost_packets=4",
+      "throughput.udp_total_packets=1037",
+      "throughput.udp_receiver_packets=1035"
+    ],
+    "rule_findings": [
+      "IPERF_TCP_THROUGHPUT_BELOW_TARGET: DEGRADED — LAB 기준에서 성능 저하가 관측되었습니다.",
+      "IPERF_TCP_RETRANSMITS_ELEVATED: POLICY_DISABLED — 재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.",
+      "IPERF_UDP_THROUGHPUT_BELOW_TARGET: NO_VIOLATION — 이 시험에서 LAB 기준 위반은 관측되지 않았습니다.",
+      "IPERF_UDP_PACKET_LOSS_HIGH: NO_VIOLATION — 이 시험에서 LAB 기준 위반은 관측되지 않았습니다.",
+      "IPERF_UDP_JITTER_HIGH: DEGRADED — LAB 기준에서 성능 저하가 관측되었습니다."
+    ],
+    "hypotheses": [],
+    "impact": "영향 범위를 판단하려면 추가 확인이 필요합니다.",
+    "recommendations": [
+      "관련 지표를 재측정하고 장비 상태를 확인하세요."
+    ],
+    "additional_checks": []
+  },
+  "model_narrative_before_validation": "{\n\"severity\": \"warning\",\n\"confidence\": \"MEDIUM\",\n\"hypotheses\": [\"TCP 전송 속도가 목표치보다 현저히 낮아 네트워크 대역폭\"]}"
+}

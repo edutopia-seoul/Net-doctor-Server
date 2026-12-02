@@ -1,0 +1,36 @@
+{
+  "measurements": [
+    {
+      "id": 46,
+      "detail_rendered": true
+    },
+    {
+      "id": 47,
+      "detail_rendered": true
+    },
+    {
+      "id": 48,
+      "detail_rendered": true
+    },
+    {
+      "id": 49,
+      "detail_rendered": true
+    },
+    {
+      "id": 50,
+      "detail_rendered": true
+    },
+    {
+      "id": 43,
+      "detail_rendered": true
+    },
+    {
+      "id": 45,
+      "detail_rendered": true
+    }
+  ],
+  "history_group_size": 5,
+  "stored_ai_rendered": true,
+  "js_errors": [],
+  "read_only": true
+}

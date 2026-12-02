@@ -1,0 +1,16 @@
+{
+  "measurement_id": 51,
+  "actual_data_no_fixture": true,
+  "legacy_sample": 30,
+  "controlled_sample": 236,
+  "connections": "20/20",
+  "dns_resolvers_verified": true,
+  "old49_real_zero_verified": true,
+  "score_low_confidence_unchanged": true,
+  "stored_ai_rendered": true,
+  "iperf_skipped_not_zero": true,
+  "history_contains51": true,
+  "narrow_viewport_width": 500,
+  "js_errors": [],
+  "requests_get_only": true
+}

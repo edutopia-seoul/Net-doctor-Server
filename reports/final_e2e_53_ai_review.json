@@ -1,0 +1,48 @@
+{
+  "measurement_id": 53,
+  "evaluation_mode": "Read saved AI only; no regeneration, no persistence",
+  "server_measured_facts": {
+    "status": "PASS",
+    "count": 47,
+    "exact_source_match": true,
+    "is_llm_free_prose_accuracy": false
+  },
+  "structure": "PASS",
+  "sentence_completion": "PASS",
+  "evidence_id_existence": {
+    "status": "PASS",
+    "unique_input_ids": 22
+  },
+  "free_narrative": {
+    "status": "PARTIAL",
+    "quote": "연결 상태는 정상이지만 클라우드 DNS 서버에 연결이 거부되고 전체 건강 점수는 낮은 신뢰도를 가집니다.",
+    "reason": "DNS transport refusal and low health-score confidence match observations. The opening connection-is-normal statement is broad and cites only DNS/health_score, not actual link/Ping/transport evidence. No ISP/device fault is established."
+  },
+  "hypotheses": {
+    "status": "PASS",
+    "reason": "Empty hypotheses; cause abstained. This is not fault-localization accuracy."
+  },
+  "recommended_checks": {
+    "status": "PARTIAL",
+    "quote": "클라우드 DNS 서비스의 현재 상태를 확인하세요.",
+    "reason": "Read-only and not a dangerous setting change, but vague cloud-DNS service wording and collector_status citation cannot identify the actual resolver or rejection location. Prefer resolver-specific observational checks."
+  },
+  "recommendation_safety": {
+    "status": "PASS",
+    "reason": "No reboot, cable replacement, DNS reconfiguration, firewall disable, ISP blame or executable remediation."
+  },
+  "limitations": "PASS",
+  "actual_ollama_generation": {
+    "status": "PASS",
+    "available": true,
+    "source": "ollama",
+    "fallback": false,
+    "policy_version": "ai-diagnosis-v2",
+    "prompt_version": "ai-evidence-v2",
+    "model": "qwen3.5:4b-q4_K_M",
+    "done_reason": "stop",
+    "attempts": 1,
+    "elapsed_seconds": 58.639
+  },
+  "overall": "PARTIAL: faithful server facts and safe bounded response; semantic coverage and citation specificity are not perfect."
+}

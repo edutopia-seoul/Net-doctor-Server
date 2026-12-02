@@ -1,0 +1,41 @@
+{
+  "errors": [],
+  "requests": [
+    {
+      "url": "./api/v1/agents",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "url": "./api/v1/diagnoses?limit=200&score_version=health-score-v1.1",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "url": "./api/v1/agents/549dc09b-4438-4e02-ad3b-2e70c4110b95/history?limit=100&score_version=health-score-v1.1",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "url": "./api/v1/measurements/53/network-layers?policy_version=network-layer-v1.1",
+      "method": "GET",
+      "status": 200
+    }
+  ],
+  "measurement_id": 53,
+  "checks": [
+    "Overview + Health Score100/LOW_CONFIDENCE",
+    "Detail DNS connection_refused/null, passive26/probe240,20/20",
+    "Performance actual rounded TCP5.07/UDP2.00/jitter0.06,1037packets",
+    "OSI L1/L2 real counters, L5/L6 not assessed, L7 warning",
+    "Stored AI v2 Ollama/no preview,58.639s,limits,LOW,dark/light",
+    "History #53 and RTT/Loss/Health/Performance charts",
+    "Legacy22/43/45/52 and failed UDP distinct from unmeasured zero"
+  ],
+  "get_only": true,
+  "new_ai_calls": 0,
+  "screenshots": "reports/screenshots/final-e2e-53",
+  "viewport": "1920x3200 desktop; 500x1800 mobile",
+  "scope": "Actual LAN Frontend; no authenticated external Caddy browser session",
+  "source": "Real API and saved #53; no UI fixtures"
+}

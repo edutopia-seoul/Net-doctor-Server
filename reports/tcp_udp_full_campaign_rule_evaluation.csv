@@ -1,0 +1,141 @@
+session,label,condition,protocol,execution_status,quality,overall_status,code,state,value,unit,threshold,operator,cause_group,evidence_consistent,reason
+original_persistent,BANDWIDTH-01,BANDWIDTH,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,DEGRADED,0.5625704207461073,ratio,0.9,<,TCP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+original_persistent,BANDWIDTH-01,BANDWIDTH,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+original_persistent,BANDWIDTH-01,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.0006799147582488,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,BANDWIDTH-01,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,BANDWIDTH-01,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.010171012035912577,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,BANDWIDTH-02,BANDWIDTH,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,DEGRADED,0.5624911587102817,ratio,0.9,<,TCP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+original_persistent,BANDWIDTH-02,BANDWIDTH,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+original_persistent,BANDWIDTH-02,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.000666910906334,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,BANDWIDTH-02,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,BANDWIDTH-02,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.011245480571912,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,DELAY-01,DELAY,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9965637894371859,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,DELAY-01,DELAY,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+original_persistent,DELAY-01,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9842984000470657,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,DELAY-01,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,DELAY-01,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.0831532013405972,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,DELAY-02,DELAY,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9965647692293826,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,DELAY-02,DELAY,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+original_persistent,DELAY-02,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9842306568563206,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,DELAY-02,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,DELAY-02,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.0628191010589322,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,DELAY-03,DELAY,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9965944905082701,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,DELAY-03,DELAY,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+original_persistent,DELAY-03,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9842745275729586,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,DELAY-03,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,DELAY-03,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.07170492560462295,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,JITTER-01,JITTER,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,DEGRADED,0.17302474841863374,ratio,0.9,<,TCP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+original_persistent,JITTER-01,JITTER,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,1.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+original_persistent,JITTER-01,JITTER,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.990301975071275,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,JITTER-01,JITTER,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,JITTER-01,JITTER,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,17.025369371499593,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,JITTER-02,JITTER,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,DEGRADED,0.13845070889778413,ratio,0.9,<,TCP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+original_persistent,JITTER-02,JITTER,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+original_persistent,JITTER-02,JITTER,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9916121748059925,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,JITTER-02,JITTER,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.2892960462873674,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,JITTER-02,JITTER,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,13.430737312185622,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,JITTER-03,JITTER,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,DEGRADED,0.17285899931702153,ratio,0.9,<,TCP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+original_persistent,JITTER-03,JITTER,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,1.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+original_persistent,JITTER-03,JITTER,udp,error,unavailable,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,TEST_ERROR,,ratio,0.9,<,UDP_DELIVERY,YES,시험/수집 실패이며 성능 저하나 손실률로 해석하지 않습니다.
+original_persistent,JITTER-03,JITTER,udp,error,unavailable,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,TEST_ERROR,,%,3.0,>,UDP_DELIVERY,YES,시험/수집 실패이며 성능 저하나 손실률로 해석하지 않습니다.
+original_persistent,JITTER-03,JITTER,udp,error,unavailable,DEGRADED,IPERF_UDP_JITTER_HIGH,TEST_ERROR,,ms,20.0,>,UDP_DELAY_VARIATION,YES,시험/수집 실패이며 성능 저하나 손실률로 해석하지 않습니다.
+original_persistent,LOSS-01,LOSS,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.013212608953736,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,LOSS-01,LOSS,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,169.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+original_persistent,LOSS-01,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9398870651004236,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,LOSS-01,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,DEGRADED,6.075216972034715,%,3.0,>,UDP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+original_persistent,LOSS-01,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.010455676934234812,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,LOSS-02,LOSS,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.0132121025530298,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,LOSS-02,LOSS,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,184.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+original_persistent,LOSS-02,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9427824656760103,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,LOSS-02,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,DEGRADED,5.785920925747348,%,3.0,>,UDP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+original_persistent,LOSS-02,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.013440076112225505,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,NORMAL-01,NORMAL,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.013224087505508,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,NORMAL-01,NORMAL,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+original_persistent,NORMAL-01,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.000692418780743,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,NORMAL-01,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,NORMAL-01,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.012102324833144615,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,NORMAL-02,NORMAL,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.0132249315269326,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,NORMAL-02,NORMAL,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+original_persistent,NORMAL-02,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.000694252730319,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,NORMAL-02,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,NORMAL-02,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.007346754069319005,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,NORMAL-03,NORMAL,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.0132122713532092,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,NORMAL-03,NORMAL,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+original_persistent,NORMAL-03,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.000698087373882,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,NORMAL-03,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+original_persistent,NORMAL-03,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.016967446212669574,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,NORMAL-04,NORMAL,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.0132509280754443,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,NORMAL-04,NORMAL,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,NORMAL-04,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.00081047215335,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,NORMAL-04,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,NORMAL-04,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.012259605162846283,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,NORMAL-05,NORMAL,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.0131876271223994,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,NORMAL-05,NORMAL,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,NORMAL-05,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.000687417134247,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,NORMAL-05,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,NORMAL-05,NORMAL,udp,ok,complete,NO_VIOLATION,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.009861952998390296,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,DELAY-04,DELAY,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9965974300717491,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,DELAY-04,DELAY,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,DELAY-04,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9842533981734388,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,DELAY-04,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,DELAY-04,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.059299825653168665,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,DELAY-05,DELAY,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9965784865224301,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,DELAY-05,DELAY,tcp,ok,complete,NO_VIOLATION,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,DELAY-05,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.984269849994117,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,DELAY-05,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,DELAY-05,DELAY,udp,ok,complete,NO_VIOLATION,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.0649214602548706,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,JITTER-04,JITTER,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,DEGRADED,0.13878961330668924,ratio,0.9,<,TCP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+supplement_oneoff,JITTER-04,JITTER,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,2.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,JITTER-04,JITTER,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9930650256453709,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,JITTER-04,JITTER,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.09643201542912247,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,JITTER-04,JITTER,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,13.33428573916607,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,JITTER-05,JITTER,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,DEGRADED,0.20731115079170248,ratio,0.9,<,TCP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+supplement_oneoff,JITTER-05,JITTER,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,1.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,JITTER-05,JITTER,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9909955496500695,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,JITTER-05,JITTER,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.09643201542912247,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,JITTER-05,JITTER,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,14.144272150505369,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,LOSS-03,LOSS,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.0131982611297459,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,LOSS-03,LOSS,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,63.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,LOSS-03,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9456668404338815,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,LOSS-03,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,DEGRADED,5.49662487945998,%,3.0,>,UDP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+supplement_oneoff,LOSS-03,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.013272040477543996,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,LOSS-04,LOSS,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.013198429925313,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,LOSS-04,LOSS,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,100.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,LOSS-04,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9514564789003652,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,LOSS-04,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,DEGRADED,4.918032786885246,%,3.0,>,UDP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+supplement_oneoff,LOSS-04,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.010566575853191368,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,LOSS-05,LOSS,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.013227970015704,ratio,0.9,<,TCP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,LOSS-05,LOSS,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,129.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,LOSS-05,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9524979331207528,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,LOSS-05,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,DEGRADED,4.821600771456123,%,3.0,>,UDP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+supplement_oneoff,LOSS-05,LOSS,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.010832329032342927,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,BANDWIDTH-03,BANDWIDTH,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,DEGRADED,0.562430728650668,ratio,0.9,<,TCP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+supplement_oneoff,BANDWIDTH-03,BANDWIDTH,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,BANDWIDTH-03,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.0007062569299066,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,BANDWIDTH-03,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,BANDWIDTH-03,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.016723125582264756,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,BANDWIDTH-04,BANDWIDTH,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,DEGRADED,0.511596484933921,ratio,0.9,<,TCP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+supplement_oneoff,BANDWIDTH-04,BANDWIDTH,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,BANDWIDTH-04,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,1.0006822488187266,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,BANDWIDTH-04,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,BANDWIDTH-04,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.014499443464085507,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,BANDWIDTH-05,BANDWIDTH,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,DEGRADED,0.5624174198097804,ratio,0.9,<,TCP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+supplement_oneoff,BANDWIDTH-05,BANDWIDTH,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,BANDWIDTH-05,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9999091826656537,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,BANDWIDTH-05,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.0,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,BANDWIDTH-05,BANDWIDTH,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,NO_VIOLATION,0.00910274867837644,ms,20.0,>,UDP_DELAY_VARIATION,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,JITTER_HIGH-01,JITTER_HIGH,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,DEGRADED,0.06927939292261703,ratio,0.9,<,TCP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+supplement_oneoff,JITTER_HIGH-01,JITTER_HIGH,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,JITTER_HIGH-01,JITTER_HIGH,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9848959200940768,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,JITTER_HIGH-01,JITTER_HIGH,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.3857280617164899,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,JITTER_HIGH-01,JITTER_HIGH,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,DEGRADED,28.804832738516748,ms,20.0,>,UDP_DELAY_VARIATION,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+supplement_oneoff,JITTER_HIGH-02,JITTER_HIGH,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,DEGRADED,0.06868255158964674,ratio,0.9,<,TCP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+supplement_oneoff,JITTER_HIGH-02,JITTER_HIGH,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,JITTER_HIGH-02,JITTER_HIGH,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9818584265048003,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,JITTER_HIGH-02,JITTER_HIGH,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.3857280617164899,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,JITTER_HIGH-02,JITTER_HIGH,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,DEGRADED,35.633955695726875,ms,20.0,>,UDP_DELAY_VARIATION,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+supplement_oneoff,JITTER_HIGH-03,JITTER_HIGH,tcp,ok,complete,DEGRADED,IPERF_TCP_THROUGHPUT_BELOW_TARGET,DEGRADED,0.06873259175029427,ratio,0.9,<,TCP_DELIVERY,YES,LAB 기준에서 성능 저하가 관측되었습니다.
+supplement_oneoff,JITTER_HIGH-03,JITTER_HIGH,tcp,ok,complete,DEGRADED,IPERF_TCP_RETRANSMITS_ELEVATED,POLICY_DISABLED,0.0,count,,disabled,TCP_RELIABILITY,YES,재전송 횟수는 표시하되 정상 baseline 부족으로 높음 판정은 비활성입니다.
+supplement_oneoff,JITTER_HIGH-03,JITTER_HIGH,udp,ok,complete,DEGRADED,IPERF_UDP_THROUGHPUT_BELOW_TARGET,NO_VIOLATION,0.9838840633371918,ratio,0.9,<,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,JITTER_HIGH-03,JITTER_HIGH,udp,ok,complete,DEGRADED,IPERF_UDP_PACKET_LOSS_HIGH,NO_VIOLATION,0.19286403085824494,%,3.0,>,UDP_DELIVERY,YES,이 시험에서 LAB 기준 위반은 관측되지 않았습니다.
+supplement_oneoff,JITTER_HIGH-03,JITTER_HIGH,udp,ok,complete,DEGRADED,IPERF_UDP_JITTER_HIGH,DEGRADED,30.470721024818136,ms,20.0,>,UDP_DELAY_VARIATION,YES,LAB 기준에서 성능 저하가 관측되었습니다.

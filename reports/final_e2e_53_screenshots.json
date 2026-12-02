@@ -1,0 +1,76 @@
+{
+  "screenshots": [
+    {
+      "path": "reports/screenshots/final-e2e-53/53-ai-v2-stored-dark.png",
+      "width": 1546,
+      "height": 1992,
+      "sha256": "4e60e58f3bf15e9bd1a8bcf4f13aafe88cd8e99872e2acb69ef8f7c47f007422"
+    },
+    {
+      "path": "reports/screenshots/final-e2e-53/53-ai-v2-stored-light.png",
+      "width": 1546,
+      "height": 1992,
+      "sha256": "eeb6a8a387d5ed0c9398f2604211af0b80799492cbaff2cf409fca1a819b3a2b"
+    },
+    {
+      "path": "reports/screenshots/final-e2e-53/53-detail-dns-tcp.png",
+      "width": 1588,
+      "height": 919,
+      "sha256": "22e8300a2198bc7d2db575e0accb433258d8ec65eb442578b339683ece6248a3"
+    },
+    {
+      "path": "reports/screenshots/final-e2e-53/53-health-history.png",
+      "width": 1588,
+      "height": 459,
+      "sha256": "572f5dfbd09cb1fc2b3873a73ff4615909028bb0dd86bab9205ad61d395996d0"
+    },
+    {
+      "path": "reports/screenshots/final-e2e-53/53-health-score.png",
+      "width": 1588,
+      "height": 747,
+      "sha256": "0270743ee5b3bb699e5adbce821b3e5f6617634f1755faa772133e575e631b7e"
+    },
+    {
+      "path": "reports/screenshots/final-e2e-53/53-osi-layer-1.png",
+      "width": 1600,
+      "height": 1219,
+      "sha256": "152ad323a33ddf144afafcfe5b0719f85f90c225d984200bbf0706a2ca0955d1"
+    },
+    {
+      "path": "reports/screenshots/final-e2e-53/53-osi-layer-2.png",
+      "width": 1600,
+      "height": 1195,
+      "sha256": "6b767580480b3ea95341ee179c67f371ec2bd46ace7ea3c169eb52a41ef79637"
+    },
+    {
+      "path": "reports/screenshots/final-e2e-53/53-osi-layer-7.png",
+      "width": 1600,
+      "height": 1106,
+      "sha256": "2f3ab2c86f85a37abc535d02a5f8e05c0346f4587854ca0c9c83600f6cd1e1db"
+    },
+    {
+      "path": "reports/screenshots/final-e2e-53/53-overview.png",
+      "width": 1588,
+      "height": 640,
+      "sha256": "d9ae74c679d3e0ec61f49fa09e8ea87d5575df4f1e10484b6ea0b98b3f93854f"
+    },
+    {
+      "path": "reports/screenshots/final-e2e-53/53-performance-history.png",
+      "width": 1588,
+      "height": 908,
+      "sha256": "4204d8842b4d1e19e57ecb118c879b9621bdfc6b106beef242866fd5f8b95c2c"
+    },
+    {
+      "path": "reports/screenshots/final-e2e-53/53-tcp-udp-performance.png",
+      "width": 1588,
+      "height": 994,
+      "sha256": "a7c8b252d9f302e9303154cf14dcb309f4a95c866c6930c141a26e175cce16c8"
+    }
+  ],
+  "browser_desktop_viewport": [
+    1920,
+    3200
+  ],
+  "api_key_input_hidden_before_capture": true,
+  "scope": "Panel captures of real saved data; no settings form, secret values or login page included"
+}

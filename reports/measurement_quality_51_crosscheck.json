@@ -1,0 +1,134 @@
+{
+  "checked_at": "2026-11-30T01:35:22.939752+09:00",
+  "measurement_id": 51,
+  "timestamp": "2026-11-29T16:26:01.085495+00:00",
+  "agent_id": "549dc09b-4438-4e02-ad3b-2e70c4110b95",
+  "agent_source_sha256": "0f5fb340d47135dea6dc6732d4168b88c4cbcd6b7b9a334dc91040a4990ea5fa",
+  "db_api_agent_metrics_equal": true,
+  "pg_type": "jsonb",
+  "legacy_tcp": {
+    "captured_packets": 30,
+    "duplicate_ack": 0,
+    "retransmission_pct": 0.0,
+    "retransmissions": 0,
+    "rst": 0,
+    "zero_window": 0
+  },
+  "controlled_probe": {
+    "captured_packets": 236,
+    "duplicate_ack": 0,
+    "duration_seconds": 16.077734905993566,
+    "requested_connections": 20,
+    "retransmission_pct": 0.0,
+    "retransmissions": 0,
+    "rst": 0,
+    "status": "ok",
+    "successful_connections": 20,
+    "target": "http://192.168.0.3:8000/health",
+    "zero_window": 0
+  },
+  "dns": {
+    "cloudflare_ms": null,
+    "google_ms": 63.0,
+    "query_success": {
+      "cloudflare": false,
+      "google": true,
+      "system": true
+    },
+    "resolved_ip": "172.66.147.243",
+    "resolver_results": {
+      "cloudflare": {
+        "rcode": null,
+        "status": "connection_refused",
+        "transport": "udp"
+      },
+      "google": {
+        "rcode": "NOERROR",
+        "status": "ok",
+        "transport": "udp"
+      },
+      "system": {
+        "rcode": "NOERROR",
+        "status": "ok",
+        "transport": "udp"
+      }
+    },
+    "system_ms": 62.0
+  },
+  "legacy_zero_ms_check": {
+    "measurement_id": 49,
+    "system_ms": 0,
+    "unchanged": true
+  },
+  "rule": {
+    "severity": "normal",
+    "findings": [],
+    "triggered_rules": []
+  },
+  "ai": {
+    "available": true,
+    "model": "qwen3.5:4b-q4_K_M",
+    "facts_count": 26,
+    "facts_match": true,
+    "primary_cause": "규칙 기준에서 뚜렷한 장애 징후가 확인되지 않았습니다.",
+    "confidence": "MEDIUM",
+    "impact": "사용자가 웹 페이지 로딩 속도가 느릴 수 있으며, DNS를",
+    "text_quality": "WARNING: impact sentence truncated; DNS delay hypothesis not supported by a triggered delay rule"
+  },
+  "health": {
+    "version": "health-score-v1.1",
+    "overall": {
+      "score": 100.0,
+      "severity": "normal",
+      "base_severity": "normal",
+      "status": "normal",
+      "guard_triggered": [],
+      "guard_reason": null,
+      "available": true,
+      "coverage": 0.95,
+      "included_weight": 1.0,
+      "quality": "low_confidence",
+      "notes": [
+        "측정 범위/표본 제한이 있습니다. 점수는 수집된 지표에 대한 평가입니다.",
+        "작은 표본 Category가 있어 Overall 해석 신뢰도가 낮습니다."
+      ]
+    },
+    "tcp_sample_size": 30,
+    "tcp_low_sample": true,
+    "memory_recalculation_equal": true,
+    "stored_versions": [
+      "health-score-v1.1"
+    ],
+    "config_hash": "96d12b4a02c4859be65fa65ffb56e1bcda6bd6d60f9098f75c75602380f71ed1"
+  },
+  "history": {
+    "included": true,
+    "chronological": true,
+    "rows": 42
+  },
+  "old_id21_50_preserved": {
+    "measurements": 30,
+    "rules": 30,
+    "ai": 30,
+    "scores": 50
+  },
+  "all_preexisting_records_preserved": true,
+  "policy_and_source_unchanged": true,
+  "backend_tests": 231,
+  "frontend_tests": 10,
+  "agent_tests_from_report": 132,
+  "no_new_post_or_inference": true,
+  "final_check_at": "2026-11-30T01:37:44.082279+09:00",
+  "audit_db_before_after_equal": true,
+  "full_db_sha256": "20c4798959c4cfde9bbba7a7a470fb93d4def32f93602fe7a10744c2549a8403",
+  "old_id21_50_sha256": "036ccb94a52ce4ee583ffa99cae3f41348c91de308850524ead36ef4f9c96108",
+  "docs_append_only": true,
+  "source_and_existing_compose_unchanged": true,
+  "browser_result": "reports/measurement_quality_51_browser.json",
+  "final_verdict": "WARNING",
+  "remaining": [
+    "Cloudflare UDP connection refused location unknown",
+    "legacy passive TShark remains low_sample despite separate Probe236",
+    "stored AI impact sentence truncated; hypothesis not confirmed"
+  ]
+}

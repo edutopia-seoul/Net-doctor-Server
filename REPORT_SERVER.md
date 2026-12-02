@@ -959,6 +959,113 @@ POST `/api/v1/measurements/{id}/performance-analysis`는 명시적 비저장 AI 
 
 최종 판정: LAB/Preview 구현·Backend/Frontend 배포 **PASS**. 전체Measurement44건/최신45, Backend·Dashboard200, PostgreSQLhealthy, iperf3정상·기존보호정책유지, 새AI미인증요청401. 기존ID21~45 보존 지문은 최종 재검증에서도 동일하다. 외부 인증 경로는 별도 사용자 확인이 남는다.
 
+## 29. 최종 TCP/UDP 실측 진단 검증 (2026-11-30)
+
+### 29.1 자료와 검증 기준
+
+SERVER-C의 2026-11-29 실제 유선 기준선 ID46~50 및 격리 veth 실험을 읽기 전용으로 평가했다. 자료는 `reports/final_tcp_udp_validation/`에 256개 파일로 보존했다. SHA256SUMS 254항목 전부 통과했고 manifest 및 별도 Agent 보고서 SHA-256도 B/C에서 일치한다. 원본 cookie 가능성 때문에 0700 디렉터리와 로컬 Git 제외 규칙으로 보호한다.
+
+격리 실험은 계획25세트 중13세트 시도, 12세트 완전 성공·JITTER-03 1세트 부분 성공·12세트 미실행이다. 미실행은 평균/탐지 분모에서 제외했다. 실제 원본365개 수치와 Agent 통계105행을 독립 재계산·대조하여 일치했다. Agent 실행기/집계 스크립트는 실행하지 않았다.
+
+기존 `iperf-lab-v1` snapshot/hash `6226a99a068e35162bfbb94e5c52764083f02771d226a14ccac4fa389a03cd1f`를 고정했다. 비율<0.90, UDP loss>3% 및 lost≥3, jitter>20ms, 실제시간≥5초, UDP total≥500, 단일stream 조건을 변경하지 않았다. TCP 재전송 경고는 비활성이다.
+
+### 29.2 유선 기준선과 원문 비교
+
+5건 모두 TCP/UDP 수집 성공, 실제시간 약6초·UDP total1037로 평가 가능하며 NO_VIOLATION/complete다. TCP 평균5.066002Mbps, UDP 평균2.001347Mbps, UDP 평균지터0.080353ms, 손실0%다. 실제 상세27필드는 Agent 원문·DB·조회 결과에서 일치한다. Health Score v1.1도 자동 생성 경로 및 created_at과 부합하며 100/100/95.12/100/100이다.
+
+전체 원문 동일 여부에는 예외가 있다. Agent가 보낸 `metrics.dns.query_success`는 기존 DNS Schema에 없는 추가 필드여서 DB에 저장되지 않는다. 5건 모두 이 차이를 baseline CSV에 명시했다. 선언된 Schema로 직렬화한 결과 및 TCP/UDP27필드는 일치하며 기존 코드/DB를 수정해 보충하지 않았다. Cloudflare null과 collector partial도 유지했다.
+
+#48의95.12점은 HTTP TTFB790.435ms에 대한 기존 선형 감점의 결과다. HTTP Rule800ms 초과 경고가 아니고 TCP/UDP 오탐도 아니다. 기존 Health Data Quality low_confidence와 성능자료 complete는 평가 범위가 다르다.
+
+### 29.3 실제 엔진 결과와 두 관점의 평가
+
+| 조건 | TCP/UDP 성공 n | 실제 경고 | 비고 |
+|---|---|---|---|
+|격리 NORMAL|3/3|없음|모든 활성 기준 내|
+|DELAY100ms|3/3|없음|현 정책에 직접 RTT/고정지연 Rule 없음|
+|JITTER50±20ms|3/2|TCP 목표 미달3건|UDP 지터는13.430737~17.025369ms로20ms 이하|
+|LOSS5%|2/2|UDP 손실2건|실제손실5.785921~6.075217%; UDP비율은0.90 이상|
+|BANDWIDTH3Mbps|2/2|TCP 목표 미달2건|TCP목표5Mbps, UDP목표2Mbps로 한계 대비 조건이 다름|
+
+실제18자료(유선5+격리13)의90Rule행은 NO_VIOLATION62/DEGRADED7/POLICY_DISABLED18/TEST_ERROR3이다. TEST_ERROR3은 UDP시험1건의 Rule3개이며 실패3건이 아니다. 미실행60Rule행은 NOT_EXECUTED로 별도 표시했다. 실제90행의 고정 정책 일관성은 모두 확인했다. 이를 일반 장애 정확도100%로 부르지 않는다. 설정 장애 대비 관측과 Metric/Rule 일관성을 구분하며 단일 정확도를 산출하지 않았다. UDP jitter 양성 및 실제 중복 경고 억제 양성은 미검증이다.
+
+### 29.4 JITTER와 UDP 실패 분석
+
+JITTER TCP Receiver 평균0.807224Mbps(n3), SD0.099568이다. Sender도0.698815~1.048410Mbps로 감소했고 max cwnd5792~8688bytes, mean RTT54.290~55.724ms, reorder events74~84, retransmits1/0/1이 원본에서 관측된다. 0Mbps sender interval도 각각1/2/1개 있다. sender-egress netem/TSQ/지연변동·재정렬·혼잡 윈도 상호작용은 가능한 해석이나 단일 원인은 입증되지 않았다. 동일 커널 veth 결과를 유선/ISP 장애로 일반화하지 않는다.
+
+JITTER-03은 TCP 성공 후 UDP가 약0.090536초에 exit1/Connection reset by peer로 실패했다. 대상은 격리198.18.0.2의 listener다. UDP 제어 연결 오류는 확인되지만 listener stdout/stderr가 DEVNULL이라 상세 원인은 미확정이다. UDP 실측은 null로 유지했고 0Mbps/100%손실로 바꾸지 않았다. SERVER-B UFW 또는 과거 #43과 같은 원인으로 단정하지 않았다.
+
+### 29.5 AI 검증과 확인된 한계
+
+실제 비저장 AI6건이 모두 성공했다(20.262~33.912초). Server가 구성한 실측 facts64개는 원문과 정확히 일치한다. Target·Sender/Receiver·계산비율을 구분하며 실패 UDP 값은 생성하지 않았다. 이는 LLM 자체 정확도100%나 hallucination0%가 아니라 grounding 경로 검증이다.
+
+자유 서술은 별도 수동 평가했다. NORMAL/DELAY의 포괄적 정상 표현과 HIGH를 범용 품질 확증으로 읽을 위험, JITTER/BANDWIDTH/부분성공 설명의 미완성 문장과 정책 의미 혼동 소지가 남는다. 최종 반환의3개 사례/4개 필드에서 문장 미완결이 확인됐다. LOSS의 최종 영향/권고는 근거에 부합했으나 모델 원문의 미완성 가설은 Server 필터가 제거했다. 현재 검증에서는 Prompt/32자 제한/기존 AI 저장값을 수정하지 않았다.
+
+### 29.6 Dashboard·테스트·보존
+
+실제 Firefox에서 ID46~50 상세, #43 실패/#45 짧은 시험 구분, #50 저장 AI, 동일6초 조건의 History5점과 전체11차트를 확인했다. JavaScript 오류0, 요청 오류banner없음이다. 실측 화면8개 PNG와 별도 격리 발표 HTML/SVG5개를 생성했다. 격리 데이터는 운영Dashboard의 일반 Measurement로 등록하지 않았다.
+
+Backend174 PASS/Frontend7 PASS를 격리 환경에서 확인했고 기존3개deprecation경고만 남았다. 운영 Backend/Frontend/정책/테스트는commit2529591대비 변경없다. Agent3/Measurement49(최신50)/Rule49/AI49/Score50(v1 20,v1.1 30) 전체 전후 hash가 동일하다: `66ad1cd680f24e41361fae92c29f4a80554e29d00e2fbe3bc870844e593d1bfb`. 기존 Compose 미커밋 변경·논문 자료도 보존했다.
+
+### 29.7 결과 파일·판정
+
+- 상세 보고서: `FINAL_TCP_UDP_VALIDATION_SERVER.md`
+- 필수 CSV: `reports/final_tcp_udp_lab_summary.csv`, `reports/final_tcp_udp_rule_evaluation.csv`, `reports/final_wired_baseline.csv`
+- 발표: `reports/final_tcp_udp_presentation.html`, `reports/screenshots/final-tcp-udp/`, 처리량·손실·지터·재전송·JITTER interval SVG
+- 근거: `reports/final_tcp_udp_validation_evidence.json`, 통계검증/AI원문·수동검토/브라우저/보존/테스트 JSON
+
+최종 판정 **WARNING**: 현재 확보된 실측의 정책 평가·화면·데이터 보존 검증은 완료했다. AI 자유 서술과 작은 표본·미실행·제어 오류 원인은 남은 한계다. 추가 실험은 listener 로그 확보 및 별도 계획에서 수행하며 이번에는 부하 시험·장애 주입·정책 변경을 하지 않았다.
+
+## 30. TCP/UDP 보완 실험 최종 검증 (2026-11-30)
+
+### 30.1 전송·보존
+
+기존 승인된 SERVER-B 측 SSH/SCP 방식과 호스트 키로 SERVER-C의 보완 자료를 가져왔다. 저장 위치는 `reports/final_tcp_udp_validation/supplement_2026-11-30/`이며 기존 파일을 덮어쓰지 않았다. 총528개 파일, 새 SHA256SUMS526항목, 별도 Agent 보고서 B/C 해시가 모두 일치한다. manifest SHA는 `2f31c8f38c8eaa7e3839dd5851a6d3d75d903270c51fca0c0be51f92623e5c4a`, 보고서는 `20e90e1ab7ae318c563b43c1e81db7104066f57b8089ab5c086564e201030611`이다. 원본 cookie 보호를 위한0700/기존 로컬 Git 제외 정책을 유지했다.
+
+기존 manifest254항목을 다시 검증했고 원본 JSON575개 수치도 대조했다. Agent의 새 세션 통계72행과 합산 참고통계72행을 독립 재계산하여 모두 일치했다. Agent 실행기/실험 코드를 다시 실행하지 않았다.
+
+### 30.2 조건 비교와 통계 집계
+
+신규15세트가 모두 성공했다. 기존 미실행12세트는 전부 성공했고 별도 JITTER_HIGH3세트도 성공했다. 전체 격리28세트는 완전 성공27·기존 JITTER-03 부분 성공1이다. 실제 유선 기준선ID46~50은 별도로 유지한다.
+
+shaping·Client 명령, TCP5/UDP2Mbps, 요청6초,1stream, 방향/목적/iperf3버전 등은 대조하여 일치했다. 그러나 Listener는 기존 지속 실행에서 protocol별 one-off로 바뀌었고 준비/종료 확인·로그·서버 보호 옵션도 달라졌다. 동일 실행 환경이라고 가정해 단일 평균을 합산하지 않았다. 전체 표본/Rule 건수는28세트로 집계하고 성능 평균·SD·n은 기존/보완 세션으로 분리했다. Agent의 합산 참고통계는 산술 검증만 했으며 주 결과로 채택하지 않았다.
+
+| 조건 | 보완 TCP/UDP Receiver 평균 Mbps | 보완 UDP jitter 평균 ms | 전체 TCP/UDP 유효 n |
+|---|---|---:|---|
+|NORMAL|5.066096 / 2.001498|0.011061|5/5|
+|DELAY|4.982940 / 1.968523|0.062111|5/5|
+|JITTER|0.865252 / 1.984061|13.739279|5/4|
+|LOSS|5.066041 / 1.899748|0.011557|5/5|
+|BANDWIDTH|2.727408 / 2.000865|0.013442|5/5|
+|JITTER_HIGH|0.344491 / 1.967092|31.636503|3/3|
+
+표의 평균은 보완 세션만의 값이며 마지막 열은 두 세션의 표본 수다. 같은 표본으로 오해하지 않도록 상세 CSV는 session 열과 유효n/SD/min/max를 함께 제공한다. LOSS 재전송 평균176.5→97.333333, BANDWIDTH TCP평균2.812654→2.727408 등의 차이는 기술 통계이며 도구 개선의 인과 효과로 단정하지 않는다.
+
+### 30.3 고정 엔진과 양성 Rule
+
+iperf-lab-v1의snapshot/hash와 기준을 유지했다. Receiver/Target<0.90, UDP loss>3% 및lost≥3, jitter>20ms, 실제시간≥5초, UDP표본≥500, 단일stream 조건이다. TCP재전송 경고는 비활성이다. 실제28세트×5개=140Rule행은 DEGRADED21/NO_VIOLATION88/POLICY_DISABLED28/TEST_ERROR3이며 측정·고정정책·실행 상태와 일치했다.
+
+전체 JITTER5건/BANDWIDTH5건에서TCP목표미달, LOSS5건에서UDP손실, JITTER_HIGH3건에서TCP목표미달과UDP지터경고가 각각 발동했다. NORMAL5/DELAY5는 경고가 없으며 DELAY는 직접 지연 탐지 범위가 아니다. TEST_ERROR3행은 기존 JITTER-03 UDP실패1건의 Rule3개이며 신규 실패가 아니다.
+
+JITTER_HIGH의 실제 UDP jitter는28.804832738516748 / 35.633955695726875 / 30.470721024818136ms다. 평균31.636503, 표본SD3.560690(n3)이며 전부 최소 시간/표본을 충족해 `IPERF_UDP_JITTER_HIGH`가3/3 발동했다. 이 조건부 일치를 범용 진단 정확도100%로 표현하지 않는다. 새 세트에 맞춰 Threshold를 변경하지 않았다.
+
+### 30.4 로그·AI
+
+신규15세트의30개 protocol에서 Listener/Client exit0, JSON error없음, Listener 준비 후Client 시작·TCP Listener 정상 종료 후UDP Listener 생성, stderr빈값, qdisc/cleanup기록을 확인했다. 의도한 precheck 오류는 실험 실패 표본에 넣지 않았다. 새 수명 관리의 성공으로 기존 #43/JITTER-03의 원인을 소급 확정하지 않으며 여전히 미확정이다.
+
+JITTER_HIGH-01 대표1건의 실제 비저장 AI가26.490초에 성공했다. Server가 구성한12개facts와 TCP목표미달/UDP지터 Rule 기반 원인은 정확하다. 그러나 모델 원문은 미완성가설만 제공했고 이 가설은 필터가 제거했다. 최종 표시 문장은 완결된Server fallback이며 재측정/장비확인이라는 일반 권고다. 독립 원인 설명·특화 권고는 PARTIAL로 판정했고 기존Prompt/Schema/모델/AI행은 바꾸지 않았다.
+
+### 30.5 회귀·산출물·판정
+
+운영 Backend/Frontend/정책/테스트는commit2529591대비 변경하지 않았다. Backend174 PASS/Frontend7 PASS를 격리 환경에서 재확인했다. Agent109/109 PASS는 전달자료의test기록을 확인한 값이며 C에서 재실행한 것이 아니다. 운영DB 전후전체hash `66ad1cd680f24e41361fae92c29f4a80554e29d00e2fbe3bc870844e593d1bfb`가 동일하다. 격리자료 업로드0회, 기존Compose미커밋/논문자료 보존, 신규부하시험/서비스·방화벽변경 없음이다.
+
+- 상세: `FINAL_TCP_UDP_SUPPLEMENT_SERVER.md`
+- CSV: `reports/tcp_udp_full_campaign_counts.csv`, `tcp_udp_full_campaign_statistics.csv`, `tcp_udp_full_campaign_rule_evaluation.csv`, `tcp_udp_supplement_listener_checks.csv`
+- 근거: `reports/tcp_udp_supplement_evidence.json`, AI검증/수동평가/보존JSON
+- 발표: `reports/tcp_udp_jitter_high_positive.svg`, `tcp_udp_supplement_presentation.html`, `reports/screenshots/tcp-udp-supplement/`
+
+최종 **WARNING**: UDP jitter양성 Rule검증·전송·보존은 통과했다. AI설명 유용성, 다른환경 일반화, 기존오류 원인, 도구변경에 따른 비교가능성의 한계가 남는다. 과거보고서와실험값은 그대로 두고 이번절에 후속결과를 추가했다.
+
 ## 31. TShark 및 DNS 측정 품질 계약·시각화 개선
 
 ### 31.1 목적 및 실제 Agent 계약 조사
@@ -995,6 +1102,21 @@ DNS에 query_success와 resolver_results를 Optional로 추가했다. Resolver s
 상세 API 계약·예시·검증·복구: `MEASUREMENT_QUALITY_SERVER.md`. 유효 전체 Fixture: `backend/tests/fixtures/measurement_quality.json`. 검증 JSON: `reports/measurement_quality_validation.json`, `reports/measurement_quality_browser.json`. 캡처: `reports/screenshots/measurement-quality/`.
 
 서버 준비 판정 **PASS**. 다음은 SERVER-C가 이 계약대로 실제 수집·전송한 신규 결과를 원문/JSONB/화면에서 비교하는 것이다. 표본 수 자체의 증가나 DNS 실패 경로의 복구는 아직 Agent 측 작업이며 이번 Server 변경으로 해결했다고 주장하지 않는다. 신규 OSI 분석·멀티 Agent·Score 정책·부하 시험은 수행하지 않았다.
+
+### 31.7 실제 신규 Measurement #51 교차 검증 — 2026-11-30
+
+SERVER-C `549dc09b-4438-4e02-ad3b-2e70c4110b95`, `192.168.0.4/enp1s0`의 최신 실제 **#51**을 검증했다. 측정 시각은 KST 2026-11-30 01:26:01.085495이며 기존 Fixture 검증 이후 실제 원문을 사용했다. C의 `data/validation/measurement_quality_2026-11-30/measurement.json`, Collector 진단·POST/GET 비교·Agent 보고서를 읽기 전용 수집하고 SHA256SUMS 전 항목 통과를 확인했다. 원문 SHA-256은 `0f5fb340d47135dea6dc6732d4168b88c4cbcd6b7b9a334dc91040a4990ea5fa`다.
+
+- **TCP 분리:** 기존 TShark captured_packets30, 통제 Probe236, 성공/요청20/20, Probe16.077734905993566초, 각각 재전송0/0%. Probe 대상은 `http://192.168.0.3:8000/health`, status ok다. 두 표본을 합산하거나 iperf3 수치로 해석하지 않았다. iperf3는 이번 측정에서 skipped이며 실측값 null이다.
+- **DNS:** System62ms/Google63ms, query_success true, status ok, rcode NOERROR, UDP. Cloudflare는 query_success false, connection_refused, UDP, 응답시간/rcode null이다. dig stdout의 connection refused/exit9와 대조해 DNS RCODE REFUSED와 구분했다. 거부 발생 위치는 미확정이다. 실제 성공 0ms 처리는 #51의 수치를 바꾸지 않고 과거 #49 원문(true/0ms), DB/API/UI의 0ms 유지로 별도 확인했다.
+- **DB/API:** 실제 metrics 타입 jsonb. Agent 원문→Pydantic 직렬화→DB→Measurement GET→Diagnosis의 전체 metrics가 동일하다. 신규 DNS 두 객체, Probe12필드, 기존 TCP6필드 및 network/target/Collector/timestamp를 대조했다. 운영 가짜 행·원본 수정·추가 POST는 없다.
+- **Rule/AI/Score:** Rule normal/발동 없음, AI available true/error null/qwen3.5:4b-q4_K_M이며 실측 facts26개 모두 일치. 활성 v1.1 Score가 자동 저장됐고 Overall100/Base·Final NORMAL/Guard 없음이다. TCP sample_size30/low_sample true, Overall LOW_CONFIDENCE가 유지돼 Probe236개로 기존 품질을 올리지 않았다. 메모리 재계산·저장값·policy hash 일치. 과거 v1 및 v1.1 행을 변경하지 않았다.
+- **실제 UI/History:** Firefox에서 응답 교체 없이 #51 개요·측정 상세·DNS/Probe·저장 AI·Score·History 및 iperf 미실행 표시 확인. History42건에 #51 포함/시간순. 500px 가로 넘침 없음, JS 오류0, GET만 실행. 캡처는 `reports/screenshots/measurement-quality-real-51/`.
+- **회귀/보존:** Backend 격리 SQLite231 PASS/Frontend10 PASS 재확인. 기존 ID21~50의 Measurement30/Rule30/AI30/Score50행이 이전 snapshot과 완전 동일하며 그 이전 행도 보존됐다. 이번 점검 전후 전체 DB와 정책/소스도 동일하다. 현재 Measurement50행/최신51, Rule50, AI50, Score51이다. 기존 Compose·논문·미커밋 변경 유지, 재배포·새 기능·부하시험·추가 AI 호출 없음.
+
+세부 근거는 `MEASUREMENT_QUALITY_SERVER.md` 9절, `reports/measurement_quality_51_crosscheck.json`, `reports/measurement_quality_51_browser.json`이다. Agent132 PASS는 C의 전달된 실행 기록이며 B에서 Agent 테스트를 다시 실행한 값은 아니다.
+
+**교차 검증 PASS, 종합 WARNING**. Cloudflare UDP 거부 원인 미확정과 기존 작은 표본은 남는다. AI의 구조·facts는 정상이나 impact가 `사용자가 웹 페이지 로딩 속도가 느릴 수 있으며, DNS를`로 끝나 문장이 잘렸고, DNS 지연 가능성 가설은 현재 실측/Rule만으로 지지되지 않는다. 설명 품질은 부분 적합으로 기록하고 기존 AI/Prompt를 변경하거나 재생성하지 않았다.
 
 ## 32. OSI/TCP-IP 계층별 네트워크 관측 분석 — 2026-11-30
 

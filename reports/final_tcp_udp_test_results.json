@@ -1,0 +1,10 @@
+{
+  "backend_passed": 174,
+  "backend_warnings": 3,
+  "frontend_passed": 7,
+  "backend_database": "isolated SQLite",
+  "operational_source_commit": "2529591",
+  "backend_run_time": "2026-11-30T00:21:00.120415+09:00",
+  "frontend_run_time": "2026-11-30T00:21:00.543418+09:00",
+  "reuse_reason": "No backend/frontend/policy/test changes after these runs; only audit artifacts and reports changed."
+}

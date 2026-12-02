@@ -13,3 +13,9 @@ dist/
 *.sql
 model files/
 .pytest_cache/
+
+# Local notebooks, database snapshots, and generated submission archive
+.ipynb_checkpoints/
+Untitled.ipynb
+/paper-data/db_snapshot.json
+/NETDOCTOR_SERVER_FINAL_PACKAGE.zip

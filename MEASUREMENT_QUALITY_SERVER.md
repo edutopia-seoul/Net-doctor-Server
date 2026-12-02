@@ -163,3 +163,69 @@ DB migration 및 새 테이블은 없다. 새 요청의 Optional 필드 기본�
 SERVER-C는 새 계약을 보내기 전에 실제 배포 `/openapi.json`에서 DNSQuerySuccess/DNSResolverResults/ControlledTCPProbe 모델을 확인해야 한다. 새 Resolver 결과는 실제 dig 응답/오류에서만 생성하고, 기존 측정은 기존 tcp에, 통제 시험은 controlled_probe에만 넣는다. 비수집값/분모 없는 비율은 null로 보낸다. 기존 query_success만 보내는 Agent도 계속 허용한다.
 
 본 작업은 Server의 수신·보존·표시 준비이며 DNS 경로 장애 자체나 Agent의 TShark 표본 수를 직접 개선하는 작업은 아니다. 실제 신규 Agent 전송 후 원문과 JSONB를 다시 대조해야 한다. OSI 분석·멀티 Agent·새 Score 정책·추가 부하 시험은 수행하지 않는다.
+
+## 9. 실제 신규 Measurement #51 교차 검증 — 2026-11-30
+
+앞선 6.1절의 서버 준비/Fixture 검증 이후 실제 SERVER-C 전송이 완료되어 검증했다. 이번 절은 Fixture가 아닌 실제 #51을 기준으로 한다. Server source는 `feature/measurement-quality / b5fa339` 그대로이며 이번 작업에서 코드·설정·정책·서비스를 변경하지 않았다.
+
+### 9.1 실측 식별 및 Agent 원문 근거
+
+- Agent ID: `549dc09b-4438-4e02-ad3b-2e70c4110b95`, SERVER-C `192.168.0.4 / enp1s0`.
+- 실제 최신 Measurement **51**, timestamp `2026-11-29T16:26:01.085495+00:00` = KST 2026-11-30 01:26:01.085495. Server created_at은 KST 01:26:42.112757.
+- 원문: C의 `/home/ikeawolf/NetDoctor-Agent/data/validation/measurement_quality_2026-11-30/measurement.json`.
+- 원문 SHA-256: `0f5fb340d47135dea6dc6732d4168b88c4cbcd6b7b9a334dc91040a4990ea5fa`. 해당 디렉터리 SHA256SUMS 전 항목을 C에서 읽기 전용 검증해 모두 OK를 확인했다.
+- `collector_diagnostics.json`, `post_get_comparison.json`, `verification_summary.json`, `MEASUREMENT_QUALITY_AGENT.md` 및 실제 원문을 대조했다. Agent 기록은 POST 1회/HTTP 200, pending 0, 추가 iperf3 시험 0이다. Agent 자체 테스트 132 PASS는 전달 기록을 확인한 수치이며 Server에서 Agent 테스트를 재실행한 것이 아니다.
+- 원문 수집 및 점검 전 DB/문서/Git 상태의 별도 사본은 `~/.local/state/netdoctor/quality-crosscheck-20261130-013408/`에 보존했다. 비밀번호/API Key를 보고서·산출물에 포함하지 않았다.
+
+### 9.2 TCP 측정 범위 분리
+
+| 항목 | 기존 TShark | 통제된 Probe |
+|---|---:|---:|
+| captured_packets | 30 | 236 |
+| retransmissions | 0 | 0 |
+| retransmission_pct | 0% | 0% |
+| duplicate_ack / rst / zero_window | 0 / 0 / 0 | 0 / 0 / 0 |
+| status | tshark Collector ok | controlled_probe ok |
+| 성공 / 요청 연결 | 해당 필드 없음 | 20 / 20 |
+| 실제 시험 시간 | metrics.tcp에 해당 필드 없음 | 16.077734905993566초 |
+| Probe 대상 | 해당 필드 없음 | `http://192.168.0.3:8000/health` |
+
+Probe 비율은 `0 / 236 × 100 = 0%`로 일치한다. 두 표본을 합한 266을 기존 표본으로 사용하지 않는다. 236개는 통제 Probe의 캡처 TCP 패킷이며 네트워크 전체 패킷 수·패킷 손실률·iperf3 retransmits가 아니다. 이번 #51의 iperf3는 미설정에 따른 skipped이고 실측값은 null이다.
+
+### 9.3 DNS 실패 및 실제 0ms
+
+| Resolver | query_success | status | rcode | transport | 응답시간 |
+|---|---|---|---|---|---:|
+| system | true | ok | NOERROR | udp | 62 ms |
+| google | true | ok | NOERROR | udp | 63 ms |
+| cloudflare | false | connection_refused | null | udp | null |
+
+Cloudflare dig 원문은 `communications error to 1.1.1.1#53: connection refused`와 `no servers could be reached`, exit 9, 빈 stderr였다. 따라서 전송 연결 거부이며 DNS 응답 RCODE REFUSED로 해석하지 않는다. 오류 위치나 발생 주체(Agent/공유기/ISP/대상)를 확정할 근거는 없으며 이번 검증에서 추가 질의·방화벽 변경을 하지 않았다. System/Google 성공을 근거로 Cloudflare 단독 실패를 DNS 전체 장애로 확대하지 않는다.
+
+**#51의 성공 시간은 62/63ms이며 0ms가 아니다.** 실제 성공한 0ms 처리는 기존 #49로 별도 확인했다. 기존 Agent `physical/NORMAL-04/measurement-original.json`의 `query_success.system=true, system_ms=0`와 현 DB/API/화면의 0ms가 일치한다. 실패 null을 0으로 채우거나 성공 0을 null로 바꾸지 않았다. #49의 과거 DB에 없던 query_success를 소급 저장하지도 않았다.
+
+### 9.4 JSONB/API/History 및 기존 처리 경로
+
+- PostgreSQL에서 #51 metrics의 타입은 실제 **jsonb**다. Agent 원문을 현재 MeasurementIn으로 직렬화한 전체 metrics와 DB JSONB, 독립 Measurement GET, Diagnosis 내 Measurement가 일치했다. network/target_profile/collector_status와 timestamp도 대조했다.
+- `query_success`, `resolver_results`, Probe 12개 필드와 기존 TCP 6개 필드를 모두 확인했다. Agent 원문에 없는 지표를 보충하거나 저장값을 수정하지 않았다.
+- Rule 행 1건: severity normal, triggered_rules/findings 빈 배열. 기존 입력 경계로 메모리 재평가한 Rule과 동일하다.
+- AI 행 1건: available true, error null, model `qwen3.5:4b-q4_K_M`, severity normal, confidence MEDIUM. 기존 생성 파이프라인이 완료됐으며 fallback 상태는 아니다.
+- 저장 AI의 measured_facts **26개 전부**를 기존 실측 스칼라 값과 대조해 일치했다. Probe 236개를 기존 TShark 30개로 바꿔 설명하거나 실패 DNS를 수치로 생성하지 않았다. 신규 메타데이터는 이번 AI 입력 범위에 포함하지 않는 기존 배포 설계를 유지한다.
+- 활성 `health-score-v1.1` 결과 1행이 자동 생성됐다. Overall 100, Base/Final NORMAL, Guard 미발동, Overall quality **low_confidence**, TCP sample_size **30**, low_sample true다. Probe 236개로 기존 Score 신뢰도를 올리지 않았다. 메모리 재계산과 저장 결과 및 policy hash가 동일하다. 이번 업로드에 비활성 v1 행을 추가하지 않는 것은 기존 저장 정책이다.
+- 실제 Agent History 42건에 #51이 포함되고 timestamp 오름차순이며 최신 metrics도 API와 일치한다.
+
+### 9.5 실제 브라우저 및 회귀
+
+Firefox에서 응답 대체·Fixture 없이 실제 #51 개요/측정 상세/DNS 품질 패널/Score/저장 AI/History를 확인했다. 기존 TShark 30, 통제 Probe 236, 연결 20/20, DNS 62/63ms 및 Cloudflare 미측정·연결 거부가 정확히 렌더링됐다. iperf3 skipped는 미실행/미측정으로 표시했다. 기존 #49 실제 0ms도 확인했다. 500px 화면의 가로 넘침과 JavaScript 오류는 없었다. 모든 요청은 GET이며 AI 버튼·업로드·새 Probe 실행은 없었다.
+
+- Backend: 격리 SQLite 전체 **231 PASS**. 운영 DB를 테스트 DB로 사용하지 않았다.
+- Frontend: 전체 **10 PASS**. 새 코드가 없어 재빌드·재배포는 하지 않았다.
+- 기존 deprecation 경고는 유지하며 테스트 실패/신규 기능 regression은 관측되지 않았다.
+- 화면: `reports/screenshots/measurement-quality-real-51/`의 실제 #51 품질 패널·저장 AI·500px 화면 3장. 이전 Fixture 캡처를 대체하지 않는다.
+- 검증 근거: `reports/measurement_quality_51_crosscheck.json`, `reports/measurement_quality_51_browser.json`.
+
+### 9.6 보존 및 잔여 문제
+
+이전 서버 준비 시점 DB snapshot과 대조해 기존 ID21~50의 Measurement 30행, Rule 30행, AI 30행, Score 50행이 모두 동일함을 확인했다. ID21 이전의 기존 행도 원본 그대로다. 이번 조회 전후 전체 DB도 동일하며 Rule/AI 소스·Score/iperf YAML 및 policy hash를 변경하지 않았다. 현재 전체는 Measurement 50행(최신 #51), Rule 50, AI 50, Health Score 51, Agent 3이다. 기존 Compose 미커밋 변경·논문·실험 결과도 보존했다.
+
+**기능 교차 검증 PASS / 잔여 품질 판정 WARNING**이다. Cloudflare UDP 거부 원인은 미확정이고 기존 TShark 30개에 따른 low_confidence는 의도적으로 유지된다. AI는 facts·구조·상태는 정상이나 자유 서술은 부분 적합이다. impact가 `사용자가 웹 페이지 로딩 속도가 느릴 수 있으며, DNS를`로 끝나 문장이 미완성이고, DNS 지연 가능성 가설은 62/63ms 및 DNS_DELAY 미발동만으로 지지되지 않는다. 가설을 사실로 승격하지 않으며 기존 AI 행이나 Prompt를 수정·재생성하지 않았다. 이 검증에서는 해결되지 않은 설명 품질 문제로 기록한다.

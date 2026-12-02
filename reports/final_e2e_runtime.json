@@ -1,0 +1,83 @@
+{
+  "checked_at": "2026-11-30T09:47:24.504080+09:00",
+  "git_branch": "feature/ai-diagnosis-finalization",
+  "git_head": "f411323",
+  "deployed_runtime_commit": "b623821",
+  "source_files_match_live": 22,
+  "containers": {
+    "backend": {
+      "image": "sha256:11625aba634fb986398b8430e5120e90a634e94237badfb35c85fa4af46bd195",
+      "state": "running",
+      "health": null,
+      "restart_policy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "restart_count": 0,
+      "started_at": "2026-11-30T00:08:31.381014074Z"
+    },
+    "frontend": {
+      "image": "sha256:c95f21761bd574581c4420ee7af76b0d5d978a54c41bc7aaddcbf55b4257ff0b",
+      "state": "running",
+      "health": null,
+      "restart_policy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "restart_count": 0,
+      "started_at": "2026-11-29T19:01:18.054638264Z"
+    },
+    "postgres": {
+      "image": "sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777",
+      "state": "running",
+      "health": "healthy",
+      "restart_policy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "restart_count": 0,
+      "started_at": "2026-11-27T02:22:36.8516326Z"
+    }
+  },
+  "host_units": [
+    "active",
+    "active",
+    "active",
+    "active",
+    "active"
+  ],
+  "clock_sync": "NTPSynchronized=yes",
+  "health_dashboard": "HTTP200 localhost/LAN",
+  "model_present": true,
+  "protected_source_hashes": {
+    "backend/app/rules.yaml": "117fe7172ae531a781620e4cfe6f004e68a653cf2ae317a728f7f06a303b304a",
+    "backend/app/health_score.yaml": "a96bbde27534005b638a4cce6ddfef99529d055f3c1c7a05713ca26add01ef52",
+    "backend/app/health_score_v1_1.yaml": "0ded89e5f670e63b6a3cce214a0b0ac16b042a86b12e4b1717f9979eea0fed7d",
+    "backend/app/iperf_rules.yaml": "4f21ee69fc8665fce7fa1befdcb6aa81ef605f58e3559c1f5ceb369efd68cbf0",
+    "backend/app/network_layers.py": "32ff439be4f847bb8bfe768d2030deed1d1799ee5105bef761284faa20385db3",
+    "backend/app/network_layers_v1_1.py": "88cd0d5bff5b39ace8ee6ddfab46c1085c154dd2409768067f161f357ca82b42",
+    "backend/app/rule_engine.py": "0af3517bb1c1c2bc9442fc99d53511c276d0dfa212fe5c01fae1b315b9be6c5b",
+    "backend/app/scoring.py": "38e98b20708135bc9509c6623cbe9c4851a3ef5464248c87f0ae12f329e22a94",
+    "backend/app/performance.py": "e6e44b7d6ff2dbbb8c75b5f1722df6620b06507b02ad2b4914c4a7650ce57349",
+    "backend/app/score_store.py": "50b22f98c669f084c415d53b8982bccec6f730faa4f7ec7c95401c1f888ed2a1"
+  },
+  "no_network_load_test": true,
+  "no_reboot_or_failure_injection": true,
+  "source_commit_unchanged": true,
+  "ufw_current_netdoctor_rules": [
+    "Status: active",
+    "Default: deny (incoming), allow (outgoing), deny (routed)",
+    "192.168.0.3 8000/tcp on enp6s0 ALLOW IN    192.168.0.4                # NetDoctor SERVER-C API",
+    "192.168.0.3 3001/tcp on enp6s0 ALLOW IN    192.168.0.4                # NetDoctor SERVER-C Dashboard",
+    "192.168.0.3 5201/tcp on enp6s0 ALLOW IN    192.168.0.4                # NetDoctor SERVER-C iperf3 TCP",
+    "192.168.0.3 5201/udp on enp6s0 ALLOW IN    192.168.0.4                # NetDoctor SERVER-C iperf3 UDP"
+  ],
+  "iperf_current_unit": "ActiveState=active\nNRestarts=0\nExecStart={ path=/usr/bin/iperf3 ; argv[]=/usr/bin/iperf3 -s -4 -B 192.168.0.3 -p 5201 --forceflush --server-bitrate-limit 10M/1 --server-max-duration 10 ; ignore_errors=no ; start_time=[Sun 2026-11-29 18:50:44 KST] ; stop_time=[n/a] ; pid=2678407 ; code=(null) ; status=0/0 }\nUser=iperf3\n",
+  "current_lan": "192.168.0.4 dev enp6s0 src 192.168.0.3 uid 1000 \n    cache",
+  "containers_runtime_image_matches_release": {
+    "frontend": true,
+    "postgres": true
+  },
+  "external_unauthenticated_/NetDoctorServer/": 401,
+  "external_unauthenticated_/NetDoctorServer/api/v1/measurements/53": 401
+}

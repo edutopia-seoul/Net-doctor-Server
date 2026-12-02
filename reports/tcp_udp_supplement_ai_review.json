@@ -1,0 +1,13 @@
+{
+  "case": "JITTER_HIGH-01",
+  "calls": 1,
+  "stored": false,
+  "measured_facts": {"checked": 12, "exact": 12, "source": "Server-built facts from actual input; not independent LLM accuracy"},
+  "primary_cause": {"verdict": "PASS", "source": "Server Rule grounding", "codes": ["IPERF_TCP_THROUGHPUT_BELOW_TARGET", "IPERF_UDP_JITTER_HIGH"]},
+  "cause_explanation": {"verdict": "PARTIAL", "reason": "Model supplied an unfinished bandwidth-related hypothesis, which the existing filter removed. No independent root-cause explanation remains."},
+  "recommendations": {"verdict": "PARTIAL", "reason": "Final recommendation is cautious but generic server fallback; the model did not provide a jitter-specific recommendation."},
+  "sentence_completeness": {"final_display": "PASS", "model_hypothesis": "PARTIAL", "reason": "Unfinished model hypothesis is removed; final impact/recommendation are complete fallback sentences."},
+  "numeric_or_device_hallucination_in_final": "None observed in this single case",
+  "overall": "PARTIAL",
+  "policy_or_prompt_changed": false
+}

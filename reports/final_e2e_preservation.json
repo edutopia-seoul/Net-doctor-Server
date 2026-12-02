@@ -1,0 +1,52 @@
+{
+  "checked_at": "2026-11-30T09:49:07.996607+09:00",
+  "db_unchanged_during_review": true,
+  "full_db_sha256_including_53": "f0ed1179b3d2f17454286b4db3cd4d635e59734083254916c08a3f03ad79b559",
+  "protected_21_52_equal_previous_release_snapshot": true,
+  "protected_21_52_sha256": "20acc5f2ceb6c9a8a31a95539ccec3805b90cda85e642fce9af65e228ba22345",
+  "counts": {
+    "ai": 52,
+    "rules": 52,
+    "agents": 3,
+    "scores": 53,
+    "explanations": 1,
+    "measurements": 52
+  },
+  "latest_id": 53,
+  "actual_agent_count": 44,
+  "new_ids_since_release_readiness": [
+    53
+  ],
+  "expected_agent_metadata_change_since_52": [
+    {
+      "agent_id": "549dc09b-4438-4e02-ad3b-2e70c4110b95",
+      "changed_fields_since_previous_trial": [
+        "last_seen"
+      ]
+    }
+  ],
+  "protected_policy_sources": 10,
+  "old_untracked_unchanged": 91,
+  "env_compose_quality_report_unchanged": true,
+  "original_manifests": [
+    {
+      "manifest": "reports/final_tcp_udp_validation/final_tcp_udp_validation_2026-11-29/SHA256SUMS",
+      "entries": 254,
+      "pass": true
+    },
+    {
+      "manifest": "reports/final_tcp_udp_validation/supplement_2026-11-30/final_tcp_udp_supplement_2026-11-30/SHA256SUMS",
+      "entries": 526,
+      "pass": true
+    }
+  ],
+  "new_measurements_in_review": 0,
+  "new_ai_generation_in_review": 0,
+  "source_commit_unchanged": "f411323",
+  "release_tag_and_push_performed": false,
+  "final_after_reports_check_at": "2026-11-30T09:51:47.634832+09:00",
+  "original_report_prefix_and_prior_dirty_work_preserved": true,
+  "active_secret_scan": "PASS, including new screenshot bytes",
+  "git_head_unchanged": "f411323",
+  "no_staged_changes": true
+}

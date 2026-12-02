@@ -1,0 +1,19 @@
+{
+  "review_scope": "최종 반환 자유 서술의 수동 검토. 숫자 사실은 별도 서버 구성 필드이며 LLM 자체 정확도로 해석하지 않음.",
+  "rubric": {
+    "YES": "현재 실측 범위의 영향/권고를 모순 없이 표현함",
+    "PARTIAL": "근거에 연결되지만 포괄적 정상 단정, 미완성 문장 또는 정책 의미 혼동 소지가 있음",
+    "NO": "명백한 실측 모순이나 근거 없는 확정 원인/수치를 주장함"
+  },
+  "facts_checked": 64,
+  "facts_exact": 64,
+  "cases": [
+    {"scope":"physical_ethernet","label":"NORMAL-01","facts_exact":12,"free_narrative":"PARTIAL","reason":"LAB 기준 위반 미관측보다 넓은 '네트워크 상태가 정상적으로 작동' 표현과 HIGH 신뢰도를 일반 정상 확증으로 읽지 않아야 함."},
+    {"scope":"isolated_veth","label":"DELAY-01","facts_exact":12,"free_narrative":"PARTIAL","reason":"현재 Rule이 고정 지연을 직접 평가하지 않는데 전체 네트워크 정상으로 표현함. 적용된 100ms 지연이 없었다는 의미가 아님."},
+    {"scope":"isolated_veth","label":"JITTER-01","facts_exact":12,"free_narrative":"PARTIAL","reason":"TCP 목표 미달과 재측정 권고는 적합하나 impact가 '부정적 영향을 줄'로 끝나는 미완성 문장임. 지연 원인은 확정되지 않음."},
+    {"scope":"isolated_veth","label":"LOSS-01","facts_exact":12,"free_narrative":"YES","reason":"최종 영향/재측정 권고는 UDP 손실 관측과 일치함. 모델 원문의 미완성 라우팅 가설은 서버 필터가 제거했으며 특정 라우터 원인으로 채택하지 않음."},
+    {"scope":"isolated_veth","label":"BANDWIDTH-01","facts_exact":12,"free_narrative":"PARTIAL","reason":"TCP 목표 미달의 영향은 연결되지만 impact가 '느린 속', 권고가 '확인하'로 끊김. 최대 링크 용량을 측정한 것으로 해석해서는 안 됨."},
+    {"scope":"isolated_veth","label":"JITTER-03","facts_exact":4,"free_narrative":"PARTIAL","reason":"UDP 실패 값은 facts에 합성하지 않고 신뢰도 LOW로 제한함. 다만 'TCP 재전송이 발생할 수 있으나 정책 적용으로 인해 확인'이라는 미완성 가설은 경고 비활성과 실측 count=1을 혼동하게 할 소지가 있음."}
+  ],
+  "note": "설명 품질의 통계적 정확도나 일반화 성능을 이 6건으로 계산하지 않는다. 기존 AI/Prompt/Threshold는 수정하지 않았다."
+}

@@ -1,0 +1,632 @@
+[
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "tcp_sender_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "tcp_receiver_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "tcp_retransmits",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "tcp_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "tcp_sender_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "tcp_receiver_target_ratio",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "udp_sender_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "udp_receiver_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "udp_jitter_ms",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "udp_loss_pct",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "udp_lost_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "udp_total_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "udp_receiver_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "udp_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "udp_sender_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "BANDWIDTH",
+    "metric": "udp_receiver_target_ratio",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "tcp_sender_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "tcp_receiver_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "tcp_retransmits",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "tcp_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "tcp_sender_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "tcp_receiver_target_ratio",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "udp_sender_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "udp_receiver_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "udp_jitter_ms",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "udp_loss_pct",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "udp_lost_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "udp_total_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "udp_receiver_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "udp_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "udp_sender_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "DELAY",
+    "metric": "udp_receiver_target_ratio",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "tcp_sender_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "tcp_receiver_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "tcp_retransmits",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "tcp_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "tcp_sender_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "tcp_receiver_target_ratio",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "udp_sender_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "udp_receiver_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "udp_jitter_ms",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "udp_loss_pct",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "udp_lost_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "udp_total_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "udp_receiver_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "udp_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "udp_sender_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "JITTER",
+    "metric": "udp_receiver_target_ratio",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "tcp_sender_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "tcp_receiver_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "tcp_retransmits",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "tcp_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "tcp_sender_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "tcp_receiver_target_ratio",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "udp_sender_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "udp_receiver_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "udp_jitter_ms",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "udp_loss_pct",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "udp_lost_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "udp_total_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "udp_receiver_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "udp_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "udp_sender_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "LOSS",
+    "metric": "udp_receiver_target_ratio",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "tcp_sender_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "tcp_receiver_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "tcp_retransmits",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "tcp_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "tcp_sender_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "tcp_receiver_target_ratio",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "udp_sender_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "udp_receiver_mbps",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "udp_jitter_ms",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "udp_loss_pct",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "udp_lost_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "udp_total_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "udp_receiver_packets",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "udp_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "udp_sender_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "isolated_veth",
+    "condition": "NORMAL",
+    "metric": "udp_receiver_target_ratio",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "gateway_rtt_ms",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "gateway_loss_pct",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "internet_rtt_ms",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "internet_loss_pct",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "dns_system_ms",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "dns_cloudflare_ms",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "dns_google_ms",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "http_ttfb_ms",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "tcp_sample",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "tcp_sender_mbps",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "tcp_receiver_mbps",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "tcp_retransmits",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "tcp_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "tcp_sender_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "tcp_receiver_target_ratio",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "udp_sender_mbps",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "udp_receiver_mbps",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "udp_jitter_ms",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "udp_loss_pct",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "udp_lost_packets",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "udp_total_packets",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "udp_receiver_packets",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "udp_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "udp_sender_duration_seconds",
+    "match": true
+  },
+  {
+    "scope": "physical_ethernet",
+    "condition": "NORMAL",
+    "metric": "udp_receiver_target_ratio",
+    "match": true
+  }
+]

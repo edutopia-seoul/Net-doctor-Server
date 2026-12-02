@@ -1,0 +1,14 @@
+{
+  "checked_at": "2026-11-30T00:28:42.386931+09:00",
+  "db_before_sha256": "66ad1cd680f24e41361fae92c29f4a80554e29d00e2fbe3bc870844e593d1bfb",
+  "db_after_sha256": "66ad1cd680f24e41361fae92c29f4a80554e29d00e2fbe3bc870844e593d1bfb",
+  "all_rows_equal": true,
+  "counts": {
+    "ai": 49,
+    "rules": 49,
+    "agents": 3,
+    "scores": 50,
+    "measurements": 49
+  },
+  "operational_source_commit": "2529591"
+}
