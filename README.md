@@ -1,5 +1,12 @@
 # NetDoctor Server
 
+## 프로젝트 진행자 / Project Team
+
+| 이름 / Name | 학교 / University | 이메일 / Email |
+|---|---|---|
+| 이상헌<br>Lee sangheon | 한경국립대학교<br>[Hankyong National University](https://www.hknu.ac.kr/eng/index.do) | [lsh030417@gmail.com](mailto:lsh030417@gmail.com) |
+| 안도경<br>An dokyeong | 한경국립대학교<br>[Hankyong National University](https://www.hknu.ac.kr/eng/index.do) | [adk0715@naver.com](mailto:adk0715@naver.com) |
+
 Agent가 보낸 구조화된 네트워크 측정값을 PostgreSQL에 저장하고, YAML 기반 Rule Engine과 Ollama Local LLM으로 진단하는 FastAPI + React 서버입니다. AI는 입력 측정값을 생성하지 않고, 측정 사실·규칙 결과·가설을 분리합니다.
 
 ## Architecture
