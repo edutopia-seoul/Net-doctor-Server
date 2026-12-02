@@ -1,0 +1,78 @@
+\section{실험 환경 및 방법}
+\subsection{자료 범위와 재현성 기준}
+분석에는 2026년 11월 30일에 확정된 B/C 최종 제출 자료와 실험 기록을 사용하였다. B 릴리스는 v3.0.0-demo/5d2f4ae, 배포 제품 코드는 b623821이다. C 릴리스의 commit은 1498896이며 최종 실측 소스는 5a01e00이다. 문서와 실측 소스의 버전을 구분하여 자료의 출처를 기록하였다.
+
+원자료와 공유용 비식별 자료의 무결성은 각각의 SHA-256 목록으로 확인하였다. 파일별 출처와 해시, 분석에 사용한 복사본의 대응 관계는 보조자료에 기록하였다. 통계는 공유 가능한 CSV와 JSON에서 산출하였다.
+
+\begin{table}[!t]\centering\small
+\caption{최종 시스템의 확인된 환경}\label{tab:environment}
+\begin{tabularx}{\columnwidth}{lY}\toprule
+항목 & 확인 범위\\\midrule
+OS/서버 & Ubuntu 26.04.1 LTS, SERVER-B/SERVER-C\\
+물리 구간 & C enp1s0,100~Mbps/full; B enp6s0\\
+Backend & Python 3.12.16, FastAPI 0.116.1, SQLAlchemy 2.0.43\\
+저장/화면 & PostgreSQL 16.14, React 19.3.0, Vite 8.4.0\\
+성능 시험 & iperf3 3.20, IPv4, 단일 stream, forward\\
+AI & Ollama 0.32.1, qwen3.5:4b-q4\_K\_M\\
+초기 환경 & .201/.202, Agent wlp1s0 Wi-Fi\\\bottomrule
+\end{tabularx}\end{table}
+
+표~\ref{tab:environment}는 최종 검증 기록의 실행 환경이다. 초기 20건은 별도 시점의 자료이므로 환경과 실험 시기를 표~\ref{tab:campaigns}와 같이 구분하였다.
+\begin{table*}[!t]\centering\small
+\caption{분석 캠페인과 표본의 구분}\label{tab:campaigns}
+\begin{tabularx}{\textwidth}{l l l Y}\toprule
+캠페인 & 시기/범위 & 표본 & 구분과 제약\\\midrule
+초기 4조건 & 2026-09-28, Wi-Fi &20건, 조건당 5 & Measurement~\#21--40; interface 전체 netem, DNS 결측\\
+과거 TCP/UDP & 2026-10-13, Wi-Fi &12세트, 조건당 3 &3~초, 별도 복구 1세트는 평균에서 제외\\
+유선 기준선 & 2026-11-29, 물리 Ethernet &5건 &Measurement~\#46--50,6~초/UDP 1037~packet\\
+격리 초기 &2026-11-29, veth &13세트 &12완전/1부분, persistent listener\\
+격리 보완 &2026-11-30 KST, veth &15세트 &미실행 12보완+JITTER\_HIGH 3, one-off listener\\
+최종 E2E &2026-11-30, 물리 Ethernet &1건 &Measurement~\#53;51/52는 단계적 계측 개선 사례\\\bottomrule
+\end{tabularx}\end{table*}
+
+\subsection{초기 네트워크 장애 실험}
+초기 20건의 실제 시각은 2026년 9월 28일 19:32:17--19:56:29 KST다. Measurement~\#21--25는 NORMAL,26--30은 delay 200~ms,31--35는 loss 10\,\%,36--40은 delay 100~ms+loss 5\,\%였다. 장애는 wlp1s0 전체에 적용되어 Gateway 패킷도 영향을 받았다. 분석 Label은 제공된 ID mapping이며 운영 DB에 새 label을 기록하지 않았다.
+
+주요 지표는 Gateway/Internet RTT와 ICMP 손실, DNS, HTTP 시간, 기존 TCP 캡처 통계다. 조건당 5회를 보존하고 실패나 큰 TTFB를 임의 제거하지 않는다. Measurement~\#41은 초안 작성 당시 신규 처리 경로 확인에만 사용했으며 4조건 평균에는 포함하지 않는다. 이 캠페인에는 iperf3가 사용되지 않았다.
+
+\subsection{과거 Wi-Fi TCP/UDP와 최종 유선 기준선}
+10월 13일의 Wi-Fi 시험은 NORMAL, delay 100~ms, delay 50~ms+변동 20~ms, loss 5\,\%의 네 조건을 3회씩 측정하였다. TCP 5~Mbps/UDP 2~Mbps, 각 3~초, 단일 stream, TCP 다음 UDP의 순서와 1~초 cooldown을 사용하였다. 이전 20건과 다른 조건명·주입값·관측량을 가지므로 같은 Latency/Loss 평균으로 합치지 않는다. 별도 recovery 측정도 본 12세트와 구분한다.
+
+최종 유선 기준선 Measurement~\#46--50은 동일 목표 전송률에서 요청 6~초와 충분한 UDP packet 표본으로 측정하였다. 저장된 27개 성능 필드를 Agent 자료와 대조한 기존 검증을 사용한다. 당시 query\_success는 구형 Server schema에서 누락됐으므로 전체 metrics가 byte 단위로 같았다는 주장은 하지 않는다. 이후 DNS 상세 계약을 추가한 Measurement~\#51--53과 이 사실을 구별한다.
+
+\subsection{격리 실험 구조와 장애 조건}
+그림~\ref{fig:lab}의 격리 환경은 private network/mount/PID namespace, veth client와 별도 server namespace로 구성된다. client198.18.0.1/30과 server198.18.0.2/30:5201 사이에서 시험하며 외부 bridge/NAT/default route를 두지 않는다. 실제 SERVER-B의 물리 구간 성능 실험이 아니라 SERVER-C 내부 가상 실험이다.
+\input{figures/lab}
+
+\begin{table}[!t]\centering\small
+\caption{격리 실험의 실제 shaping 조건}\label{tab:conditions}
+\begin{tabularx}{\columnwidth}{lY}\toprule
+조건 & 적용 설정\\\midrule
+NORMAL &추가 shaping 없음\\
+DELAY &netem delay 100~ms, limit 1000\\
+JITTER &netem delay 50~ms 20~ms, limit 1000\\
+LOSS &netem loss 5\,\%, limit 1000\\
+BANDWIDTH &TBF 3~mbit/burst 16~kb/latency 100~ms, 하위 netem limit 100/delay 0~ms\\
+JITTER\_HIGH &netem delay 100~ms 50~ms, limit 1000\\\bottomrule
+\end{tabularx}\end{table}
+
+표~\ref{tab:conditions}는 실제 명령·qdisc 자료를 따른다. 모든 조건은 송신측 nd-client에 적용하였다. 최종 28세트는 처음 다섯 조건 각 5회와 JITTER\_HIGH 3회다. TCP 28회와 UDP 28회가 계획·시도됐고 UDP 한 회가 실패하여 27세트 완전/1세트 부분 성공이다. JITTER-03의 TCP와 UDP를 분리한다.
+
+초기 세션의 미실행 12세트 기록은 당시 상태다. 보완 세션에서 해당 12회와 고지터 3회를 추가했으므로 최종 미실행은 0이다. 보완을 별개 조건 표본으로 더 세거나 실패를 새 성공으로 대체하지 않는다. 정상/장애 Label은 실험 설정의 표식이며 Rule에 정답으로 제공하지 않았다.
+
+\subsection{통제 변수와 안전성}
+최종 물리 기준선과 격리 시험은 목표 TCP 5~Mbps/UDP 2~Mbps, 요청 6~초,1 stream, iperf3 3.20을 사용한다. LAB 평가 자격은 V절의 고정 조건이다. 초기 격리 listener는 persistent, 보완은 protocol별 one-off이며 준비 확인과 종료 대기 방식이 다르다. 따라서 두 세션은 counts/Rule 결과를 합산하되 연속형 metric 평균·표준편차는 세션별로 제시한다.
+
+운영 enp1s0의 pfifo\_fast를 보존하고 격리 namespace의 송신측 qdisc에만 장애를 적용하였다. 중복 실행은 flock으로 제한하고, 초기 상태와 소유 qdisc를 확인한 뒤 private /run, /sys, /proc 및 PID 범위에서 생성한 자원만 정리하였다. 시험·프로세스 제한시간, 오류 시 중단, 로그 보존과 정리 결과 검증을 적용하였다. 안전장치의 동작은 보존된 실행·복구 기록과 Agent 테스트로 확인하였다.
+
+\subsection{통계와 평가 정의}
+실수 지표는 유효값만 사용하고 null/미실행/시험 실패는 0으로 대체하지 않는다. 유효 표본 수 $n$, 평균, 표본표준편차 및 최소·최대를 산출한다.
+\begin{equation}
+\bar{x}=\frac1n\sum_{i=1}^{n}x_i,\quad
+s=\sqrt{\frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n-1}}.\label{eq:stats}
+\end{equation}
+$n<2$에서는 표본 SD를 제시하지 않는다. TCP 캡처 재전송률은 각 Measurement 비율의 산술평균이며 전체 캡처 count를 합친 비율이 아니다. 데이터별 원래 정밀도를 계산에 사용하고 표·Tooltip에서만 반올림한다.
+
+평가 A는 설정 장애 조건 대비 경고 여부, 평가 B는 실제 metric과 정책 판단의 일관성이다. DELAY에 직접 대응하는 현재 LAB Rule이 없거나 실제 지터가 20~ms 이하면 경고가 없어도 정책에 맞을 수 있다. 시험 오류와 미평가·미실행을 탐지 실패나 정상으로 세지 않는다. 표본이 작고 세션·환경이 달라 통계적 유의성이나 범용 정확도를 산출하지 않았다.
+
+분석 스크립트는 보존된 CSV와 JSON을 읽어 통계·표·그래프 입력을 생성한다. LAB 검증에서는 동결 엔진의 140개 출력을 기존 평가 기록과 비교하고, 별도의 수치 비교 절차로 실측값과 고정 기준의 대응을 재검사하였다. 두 검사는 동일한 측정 기록에 대한 오프라인 검증이며 추가 실험 표본으로 집계하지 않았다.

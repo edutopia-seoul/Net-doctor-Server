@@ -1,0 +1,98 @@
+{
+  "actual_policy": {
+    "critical_category_threshold": 40.0,
+    "warning_category_threshold": 60.0,
+    "critical_category_forces_at_least": "warning",
+    "warning_category_forces_at_least": "warning",
+    "rule_warning_forces_at_least": "warning",
+    "rule_critical_forces": "critical"
+  },
+  "source_sha256": "38e98b20708135bc9509c6623cbe9c4851a3ef5464248c87f0ae12f329e22a94",
+  "policy_sha256": "0ded89e5f670e63b6a3cce214a0b0ac16b042a86b12e4b1717f9979eea0fed7d",
+  "cases": [
+    {
+      "score": 39.999,
+      "base": "normal",
+      "rule": null,
+      "available": true,
+      "final": "warning",
+      "triggers": [
+        "critical_category"
+      ]
+    },
+    {
+      "score": 40,
+      "base": "normal",
+      "rule": null,
+      "available": true,
+      "final": "warning",
+      "triggers": [
+        "warning_category"
+      ]
+    },
+    {
+      "score": 59.999,
+      "base": "normal",
+      "rule": null,
+      "available": true,
+      "final": "warning",
+      "triggers": [
+        "warning_category"
+      ]
+    },
+    {
+      "score": 60,
+      "base": "normal",
+      "rule": null,
+      "available": true,
+      "final": "normal",
+      "triggers": []
+    },
+    {
+      "score": 15,
+      "base": "critical",
+      "rule": null,
+      "available": true,
+      "final": "critical",
+      "triggers": [
+        "critical_category"
+      ]
+    },
+    {
+      "score": 100,
+      "base": "normal",
+      "rule": "warning",
+      "available": true,
+      "final": "warning",
+      "triggers": [
+        "rule_warning"
+      ]
+    },
+    {
+      "score": 100,
+      "base": "normal",
+      "rule": "critical",
+      "available": true,
+      "final": "critical",
+      "triggers": [
+        "rule_critical"
+      ]
+    },
+    {
+      "score": 15,
+      "base": "normal",
+      "rule": null,
+      "available": false,
+      "final": "normal",
+      "triggers": []
+    },
+    {
+      "score": null,
+      "base": "normal",
+      "rule": null,
+      "available": true,
+      "final": "normal",
+      "triggers": []
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[ndbox,text width=69mm] (a) at (0,0) {실측·Rule·Score·LAB·OSI·한계};
+\node[ndbox,text width=69mm] (b) at (0,-15) {서버 facts / evidence ID / Scope 구성};
+\node[ndbox,text width=69mm] (c) at (0,-30) {Ollama JSON Schema / 제한된 예산·재시도};
+\node[ndbox,text width=69mm] (d) at (0,-45) {구조·완결성·참조·수치·과대해석·권고 검사};
+\node[ndbox,text width=29mm] (e) at (-18,-64) {검증된 Ollama\\설명 채택};
+\node[ndbox,text width=29mm] (f) at (18,-64) {검증 실패\\명시적 Fallback};
+\draw[ndarrow] (a)--(b);\draw[ndarrow] (b)--(c);\draw[ndarrow] (c)--(d);\draw[ndarrow] (d)--(e);\draw[ndarrow] (d)--(f);
+\end{tikzpicture}
+\caption{AI Evidence와 검증 경계. 서버 facts의 보존, LLM 자유 서술, 최종 채택 여부를 각각 평가한다.}
+\label{fig:aiflow}
+\end{figure}

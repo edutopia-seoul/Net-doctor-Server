@@ -1,0 +1,101 @@
+{
+  "property": "rank(at_least(c,r)) = max(rank(c),rank(r)) >= rank(c)",
+  "cases": [
+    {
+      "current": "unknown",
+      "requested": "unknown",
+      "result": "unknown",
+      "monotonic": true
+    },
+    {
+      "current": "unknown",
+      "requested": "normal",
+      "result": "normal",
+      "monotonic": true
+    },
+    {
+      "current": "unknown",
+      "requested": "warning",
+      "result": "warning",
+      "monotonic": true
+    },
+    {
+      "current": "unknown",
+      "requested": "critical",
+      "result": "critical",
+      "monotonic": true
+    },
+    {
+      "current": "normal",
+      "requested": "unknown",
+      "result": "normal",
+      "monotonic": true
+    },
+    {
+      "current": "normal",
+      "requested": "normal",
+      "result": "normal",
+      "monotonic": true
+    },
+    {
+      "current": "normal",
+      "requested": "warning",
+      "result": "warning",
+      "monotonic": true
+    },
+    {
+      "current": "normal",
+      "requested": "critical",
+      "result": "critical",
+      "monotonic": true
+    },
+    {
+      "current": "warning",
+      "requested": "unknown",
+      "result": "warning",
+      "monotonic": true
+    },
+    {
+      "current": "warning",
+      "requested": "normal",
+      "result": "warning",
+      "monotonic": true
+    },
+    {
+      "current": "warning",
+      "requested": "warning",
+      "result": "warning",
+      "monotonic": true
+    },
+    {
+      "current": "warning",
+      "requested": "critical",
+      "result": "critical",
+      "monotonic": true
+    },
+    {
+      "current": "critical",
+      "requested": "unknown",
+      "result": "critical",
+      "monotonic": true
+    },
+    {
+      "current": "critical",
+      "requested": "normal",
+      "result": "critical",
+      "monotonic": true
+    },
+    {
+      "current": "critical",
+      "requested": "warning",
+      "result": "critical",
+      "monotonic": true
+    },
+    {
+      "current": "critical",
+      "requested": "critical",
+      "result": "critical",
+      "monotonic": true
+    }
+  ]
+}

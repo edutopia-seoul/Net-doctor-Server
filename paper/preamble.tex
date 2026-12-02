@@ -1,0 +1,49 @@
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{NimbusRoman}[Path=/usr/share/fonts/opentype/urw-base35/,Extension=.otf,
+  UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,
+  BoldItalicFont=*-BoldItalic,SmallCapsFont=*-Regular]
+\setsansfont{NimbusSans}[Path=/usr/share/fonts/opentype/urw-base35/,Extension=.otf,
+  UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setmonofont{NimbusMonoPS}[Path=/usr/share/fonts/opentype/urw-base35/,Extension=.otf,
+  UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setCJKmainfont{NotoSerifCJK-Regular.ttc}[Path=/usr/share/fonts/opentype/noto/,FontIndex=1,
+  BoldFont=NotoSerifCJK-Bold.ttc,ItalicFont=NotoSerifCJK-Regular.ttc,
+  BoldItalicFont=NotoSerifCJK-Bold.ttc,SmallCapsFont=NotoSerifCJK-Regular.ttc]
+\setCJKsansfont{NotoSansCJK-Regular.ttc}[Path=/usr/share/fonts/opentype/noto/,FontIndex=1,
+  BoldFont=NotoSansCJK-Bold.ttc]
+\setCJKmonofont{NotoSansCJK-Regular.ttc}[Path=/usr/share/fonts/opentype/noto/,FontIndex=6,
+  BoldFont=NotoSansCJK-Bold.ttc]
+\xeCJKsetup{CJKspace=true}
+\usepackage{amsmath,amssymb}
+\interdisplaylinepenalty=2500
+\usepackage{graphicx,booktabs,array}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\pgfplotsset{compat=1.18}
+\usepackage{cite}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={NetDoctor: 다계층 네트워크 실측 기반 장애 진단 및 설명 가능한 품질 평가 시스템의 설계와 구현},
+  pdfauthor={이상헌, 안도경},pdfsubject={최종 릴리스 v3.0.0-demo 기반 대학 팀 프로젝트 연구논문}}
+\renewcommand{\abstractname}{초록}
+\renewcommand{\IEEEkeywordsname}{핵심어}
+\renewcommand{\refname}{참고문헌}
+\newcommand{\metric}[1]{\nolinkurl{#1}}
+\newcommand{\normal}{\textsf{NORMAL}}
+\newcommand{\warning}{\textsf{WARNING}}
+\newcommand{\critical}{\textsf{CRITICAL}}
+\pgfplotsset{paperaxis/.style={width=\columnwidth,height=4.0cm,
+  tick label style={font=\footnotesize},label style={font=\footnotesize},
+  legend style={font=\footnotesize,draw=none},
+  xtick={0,1,2,3},xticklabels={Normal,Latency,Loss,Mixed},
+  ymin=0,grid=major,grid style={gray!18},axis lines=left,
+  enlarge x limits=0.18}}
+
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\NA}{\textemdash}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\resulttable}[1]{\begingroup\small\setlength{\tabcolsep}{4pt}\input{paper-data/derived/#1}\endgroup}
+\tikzset{ndbox/.style={draw,rounded corners=1pt,align=center,font=\small,minimum height=9mm,text width=26mm},ndarrow/.style={-Stealth,semithick}}
+\pgfplotsset{ndaxis/.style={width=\columnwidth,height=43mm,tick label style={font=\small},label style={font=\small},legend style={font=\small,draw=none},grid=major,grid style={gray!18},axis lines=left,ymin=0,enlarge x limits=0.14,unbounded coords=jump}}

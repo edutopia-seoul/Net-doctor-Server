@@ -1,0 +1,9 @@
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}\begin{axis}[ndaxis,ymax=110,xtick={0,1,2,3},xticklabels={Normal,Latency,Loss,Mixed},ylabel={평균 Overall Score},ybar,bar width=9pt,legend pos=south west]
+\addplot+[fill=gray!40,draw=black] table[x=x,y=v1,col sep=comma]{paper-data/derived/score_plot.csv};\addlegendentry{v1}
+\addplot+[fill=blue!30,draw=blue!65!black] table[x=x,y=v11,col sep=comma]{paper-data/derived/score_plot.csv};\addlegendentry{v1.1}
+\end{axis}\end{tikzpicture}
+\caption{동일한 초기 20건에서의 정책별 평균. 점수 하락을 진단 정확도 개선으로 해석하지 않는다.}
+\label{fig:scorechart}
+\end{figure}

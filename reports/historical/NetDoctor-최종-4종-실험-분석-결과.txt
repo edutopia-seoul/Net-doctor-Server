@@ -1,0 +1,60 @@
+[NetDoctor Server 최종 실험 분석 결과]
+
+1. 분석 Measurement:
+실제 Agent 549dc09b-4438-4e02-ad3b-2e70c4110b95의 ID 21~40, 조건별 5건씩 총 20건만 사용했습니다.
+
+2. 데이터 무결성:
+20건 모두 고유하며 Agent ID, 측정값, Collector 상태, Rule·AI 진단이 연결돼 있습니다. 중복은 없습니다. DB 평균은 제공받은 Agent 참고값과 소수 셋째 자리까지 일치합니다.
+
+3. 시간 동기화:
+Server는 System clock synchronized: yes, chrony는 Leap status: Normal입니다. Agent의 실험 전후 동기화는 Agent 측 보고에 근거합니다.
+
+4. NORMAL:
+평균 Internet RTT 2.827 ms, 손실 0%, HTTP TTFB 262.768 ms, TCP 재전송 0%. Rule·AI 모두 5/5 normal입니다.
+
+5. LATENCY:
+평균 RTT 203.120 ms(정상 대비 +200.293 ms), TTFB 844.353 ms(3.213배). Rule·AI 모두 5/5 warning입니다. Gateway RTT도 평균 202.980 ms로 증가해 지연을 외부망만의 문제로 해석할 수 없습니다.
+
+6. LOSS:
+평균 Internet 손실 10.000%, TCP 재전송 4.292%, TTFB 759.800 ms. Rule·AI는 4건 warning, 1건 normal입니다. LOSS-05는 해당 회차의 관측 손실이 0%여서 Rule 미발동이 측정 근거와 일치합니다.
+
+7. MIXED:
+평균 RTT 103.736 ms, 손실 8.000%, TCP 재전송 1.255%, TTFB 725.824 ms. Rule·AI 모두 5/5 warning입니다.
+
+8. Rule Engine configured-condition detection:
+장애 설정 15건 중 14건 탐지(93.3%), NORMAL 오탐 0/5입니다.
+
+9. Rule Engine measurement-evidence consistency:
+저장된 severity·발동 규칙·수치 근거를 재계산한 결과 20/20 일치합니다. Rule 이름은 측정 방향을 나타낼 뿐 실제 고장 위치의 확정은 아닙니다.
+
+10. AI 적합성:
+20/20 사용 가능하며 Rule과 AI severity 및 Rule 기반 primary cause가 20/20 일치합니다. 다만 자유 서술은 수동 평가에서 YES 4건, PARTIAL 16건입니다. DNS 설정 변경·장비 재부팅 등 근거가 약한 권고를 보고서에 명시했습니다.
+
+11. Hallucination 검사:
+measured_facts 518개 항목 전부 원본 Metric과 정확히 일치합니다. 분류는 EXACT 20건, ROUNDING_ONLY·NOT_FOUND·MISINTERPRETED 각 0건입니다. 이는 AI의 모든 가설과 권고가 입증됐다는 뜻은 아닙니다.
+
+12. 대표 Measurement:
+발표 사례는 정상 #22, 지연 #26, 손실 #31, 혼합 #36으로 유지했습니다. 개별 사례를 조건 평균으로 소개하지 않도록 주의가 필요합니다.
+
+13. Dashboard 검증:
+Frontend와 대표 4건의 상세 API가 HTTP 200이고, 최근 진단 20건·History 마지막 20점에 ID 21~40이 올바른 순서로 공급됩니다. 실제 브라우저 화면 캡처는 미실시했습니다. 현재 Agent는 마지막 측정 후 5분이 지나 오프라인으로 표시됩니다.
+
+14. PPT CSV 위치:
+/home/ikeawolf/net-proj-server/NetDoctor-Server/reports/final_experiment_summary.csv
+/home/ikeawolf/net-proj-server/NetDoctor-Server/reports/final_experiment_measurements.csv
+/home/ikeawolf/net-proj-server/NetDoctor-Server/reports/final_experiment_stats.csv
+
+15. 가장 중요한 실험 결과 3가지:
+지연 조건에서 RTT +200.293 ms와 TTFB 3.213배 증가.
+손실 조건에서 평균 손실 10%와 TCP 재전송 4.292% 관측.
+Rule은 설정 장애 14/15건을 탐지하면서 저장된 측정 근거에는 20/20건 일치.
+
+16. 한계점:
+조건당 5회·Agent 1대, 인터페이스 전체에 적용한 netem, 짧은 Ping/TShark 표본, Cloudflare DNS 20건 모두 partial, iperf3 미사용입니다. 저장된 System DNS 0 ms의 원시 parser 근거는 Server에서 독립 확인하지 못했습니다.
+
+17. REPORT_SERVER.md 업데이트:
+/home/ikeawolf/net-proj-server/NetDoctor-Server/REPORT_SERVER.md
+보고서 22절의 22.1~22.17을 완성하고, 기존 11건의 구성도 Pending 9 + 수동 1 + systemd 1로 정정했습니다. 절 구성·CSV 행 수·참고 평균·결측 표본 수와 git diff --check를 재검증했습니다.
+
+18. 최종 프로젝트 상태:
+이번 20건의 저장→Rule→Ollama AI→History/API 공급은 완료입니다. 발표 전 남은 확인은 실제 브라우저 화면 캡처와 AI의 근거 약한 권고를 설명하는 주석입니다. 실험 원본값·Threshold·저장된 AI 응답은 변경하지 않았습니다.

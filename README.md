@@ -9,6 +9,17 @@
 
 Agent가 보낸 구조화된 네트워크 측정값을 PostgreSQL에 저장하고, YAML 기반 Rule Engine과 Ollama Local LLM으로 진단하는 FastAPI + React 서버입니다. AI는 입력 측정값을 생성하지 않고, 측정 사실·규칙 결과·가설을 분리합니다.
 
+## 연구논문 / Research Paper
+
+- 최신 논문: [최종 교정본 v5 PDF](paper/NetDoctor_Final_Paper_v5.pdf)
+- LaTeX 원본·실험 근거·빌드 방법: [paper/README.md](paper/README.md)
+
+## 발표 자료 / Presentation
+
+- [발표 PPTX v2](release/presentation_server/NetDoctor_Final_Presentation_v2.pptx)
+- [발표 근거·실험 결과](release/presentation_server/PROJECT_FACTS.md)
+- [초기 실험·통합 검증 보고서](reports/historical/README.md)
+
 ## Architecture
 
 ```text

@@ -1,0 +1,27 @@
+\section{근거 기반 AI 진단 설명}
+\subsection{기존 구현에서 확인한 문제}
+AI는 다양한 지표를 사용자 언어로 설명하는 보조 기능으로 도입하였다. 최초 구현은 Ollama JSON mode와 Pydantic을 사용했으나 구조가 유효해도 문장이 불완전하거나 참조와 의미가 어긋날 수 있었다. 실제 기존 저장 응답의 impact는 32자 제한으로 문장 중간에 끝났다. 다른 시도에서는 4096 context 안에서 입력 4030/출력 66 또는 입력 4052/출력 44토큰에 도달하며 JSON이 끊겼다.
+
+필드 길이 제한에 따른 문장 절단과 입력·출력 토큰의 문맥 용량 소진은 서로 다른 오류로 분류하였다. 응답 종료 사유, 필수 구조와 문장 완결성을 검사하여 불완전한 출력을 제외하였다. 의미 검토에서는 traceroute timeout을 라우팅 오류로 해석하거나 미수집 UDP 재전송 통계의 점검을 권고한 후보가 확인되었다.
+
+\subsection{ai-diagnosis-v2의 근거 구성}
+최종 정책은 ai-diagnosis-v2, prompt는 ai-evidence-v2이며 모델 qwen3.5:4b-q4\_K\_M과 Ollama 0.32.1을 유지했다. 그림~\ref{fig:aiflow}는 근거 구성·생성·검증의 경계다. 구조화 출력은 Ollama의 JSON Schema 기능을 사용한다\cite{ollamastructured}; 호출 및 종료 metadata는 Chat API와 실제 기록을 대조하였다\cite{ollamachat}.
+\input{figures/ai-flow}
+
+입력은 L1/L2, ICMP/Traceroute, resolver 결과, HTTP, 기존 TCP/Controlled Probe, iperf3와 Rule/Score/LAB/OSI의 결정론적 결과다. 서버는 evidence\_id, 원본 경로, 설정값·실측·계산값·판단·한계의 구분을 부여한다. 예를 들어 목표 전송률과 receiver throughput은 같은 숫자 역할이 아니며 별도 필드로 전달한다. 결측, 실패, 작은 표본, 격리 scope와 원인 위치 미확정도 근거 문맥에 포함한다.
+
+실측 사실(measured facts)과 정책 상태는 서버가 원본에서 구성한다. 모델의 생성 범위는 이 근거에 대한 자연어 설명이며 점수, Guard 및 OSI 계층 상태는 결정론적 결과를 유지한다. 서버 구성 사실의 일치 여부와 모델 서술의 사실성을 구분하여 평가하였다. 서버가 작성한 영향 한계 문장은 모델 자유 서술 평가에서 제외하였다.
+
+\subsection{응답 구조와 사후 검증}
+기존 응답의 severity, 원인, confidence 및 사실·규칙 필드를 유지하면서 explanation을 추가하였다. 신규 explanation은 summary, observed\_findings, affected\_layers, possible\_causes, impact, recommended\_checks, limitations, 출처와 버전을 제공한다. 모델에는 내부 여섯 필드의 생성 스키마를 적용하고 서버가 검증 후 기존 API와 호환되는 외부 응답을 구성한다.
+
+생성 단계에서 evidence\_id를 입력 enum으로 제한하고 이후에도 존재 여부를 다시 검사한다. done=true와 done\_reason=stop, JSON 파싱·필수 필드·문장 완결성을 확인한다. 모델 문장의 생성 수치, 지표 종류와 인용 불일치, 특정 장비/ISP 원인 단정, 실패를 100\,\% 손실로 바꾸는 표현 등을 거부한다. 정성 서술을 우선하고 실제 숫자는 서버 facts에서 제시하는 방식이다.
+
+DNS connection\_refused를 RCODE REFUSED로 바꾸거나 Score 100을 전체 망 정상으로 확대하는 설명은 제한한다. LOW\_CONFIDENCE와 L5/L6 미평가를 무시하지 않으며, 미수집 UDP 재전송·장비 재부팅·방화벽 비활성화 같은 근거 없는 조치 제안도 차단 대상으로 한다. 하지만 참조 ID가 존재한다는 것만으로 문장의 모든 의미가 지지되는 것은 아니므로 의미 검증의 한계는 남는다.
+
+\subsection{재시도·Fallback과 응답시간}
+호출 단위 문맥 용량은 8192토큰, 출력 제한은 420토큰, temperature는 0이다. 전체 생성 예산 120~초 안에서 최대 2회 시도하며 재시도에는 남은 예산을 적용한다. 이 예산은 AI 생성 구간에 대한 제한이며, DB 대기·결과 직렬화·응답 전달을 포함한 서버 HTTP 전체 처리시간은 별도로 구분한다.
+
+검증 실패·Timeout에는 결정론적 대체 응답(Fallback)을 제공하고 source=deterministic\_fallback, available=false로 출처와 상태를 표시한다. 신규 측정 처리 시 AI 설명과 정책 버전을 별도 JSONB 레코드에 저장하며 기존 AI 레코드는 유지한다. 성능 평가는 보존된 12사례와 최종 Measurement~\#53의 응답 기록을 대상으로 수행하였다.
+
+화면은 관측 사실, 결정론적 결과, 가능한 원인, 권장 추가 관측, 한계와 출처를 구분한다. 권고는 사용자가 검토할 점검 항목으로 제공하며 자동 설정 변경은 수행하지 않는다. 출력 검증의 의미적 한계는 X절에서 논의한다.

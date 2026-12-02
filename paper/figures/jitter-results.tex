@@ -1,0 +1,9 @@
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}\begin{axis}[ndaxis,width=.47\textwidth,xtick={0,1,2,3,4,5},xticklabels={N,D,J,L,B,JH},ylabel={UDP 수신 지터 (ms)},legend columns=2,legend style={at={(.5,1.03)},anchor=south,font=\small,draw=none}]\addplot+[black,mark=square*,error bars/.cd,y dir=both,y explicit] table[x=x,y=o_udp_jitter_ms,y error=o_udp_jitter_ms_sd,col sep=comma]{paper-data/derived/lab_plot.csv};\addlegendentry{초기 persistent}
+\addplot+[blue!65!black,mark=*,error bars/.cd,y dir=both,y explicit] table[x=x,y=s_udp_jitter_ms,y error=s_udp_jitter_ms_sd,col sep=comma]{paper-data/derived/lab_plot.csv};\addlegendentry{보완 one-off}
+\addplot[gray,dashed,domain=-.2:5.2]{20};
+\end{axis}\end{tikzpicture}
+\caption{세션별 UDP 수신 지터 평균과 표본 SD. 점선은 고정 LAB 20~ms 기준이며 netem 설정의 변동 폭 자체를 나타내지 않는다.}
+\label{fig:jitterresults}
+\end{figure*}

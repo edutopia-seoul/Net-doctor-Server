@@ -1,0 +1,67 @@
+[
+  {
+    "chart": 1,
+    "scope": "#53 samples / category weights / HTTP TTFB deduction anchors",
+    "result": "PASS"
+  },
+  {
+    "chart": 2,
+    "scope": "#53 samples / category weights / HTTP TTFB deduction anchors",
+    "result": "PASS"
+  },
+  {
+    "chart": 3,
+    "scope": "#53 samples / category weights / HTTP TTFB deduction anchors",
+    "result": "PASS"
+  },
+  {
+    "chart": 4,
+    "scope": "initial means and 20 individual samples",
+    "result": "PASS"
+  },
+  {
+    "chart": 5,
+    "scope": "initial means and 20 individual samples",
+    "result": "PASS"
+  },
+  {
+    "chart": 6,
+    "scope": "initial means and 20 individual samples",
+    "result": "PASS"
+  },
+  {
+    "chart": 7,
+    "scope": "v1 and v1.1 means",
+    "result": "PASS"
+  },
+  {
+    "chart": 8,
+    "scope": "lab pooled means and individual valid samples",
+    "result": "PASS"
+  },
+  {
+    "chart": 9,
+    "scope": "lab pooled means and individual valid samples",
+    "result": "PASS"
+  },
+  {
+    "chart": 10,
+    "scope": "lab pooled means and individual valid samples",
+    "result": "PASS"
+  },
+  {
+    "chart": 11,
+    "scope": "lab pooled means and individual valid samples",
+    "result": "PASS"
+  },
+  {
+    "chart": 12,
+    "scope": "JITTER and JITTER_HIGH individual samples",
+    "result": "PASS"
+  },
+  {
+    "chart": 13,
+    "scope": "AI recommendations/facts/structure PASS-PARTIAL-FAIL counts",
+    "result": "PASS"
+  }
+]

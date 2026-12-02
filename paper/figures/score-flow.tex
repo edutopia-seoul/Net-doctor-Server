@@ -1,0 +1,14 @@
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[ndbox,text width=69mm] (a) at (0,0) {실측값 → YAML 감점 / Missing 제외};
+\node[ndbox,text width=69mm] (b) at (0,-15) {Local / Internet / DNS / TCP / HTTP};
+\node[ndbox,text width=29mm] (c) at (-18,-33) {가중 평균\\Score / Base};
+\node[ndbox,text width=29mm] (d) at (18,-33) {Category + Rule\\Severity Guard};
+\node[ndbox,text width=29mm] (e) at (-18,-51) {숫자 유지\\Final Status};
+\node[ndbox,text width=29mm] (f) at (18,-51) {Coverage / Sample\\Data Quality};
+\draw[ndarrow] (a)--(b);\draw[ndarrow] (b)--(c);\draw[ndarrow] (b)--(d);\draw[ndarrow] (c)--(e);\draw[ndarrow] (d)--(e);\draw[ndarrow] (b.east) -- ++(5,0) |- (f.east);
+\end{tikzpicture}
+\caption{숫자 Score, 장애 Status, 자료 Quality의 분리. Guard는 Overall 숫자를 임의로 낮추지 않는다.}
+\label{fig:scoreflow}
+\end{figure}

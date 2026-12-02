@@ -1,0 +1,37 @@
+\section{최종 End-to-End 통합 검증}
+\subsection{실제 신규 Measurement~\#53}
+최종 시험은 2026년 11월 30일의 실제 Agent 측정 Measurement~\#53이다. 신규 한 건이 저장됐고 수집 모듈 9개는 ok, DNS 1개는 partial이었다. 단일 POST에 대해 중복 저장은 관측되지 않았다. 이는 해당 요청의 결과이며 서버 전체의 영구 멱등성을 보장하지 않는다. 당시 서버 측 검수에서는 Agent 보고값을 DB/API와 대조하였고 독립 원문 파일은 확보하지 못하였다.
+
+후속 분석에서는 추가 전달된 Agent의 비식별 measurement.json과 당시 get\_measurement.json을 비교하였다. timestamp의 Z/+00:00 표기를 같은 시각으로 정규화하면 target\_profile, network, metrics, collector\_status 및 timestamp가 일치했다. 비교 범위는 공유 Payload와 보존된 GET 응답이며, 현재 DB의 재조회나 비식별 전 식별자의 원문 대조는 포함하지 않는다.
+
+\subsection{링크·성능·품질의 동시 관측}
+표~\ref{tab:e2e}는 실제값을 요약한다. enp1s0의 carrier=true, operstate=up, 100~Mbps/full을 관측했고 RX 3693/TX 6872~packets가 증가했다. errors/drops 증가량은 모두 0이며 유효 구간이었다. 링크 관측 구간은 약 52.998~초로, 6~초 iperf3 시험 구간이나 HTTP 요청 처리 구간과 구분한다.
+\begin{table}[!t]\centering\small
+\caption{최종 Measurement~\#53의 실제 측정과 판단}\label{tab:e2e}
+\begin{tabularx}{\columnwidth}{lY}\toprule
+항목 & 관측/결과\\\midrule
+Link &100~Mbps/full, carrier=true/up\\
+Counter &RX+3693/TX+6872, errors/drops delta 0\\
+기존 TCP/Probe &26/240~packets, 연결 20/20\\
+Gateway/Internet &RTT 0.405/0.824~ms, loss 0/0\,\%\\
+DNS &System 25/Google 54~ms, Cloudflare refused/null\\
+TCP iperf &목표 5, 수신 5.065981~Mbps, retransmits 0\\
+UDP iperf &목표 2, 수신 2.001272~Mbps, jitter 0.056575~ms\\
+UDP 표본 &loss 0\,\%, total 1037, 약 6~초\\
+Rule/Score &normal /100, LOW\_CONFIDENCE\\
+LAB/OSI &NO\_VIOLATION; L1/L2 위반 없음, L7 WARNING\\
+AI &v2/Ollama 자동저장, Fallback 없음\\\bottomrule
+\end{tabularx}\end{table}
+
+100점은 관측된 Score 입력이 감점 경계를 넘지 않았다는 의미다. 기존 TCP 26~packet 때문에 LOW\_CONFIDENCE가 유지되고, Cloudflare 직접 질의의 connection\_refused와 RCODE null 때문에 L7 WARNING이 별도로 보존되었다. L1/L2의 정상 범위 관측, LAB의 목표 성능, L7의 일부 실패가 모순 없이 공존한다. L5/L6는 여전히 NOT\_ASSESSED다.
+
+\subsection{AI 자동 저장과 시간 범위}
+Measurement~\#53의 ai-diagnosis-v2 설명은 별도 레코드에 자동 저장되었다. 출처는 Ollama, available=true였으며 한 번의 생성 시도에서 Fallback 없이 채택되었다. 서버가 구성한 실측 사실 47개는 원본 근거와 일치하였으나 자유 서술과 권고 평가는 PARTIAL이었다. 포괄적인 연결 정상 표현과 모호한 DNS 점검 권고는 근거 범위를 충분히 한정하지 못했다. 위험한 설정 변경 권고는 포함되지 않았다.
+
+Agent가 보고한 HTTP 요청 소요시간은 58.80~초, 저장 metadata의 AI 생성 시간은 58.639~초, 전체 진단은 111.80~초였다. Agent 수집 시간은 약 52.999~초로, 전체 진단에는 수집과 업로드 처리가 함께 포함된다. 이 단일 사례로 서버 전체 처리시간 분포나 120~초 HTTP 상한을 추정할 수는 없다.
+
+\subsection{Dashboard와 자동화 회귀 근거}
+그림~\ref{fig:dashboard}는 검증 당시 저장한 Measurement~\#53 화면이다. Score, Status, Data Quality를 구분하고 TCP/UDP target/receiver, OSI 관련 계층 및 AI 출처를 표시한다. Overview, Detail, Performance, Layer Analysis, AI, History에서 같은 측정의 실측값과 분석 결과를 조회할 수 있다.
+\input{figures/dashboard}
+
+최종 자동화 회귀 기록은 Backend 384, Frontend 19, Agent 193으로 합계 596 PASS다. 이는 각 구성요소의 최종 검증 기록을 합산한 것으로 단일 통합 실행의 시험 수나 실험 표본 수와 구분한다. 설치·빌드 재현성과 브라우저 동작에 대해서도 보존된 검증 기록을 사용하였으며, 본 평가는 해당 기록의 오프라인 재분석 범위에 한정한다.

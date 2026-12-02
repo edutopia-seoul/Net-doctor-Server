@@ -1,0 +1,90 @@
+\section{네트워크 진단 알고리즘}
+\subsection{Rule Engine의 결정론적 판정}
+Rule Engine은 Gateway/Internet/DNS/TCP/HTTP의 측정 지표를 YAML 기준과 비교하여 발동 규칙, 판단 근거와 심각도를 산출한다. 각 판단에는 측정값과 기준을 기록하여 동일한 입력과 정책에 대한 결과를 재현할 수 있도록 하였다. 일부 지표가 결측이면 해당 조건의 평가를 생략하며, 부분 결측을 일괄적인 데이터 부족 상태로 전환하지는 않는다. 따라서 normal은 현재 입력에서 경고 조건이 발동하지 않았다는 의미이며 수집 완전성의 판단과 구분한다. 관측 범위와 결측은 Coverage 및 계층별 데이터 품질로 별도 제시한다.
+
+운영 Rule의 예는 Gateway RTT 20~ms 초과, Internet RTT 150~ms 초과, 방향별 손실 3\,\% 이상, DNS 300~ms 초과, TShark 재전송 5\,\% 이상, HTTP TTFB 800~ms 초과이다. 완전한 Gateway/Internet 미응답은 별도 심각 근거가 된다. 이 기준은 시험 환경의 프로젝트 정책이지 모든 목적지의 정상 RTT나 SLA 기준이 아니다. HTTP 지연 Rule도 원격 서버 자체의 병목을 확정하지 않는다.
+
+Rule은 여러 finding을 허용하고 실제 방향을 구분한다. Gateway와 Internet RTT가 함께 늘었다면 공통 경로 또는 Agent 인터페이스 영향도 가능하다. 특히 초기 netem 실험에서 Gateway도 지연됐다는 관측을 외부 ISP 지연 하나로 바꾸지 않는다. Score와 LAB 평가의 경계도 별도이므로 Rule 미발동이 모든 다른 정책의 감점 0을 의미하지 않는다.
+
+\subsection{Health Score의 목적과 v1}
+Health Score는 수집된 네트워크 지표를 0--100 범위로 요약하는 프로젝트 내부 품질 지표다. 종합점수에서 감점 코드, 지표 경로, 측정값, 기준과 적용 점수까지 추적할 수 있도록 설계하였다. 최초 정책의 식별자는 health-score-v1이며 본문에서는 v1으로 표기한다.
+
+각 영역은 100에서 시작하며 정책의 구간별 감점을 적용한다. Local, Internet, DNS, TCP, HTTP 가중치는 각각 0.20,0.25,0.15,0.20,0.20이다. 합계 1.0을 검증하며 데이터가 없는 영역을 100으로 만들지 않는다. v1은 단계형 감점과 점수 기반 severity를 제공했으나 경계의 갑작스러운 변화와 국소 저하의 평균 희석이 나타날 수 있었다.
+
+\subsection{v1.1의 실제 감점 함수}
+health-score-v1.1은 가중치를 유지하고 여섯 지표에 선형 감점을 도입하였다. 감점 시작점과 기준점(anchor)은 기존 정책의 경계를 바탕으로 설정하였다. 본 분석에는 고정된 정책을 적용하였다. 그림~\ref{fig:scoreflow}는 점수, 상태와 데이터 품질의 계산 구조를 나타낸다.
+\input{figures/score-flow}
+
+지표 $m$의 실측 $x$에 대해 시작점 $(a_0,0)$과 설정 anchor $(a_j,p_j)$를 사용한다. 인접 구간의 감점은 다음과 같다.
+\begin{equation}
+d_m(x)=\begin{cases}0,&x\le a_0,\\
+p_{j-1}+\dfrac{x-a_{j-1}}{a_j-a_{j-1}}(p_j-p_{j-1}),&a_{j-1}<x\le a_j,\\
+p_K,&x\ge a_K.
+\end{cases}\label{eq:piecewise}
+\end{equation}
+실제 구현은 평가점수를 소수 4자리로 반올림하고 최종 Overall을 2자리로 저장한다. 표~\ref{tab:anchors}는 적용 anchor를 모두 제시한다. DNS와 HTTP의 다른 시간·상태 지표 등은 정책의 단계형 방식을 유지한다.
+\begin{table*}[!t]\centering\small
+\caption{health-score-v1.1의 여섯 선형 감점 지표: 실측값$\rightarrow$감점 anchor}\label{tab:anchors}
+\begin{tabularx}{\textwidth}{l l Y}\toprule
+지표 & 단위 & 시작점 및 anchor\\\midrule
+Gateway RTT & ms & $10\to0,20\to25,100\to40,200\to50,500\to65$\\
+Internet RTT & ms & $75\to0,150\to30,200\to50,500\to65$\\
+Gateway/Internet loss & \% & $0\to0,3\to25,5\to35,10\to45,20\to60,50\to75,100\to100$\\
+TCP capture retransmission & \% & $0.5\to0,1\to10,5\to25,10\to40,20\to60,50\to80,100\to100$\\
+HTTP TTFB & ms & $400\to0,800\to25,1500\to40,3000\to60$\\\bottomrule
+\end{tabularx}\end{table*}
+
+감점군(group)은 정책에서 관련 지표를 묶는 단위다. DNS resolver 지연, HTTP 시간, TCP retransmission/duplicate ACK 등 같은 감점군에 속하는 감점은 최대값을 사용한다. 서로 다른 감점군의 감점은 합산하되 총감점을 100으로 제한한다. $G_c$는 영역 $c$에서 유효한 관측 지표가 존재하는 감점군의 집합으로 정의하며 각 감점군에서는 유효한 지표만 평가한다. 영역 내 유효 지표가 전혀 없으면 점수를 계산 불가로 처리한다. 가용 영역 $c$의 점수는 다음과 같다.
+\begin{equation}
+S_c=100-\min\left(100,\sum_{g\in G_c}\max_{m\in g}d_m(x_m)\right).
+\label{eq:category}
+\end{equation}
+서로 다른 감점군의 관측은 같은 영역에서도 함께 반영된다. 감점군의 구분은 정책상의 분류이며 지표 사이의 통계적 독립성을 가정하지 않는다. v1.1의 RST 감점은 5개 이상의 반복 관측과 별도 전송 이상 근거가 함께 있을 때 적용한다. 단독 1개의 RST는 감점 대상에서 제외한다.
+
+\subsection{Overall·Severity Guard·Coverage}
+유효 영역 집합을 $A$, 가중치를 $w_c$라 하면 Overall은 식~\ref{eq:overall}이다. 유효 가중치 합이 0.50 미만이면 Overall은 unavailable/null이다.
+\begin{equation}
+S=\frac{\sum_{c\in A}w_cS_c}{\sum_{c\in A}w_c},\qquad
+\sum_{c\in A}w_c\ge0.50.\label{eq:overall}
+\end{equation}
+점수 80 이상은 normal, 60 이상 80 미만은 warning, 60 미만은 critical인 base 상태를 만든다. Guard는 가용하고 점수가 null이 아닌 Category만 평가한다. 어느 Category라도 40 미만이면 \metric{critical_category}를 기록하고 최종 상태를 최소 warning으로 올린다. 그렇지 않고 60 미만인 Category가 있으면 \metric{warning_category}를 기록하며 역시 최소 warning을 적용한다. 두 조건은 코드의 if/elif로 구분되므로 40 미만을 두 번 적용하지 않으며, 정확히 40점은 두 번째 조건, 60점은 두 조건 모두에 해당하지 않는다.
+
+이후 기존 Rule이 warning이면 최소 warning, critical이면 critical을 적용한다. 최종 상태는 base와 각 Guard가 요구하는 상태 중 더 심각한 상태이며 이미 critical인 상태를 warning으로 낮추지 않는다. 따라서 Category 40 미만이라는 이유만으로 최종 critical이 강제되는 것은 아니다. Guard는 숫자 $S$를 바꾸지 않으므로 점수 82.75와 warning이 동시에 가능하다.
+
+영역별 coverage $q_c$는 정책에 정의된 지표 중 유효한 수치의 비율이다. 전체 coverage는 $Q=\sum_cw_cq_c$로 계산하며 가용 영역만으로 재정규화한 종합점수와 구분한다. 수집 모듈의 partial 상태는 성능 감점과 별도로 추가 설명과 데이터 품질에 반영한다. System/Google DNS의 유효 지연값이 감점 기준 이하이고 Cloudflare가 결측이면 DNS 점수 100과 coverage 2/3이 함께 나타날 수 있다. 이 경우 점수는 관측된 두 resolver의 지연만을 평가한 값이다.
+
+영역별 유효 지표 수를 $n_c$, 정책 지표 수를 $N_c$라 하면 관측 coverage는 다음과 같다.
+\begin{equation}
+q_c=n_c/N_c,\qquad Q=\sum_c w_cq_c.
+\label{eq:coverage}
+\end{equation}
+$Q$는 가용 영역의 성능 점수와 구분하며 통계적 신뢰확률을 뜻하지 않는다.
+
+기존 TCP captured\_packets가 50개 미만이거나 확인되지 않으면 low\_sample이며 Overall의 low\_confidence로 이어질 수 있다. 이 상태는 통계적 신뢰구간이나 AI confidence와 다르다. Controlled Probe의 표본 증가를 기존 TCP category 입력에 자동 대입하지 않는다. sample 0에서는 0\,\% 재전송으로 정상 점수를 주지 않도록 계산 불가로 처리한다.
+
+영역 간 상관된 현상은 수치에 남기되 cause\_group으로 지연·지연 영향·손실·전송 저하 등을 묶어 설명한다. 이는 인과 상쇄나 완전한 중복 감점 제거가 아니다. 품질 점수가 동일 원인을 여러 계층에서 반영할 수 있다는 한계를 X절에서 다룬다.
+
+\subsection{TCP/UDP LAB 정책과 평가 자격}
+iperf-lab-v1은 운영 Rule/Score와 분리된 LAB/Preview 정책이다. 모든 시험에 장애 이름을 정답으로 넣지 않고 실제 설정과 수신값을 사용한다. 표~\ref{tab:labpolicy}는 코드와 YAML을 대조한 고정 기준이다.
+\begin{table*}[!t]\centering\small
+\caption{고정 iperf-lab-v1의 평가 조건과 Rule}\label{tab:labpolicy}
+\begin{tabularx}{\textwidth}{l Y Y}\toprule
+구분 & 조건/판정 & 해석\\\midrule
+공통 자격 & iperf-summary-v1, agent\_to\_target, 단일 stream, 대상/포트/버전 확인 & 설정 미확인은 UNKNOWN\_CONFIGURATION\\
+시간·UDP 표본 & 실제 duration $\ge5$~s, UDP total packets $\ge500$ & 부족하면 LOW\_SAMPLE로 보류\\
+TCP 목표 미달 & Receiver/Target $<0.90$ & 제한된 목표 대비 미달, 최대 용량 부족의 확정 아님\\
+TCP 재전송 & 경고 count 기준=null, 비활성 & 절대 횟수 표시, POLICY\_DISABLED\\
+UDP 손실 & Receiver loss $>3\,\%$ 및 lost packets $\ge3$ & 수신 결과의 관측 손실\\
+UDP 지터 & Receiver jitter $>20$~ms & 해당 프로파일의 지연 변동 경고\\
+UDP 목표 미달 & Receiver/Target $<0.90$ & 손실과 관련되면 UDP\_DELIVERY 설명 그룹 사용\\\bottomrule
+\end{tabularx}\end{table*}
+
+정상 범위는 NO\_VIOLATION, 저하 관측은 DEGRADED, 실패는 TEST\_ERROR, 미실행은 SKIPPED, 결측은 INSUFFICIENT\_DATA로 구분한다. UDP 손실과 처리량 미달이 같은 전달 효과를 나타내는 경우 동일 cause group의 finding으로 묶어 독립 장애의 수가 늘어난 것처럼 보이지 않게 한다. 해당 판정은 기존 Health Score 감점이나 Severity Guard에 유입되지 않는다.
+
+\subsection{OSI 계층별 관측 분석}
+network-layer-v1.1은 수집 지표와 기존 정책 판단을 OSI 관련 계층에 연결한다. 그림~\ref{fig:osimap}에서 L1은 carrier/operstate/speed/duplex, L2는 유효한 구간의 errors/drops, L3는 ICMP·경로, L4는 TCP/UDP와 probe, L7은 DNS/HTTP에 대응한다. L5/L6는 독립 평가 근거가 부족하여 NOT\_ASSESSED다. TLS 시간 하나가 전체 L6 정상의 증거가 되는 것은 아니다.
+\input{figures/osi-map}
+
+각 계층은 assessment\_status, data\_quality, evidence, 관련 Rule, limitations, recommended\_checks를 제공한다. 평가 범위에서 위반이 없는 NO\_VIOLATION과 데이터 부족 INSUFFICIENT\_DATA, 경고 WARNING 등을 구분한다. 부분 DNS 수집 실패는 해당 resolver의 관측과 한계로 표시하고, 확인되지 않은 RCODE나 원인을 만들지 않는다.
+
+관련성 분석은 Gateway/Internet의 동시 지연, 손실/TCP 재전송, DNS/HTTP 영향 등을 함께 보여준다. 그러나 관측 지표가 어느 계층과 관련된다는 사실은 실제 고장 위치가 그 계층 또는 특정 장비에 있다는 뜻이 아니다. LAB finding도 운영 장애와 분리해 표시하며 추가 기준이나 새 Score를 도입하지 않았다.

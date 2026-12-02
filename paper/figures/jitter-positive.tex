@@ -1,0 +1,9 @@
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}\begin{axis}[ndaxis,ymax=42,xtick={1,2,3},xticklabels={JH-01,JH-02,JH-03},ylabel={UDP jitter (ms)},ybar,bar width=18pt]
+\addplot[fill=blue!30,draw=blue!65!black] table[x=x,y=jitter_ms,col sep=comma]{paper-data/derived/jitter_positive.csv};
+\addplot[black,dashed,sharp plot,domain=.5:3.5]{20};
+\end{axis}\end{tikzpicture}
+\caption{JITTER\_HIGH 실제 3건과 20~ms 경계. 각각 28.804833,35.633956,30.470721~ms이며 모두 양성이다.}
+\label{fig:jitterpositive}
+\end{figure}

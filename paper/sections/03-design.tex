@@ -1,0 +1,36 @@
+\section{시스템 설계}
+\subsection{Agent--Server 구조와 환경 구분}
+NetDoctor는 SERVER-C의 Python Agent와 SERVER-B의 중앙 분석 서버로 구성된다. 최종 환경은 SERVER-B 192.168.0.3, SERVER-C 192.168.0.4이며 Agent의 enp1s0에서 100~Mbps/full duplex를 관측하였다. 이전 Wi-Fi 실험은 .201/.202와 wlp1s0를 사용했으므로 현재 환경의 속성을 과거 데이터에 소급하지 않는다. 환경 차이는 실험 해석의 일부이다.
+
+그림~\ref{fig:architecture}는 최종 데이터 흐름을 나타낸다. Agent는 실제 관측 자료를 생성하고 FastAPI는 형식·교차 필드 조건을 검사한다. FastAPI의 입력 검증 및 OpenAPI 기술은 데이터 계약을 명시하는 수단으로 사용하였다\cite{fastapi}. Server는 원본 Measurement를 보존하고 Rule과 활성 Health Score를 계산한다. LAB와 계층 분석은 저장 자료에 대한 읽기 전용 계산이며 기존 Rule이나 Score를 덮어쓰지 않는다.
+\input{figures/architecture}
+
+\subsection{자료 계약과 의미 보존}
+Measurement의 최상위 계약은 schema\_version 1.0을 유지하며 timestamp, target\_profile, network, metrics, collector\_status를 포함한다. 확장은 Optional 객체로 추가하여 과거 데이터가 새 필드 없이도 조회되도록 하였다. 결측에 새 값을 만들어 채우지 않으며 사용하지 않는 collector는 skipped, 실행 실패는 error 또는 해당 계약의 실패 상태로 구분한다.
+
+주요 확장은 링크 계측(link-layer-v1), TCP/UDP 성능(iperf-summary-v1), DNS의 성공 여부·resolver 상세 결과 및 별도 Controlled Probe이다. 필드 경로와 자료형은 API 계약에 정의하였다. 기존 tcp\_mbps/udp\_mbps는 수신 처리량의 호환 필드로 유지하며, 신규 receiver 필드와의 차이가 허용 오차를 초과하면 검증 오류를 반환한다. 이를 통해 구형 Agent의 요청을 지원하면서 필드 간 의미의 일관성을 검사한다.
+
+각 실측에는 시험 대상과 방향, 목표값과 관측값, 수집 상태를 함께 저장한다. TCP와 UDP 상태는 독립적이므로 UDP 실패가 성공한 TCP 값을 삭제하지 않는다. DNS transport 오류, DNS 응답 코드, 응답시간도 서로 다른 필드로 취급한다. boolean 또는 null을 수치 0으로 바꾸지 않는 것이 계약의 핵심이다.
+
+\subsection{PostgreSQL과 처리 경계}
+네트워크 구성, 측정 지표 및 수집 상태는 PostgreSQL의 JSONB로 저장한다\cite{postgresjson}. 객체의 key 순서는 의미 있는 입력 순서가 아니므로 해시와 재계산에 필요한 정규화를 별도로 관리한다. 표~\ref{tab:db}는 저장 책임을 요약한다.
+\begin{table}[!t]\centering\small
+\caption{최종 서버의 저장 구조와 책임}\label{tab:db}
+\begin{tabularx}{\columnwidth}{lY}\toprule
+테이블 & 보존 내용\\\midrule
+agents & Agent 식별·등록 정보·last\_seen\\
+measurements & 시각·설정·실측·collector 상태 JSONB\\
+rule\_diagnoses & 발동 규칙·severity·findings\\
+health\_scores & 측정/정책별 결과·감점·snapshot·hash\\
+ai\_diagnoses & 기존 호환 AI 결과·available·error\\
+ai\_explanations & AI v2 정책·출처·구조화 설명 JSONB\\\bottomrule
+\end{tabularx}\end{table}
+
+측정값·규칙 판정·활성 품질 점수를 첫 트랜잭션으로 확정하고, 동기 AI 처리 후 AI 결과와 별도 설명 레코드를 다음 트랜잭션으로 확정한다. 따라서 AI Timeout이 발생해도 먼저 확정한 측정값은 유지된다. 응답이 유실되면 클라이언트가 저장 여부를 확인하지 못할 수 있으므로 Agent는 단일 POST와 전송 상태 기록을 사용한다. 서버 측 영구 멱등 저장은 구현 범위에서 제외하였다.
+
+\subsection{판정·설명과 버전의 분리}
+정책 버전은 health-score-v1과 health-score-v1.1, iperf-lab-v1, network-layer-v1.1, ai-diagnosis-v2로 구분한다. link-layer-v1은 계측 계약명이며 점수나 진단 정책명과 다르다. 프로젝트 tag v3.0.0-demo, Measurement 1.0, API 정보 버전 역시 같은 식별자가 아니다.
+
+Health Score는 정책 snapshot/hash를 포함해 저장하고 v1과 v1.1을 같은 Measurement에 공존시킨다. v1.1에서는 숫자 0과 0.0, key 순서의 의미상 차이를 줄이는 canonical hash를 사용하지만 이미 저장된 v1 hash는 변경하지 않는다. LAB/OSI는 응답에 정책 버전을 기록한다. 이 방식은 과거 결과를 새 정책으로 바꾸지 않고 비교하는 데 필요하다.
+
+AI는 결정론적 판단 이후의 설명 단계다. 서버가 실제 값과 규칙·점수·한계로 evidence context를 구성하고, 모델은 참조와 서술을 반환한다. 모델의 자유 문장과 서버 구성 사실을 같은 정확도 지표로 집계하지 않는다. 이러한 책임 경계를 화면과 저장 구조에서도 유지하였다.

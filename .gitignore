@@ -19,3 +19,7 @@ model files/
 Untitled.ipynb
 /paper-data/db_snapshot.json
 /NETDOCTOR_SERVER_FINAL_PACKAGE.zip
+
+# Paper build outputs and optional verification environment
+/paper/build/
+/paper/.paper-venv/

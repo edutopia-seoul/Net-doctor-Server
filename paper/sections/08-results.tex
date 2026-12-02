@@ -1,0 +1,105 @@
+\section{실험 결과 및 분석}
+\subsection{초기 20건의 지연·손실·응용 영향}
+표~\ref{tab:initial}과 그림~\ref{fig:initial}은 Measurement~\#21--40의 평균과 산포를 나타낸다. 정상 평균 Internet RTT는 2.827~ms이고 지연 조건은 203.120~ms로 200.293~ms 증가하였다. Gateway RTT도 202.980~ms로 증가하였다. Agent 송신 인터페이스에 적용한 지연이 게이트웨이와 인터넷 목적지의 두 왕복 측정에 반영된 결과와 부합한다.
+\begin{table*}[!t]\centering
+\caption{초기 20건의 평균 $\pm$표본 SD. 각 지표 n=5, RTT/TTFB는 ms, 손실/재전송은\%}\label{tab:initial}
+\resulttable{initial_table.tex}
+\end{table*}
+\input{figures/initial-results}
+
+HTTP TTFB는 정상 262.768~ms에서 지연 844.353~ms로 581.585~ms, 221.33\,\% 증가하여 \LatencyTtfbRatio{}배였다. RTT보다 더 큰 절대 변화는 연결·요청·암호화·응답 등 여러 왕복 상호작용이 포함되는 응용 측정과 부합한다. 그러나 각 단계의 순수 인과 기여를 분해한 실험은 아니므로 증가분 전체를 RTT 몇 회로 정확히 환산하지 않는다.
+
+LOSS의 Internet 손실은 10, 20, 10, 10, 0\,\%이며 평균 10.000\,\%였다. 설정 10\,\%에 대해 개별 관측값의 변동이 나타났다. 평균 TCP 재전송률은 4.292\,\%로 증가했고 평균 TTFB는 759.800~ms, 표본 SD는 870.517~ms였다. LOSS-03의 큰 관측값 2280.194~ms를 포함하여 평균과 표본표준편차를 산출하였다.
+
+MIXED는 평균 RTT 103.736~ms, Internet 손실 8\,\%, TCP 재전송 1.255\,\%, TTFB 725.824~ms였다. 평균 TTFB는 정상보다 463.056~ms 증가하여 2.762배였다. 개별 TCP 재전송 0\,\%인 측정도 있으며 모든 지표가 매번 동시에 악화된 것은 아니다. 작은 캡처와 확률적 손실에서 이러한 변동을 허용해야 한다.
+
+초기 규칙 판정은 정상 조건 5건에서 normal, 지연 조건 5건과 복합 조건 5건에서 warning이었다. 손실 조건은 warning 4건과 normal 1건으로 구분되었다. 설정 장애 15건 중 14건에서 경고가 발생하였다. LOSS-05에서는 ICMP 손실이 0\,\%였고 다른 지표도 경고 기준에 미달하였다. 설정 조건에 대한 경고 비율 14/15와 측정 근거에 대한 판정 일관성 20/20을 구분하여 해석한다.
+
+\subsection{Health Score v1과 v1.1}
+표~\ref{tab:scores}와 그림~\ref{fig:scorechart}는 같은 20개 측정의 저장 점수를 비교한다. 정상은 두 정책 모두 100, LATENCY 73.500$\to$72.346, LOSS 80.250$\to$78.640, MIXED 75.900$\to$71.384였다. 수식과 감점 시작점이 바뀌었으므로 이 차이는 정책 반응의 변화이며 진단 정확도 향상률이 아니다.
+\begin{table*}[!t]\centering
+\caption{저장된 정책별 평균점수와 v1.1 영역평균, 조건당 n=5}\label{tab:scores}
+\resulttable{score_table.tex}
+\end{table*}
+\input{figures/score-results}
+
+v1.1 최종 상태는 NORMAL에서 normal 5건, LATENCY에서 warning 5건, LOSS에서 normal 1건과 warning 4건, MIXED에서 warning 5건이었다. v1의 전체 normal 9건/warning 11건에서 v1.1은 normal 6건/warning 14건이 되었고 critical은 없었다. 점수와 상태의 분리를 확인하는 직접 사례는 Measurement~\#34이다. v1.1 Overall 82.75와 base normal이지만 Internet 55와 Rule warning의 근거로 final warning이다.
+
+Measurement~\#38은 v1 Overall 83/Local 15에서 v1.1 Overall 78.73/Local 14.7111로 변하였다. 이 사례에서는 base 상태도 warning으로 변하므로 상태 변화를 Guard의 단독 효과로 분리할 수 없다. Measurement~\#26은 Local/Internet 각각 49.855와 HTTP 74.7914로 같은 지연의 여러 계층 영향을 반영하였다. Measurement~\#31은 Gateway 20\,\%/Internet 10\,\% 손실 및 TCP 8.333\,\%로 Local 40/Internet 55/TCP 65.001/HTTP 81.8459, Overall 66.12였다. Measurement~\#36은 TCP 재전송 0\,\%로 TCP 100을 유지하면서 Local 14.4222/Internet 43.1776/HTTP 90.0228, Overall 66.68을 보였다. 각 사례에서 종합점수와 함께 영역별 감점 항목 및 대응 측정값을 제시하였다.
+
+DNS는 20건 모두 Cloudflare 결측이며 LOSS의 System과 Google은 각각 유효 표본 수가 $n=4$다. DNS 점수 100은 관측된 지연값이 감점 경계를 넘지 않았음을 의미한다. 영역 가용성이 모두 유지되어 이 20건에서는 Overall 가중치를 재정규화하지 않았다. 초기 TCP 표본은 25--40개로 표본 기준에 미달하므로, 점수 100과 별도로 low\_confidence를 표시하였다.
+
+\subsection{과거 Wi-Fi TCP/UDP 결과}
+표~\ref{tab:wifi}는 10월 13일의 3~초 시험을 별도로 제시한다. 같은 조건 이름이라도 초기 20건과 주입값이 다르고, 이후 6~초 유선·가상 시험과도 다르다.
+\begin{table*}[!t]\centering
+\caption{과거 Wi-Fi TCP/UDP: 조건당 3세트, 평균 $\pm$표본 SD}\label{tab:wifi}
+\resulttable{wifi_table.tex}
+\end{table*}
+
+정상 TCP 수신 5.117509~Mbps와 UDP 2.001801~Mbps에 비해 JITTER는 TCP 4.121383~Mbps와 재전송 14.667회, UDP 지터 14.308331~ms를 보였다. LOSS는 TCP 5.119094~Mbps를 유지하면서 재전송 78.333회, UDP 손실 6.233525\,\%였다. TCP의 신뢰적 복구와 시험 목표가 낮다는 점 때문에 재전송 증가가 반드시 목표 미달로 이어지지는 않는다. 짧은 시험과 조건당 3회라는 한계를 고려하여 이 값을 범용 threshold의 결정 근거로 사용하지 않았다.
+
+\subsection{최종 유선 기준선}
+표~\ref{tab:wired}의 5건은 6~초·UDP 1037~packet을 만족하고 모두 LAB NO\_VIOLATION이었다. TCP receiver는 약 5.066~Mbps, UDP는 약 2.001~Mbps이며 작은 UDP 지터 변동을 보였다. 이는 해당 목표·기간·방향의 위반이 없었다는 결과이지 100~Mbps 물리 링크의 최대 처리량을 검증한 것은 아니다.
+\begin{table*}[!t]\centering
+\caption{실제 유선 기준선 Measurement~\#46--50: 처리량 Mbps, 지터 ms, 손실\%}\label{tab:wired}
+\resulttable{wired_table.tex}
+\end{table*}
+
+Measurement~\#48은 성능 LAB 위반이 없어도 Health Score 95.12였다. 실제 HTTP TTFB 790.435~ms는 운영 800~ms Rule을 넘지 않지만 Score의 연속 감점 구간에 있다. 서로 다른 정책의 목적과 경계 때문에 이런 결과가 가능하며 점수나 기준을 결과에 맞춰 수정하지 않았다. 당시 query\_success 유실은 저장 계약 개선의 근거였고 과거 데이터를 사후 보충하지 않았다.
+
+\subsection{격리 28세트의 TCP와 UDP}
+표~\ref{tab:labtcp}와 표~\ref{tab:labudp}는 최종 28세트를 포함하되 listener 방식이 다른 초기/보완 세션을 나눈다. 평균·SD·유효 n을 원본 CSV와 다시 대조했고 성공한 55개 protocol summary를 공유 raw JSON의 end.sum\_sent/received와 확인했다. UDP 실패 1건은 값이 없는 상태를 유지하였다.
+\begin{table*}[!t]\centering
+\caption{격리 TCP 결과: 세션별 평균 $\pm$표본 SD, 재전송은 count}\label{tab:labtcp}
+\resulttable{lab_tcp_table.tex}
+\end{table*}
+\begin{table*}[!t]\centering
+\caption{격리 UDP receiver 결과: 세션별 평균 $\pm$표본 SD. JITTER 초기 UDP n=2}\label{tab:labudp}
+\resulttable{lab_udp_table.tex}
+\end{table*}
+\input{figures/tcp-results}
+\input{figures/udp-results}
+
+그림~\ref{fig:tcpresults}에서 초기 JITTER TCP 평균은 0.807224~Mbps였고 보완은 0.865252~Mbps였다. 정상 약 5.066~Mbps보다 크게 낮았다. 원래 interval 자료에는 낮은 전송률·재전송·혼잡 윈도우와 RTT 관련 값이 포함되어 지연 변동과 TCP 피드백의 상호작용 가설을 지지한다. 다만 특정 혼잡 제어 이벤트나 정확한 원인 기여를 입증한 것이 아니므로 단순히 ``지터가 대역폭을 일정 비율 감소시킨다''고 일반화하지 않는다.
+
+BANDWIDTH는 TBF 3~mbit 조건에서 초기 2.812654~Mbps, 보완 2.727408~Mbps였다. 설정 shaping rate3~Mbps와 수신값이 다르다는 사실을 유지한다. TCP sender/receiver의 기간과 queue drain, 프로토콜 제어·burst의 영향이 있을 수 있으나 이 실험만으로 각 요소의 인과량을 분리할 수 없다.
+
+LOSS의 TCP 수신은 두 세션 모두 약 5.066~Mbps로 목표를 유지했다. UDP는 초기 1.882670~Mbps/손실 5.930569\,\%, 보완 1.899748~Mbps/손실 5.078753\,\%였다. TCP 재전송과 UDP 전달 손실이라는 서로 다른 반응을 그림~\ref{fig:udpresults} 및 표에서 확인할 수 있다. TCP 재전송 경고가 비활성이어도 횟수는 삭제하지 않았다.
+
+\subsection{LAB 판정과 지터 양성 검증}
+표~\ref{tab:rulecounts}는 실제 동결 엔진의 판정이다. JITTER와 BANDWIDTH의 TCP 목표 미달은 각각 5/5, LOSS의 UDP 손실은 5/5였다. JITTER\_HIGH는 TCP 목표 미달과 UDP 지터 경고가 각각 3건이다. NORMAL/DELAY에는 현 정책의 위반이 없었다. DELAY의 고정 지연은 이 처리량·손실·지터 Rule의 직접 대상이 아니므로 미발동을 지연 부재로 해석하지 않는다.
+\begin{table*}[!t]\centering
+\caption{최종 28세트의 실제 LAB Rule 발동 수. 조건별 설정 탐지와 근거 일관성을 구분}\label{tab:rulecounts}
+\resulttable{rule_table.tex}
+\end{table*}
+\input{figures/jitter-results}
+\input{figures/jitter-positive}
+
+그림~\ref{fig:jitterresults}와 그림~\ref{fig:jitterpositive}는 지터의 평균과 개별 양성 입력을 구분한다. 기존 JITTER의 UDP 평균은 초기 15.228053~ms/보완 13.739279~ms로 20~ms 이하였으므로 Jitter Rule이 발동하지 않은 것이 정책에 부합했다. 설정의 변동 20~ms와 수신 평활 지터는 식~\ref{eq:jitter}처럼 서로 다른 양이다. 지터 경고의 양성 경로를 확인하기 위해 별도 JITTER\_HIGH 세 표본을 사용하였다. 실측 28.804833/35.633956/30.470721~ms는 모두 20~ms를 넘었고 평균 31.636503~ms, SD 3.560690~ms였다. 이는 3개 양성 사례의 검증이며 충분한 범용 sensitivity/specificity 추정은 아니다.
+
+140행의 상태는 DEGRADED 21, NO\_VIOLATION 88, POLICY\_DISABLED 28, TEST\_ERROR 3이었다. 수치 기준으로 정상·저하를 평가한 109행과 비활성·시험 실패 상태를 구분한다. 마지막 3행은 JITTER-03의 UDP 규칙 3개에 해당한다. ``140/140 일관성''은 고정된 입력·평가 자격·기준에 대한 정책 판정의 일치를 뜻하며 범용 장애 진단 정확도 100\,\%와 구분한다. JITTER-03은 TCP 성공과 UDP 제어 연결 오류가 공존하는 부분 성공이며, 기존 Measurement~\#43과 함께 정확한 실패 원인은 확인되지 않았다.
+
+\subsection{측정 품질과 결측의 명시}
+표~\ref{tab:quality}는 실제 단계별 표본을 비교한다. Measurement~\#51의 30대 236, Measurement~\#53의 26대 240은 서로 다른 캡처 목적의 표본이다. Probe가 더 많은 패킷과 연결 성공을 제공하지만 기존 TShark 범위의 표본이 증가한 것은 아니다. 50개 이상이라는 이유만으로 전체 통계적 신뢰성을 보장하지 않는다.
+\begin{table*}[!t]\centering
+\caption{기존 TShark와 Controlled Probe의 실제 분리된 결과}\label{tab:quality}
+\resulttable{quality_table.tex}
+\end{table*}
+
+System DNS의 성공 0~ms와 실패 null을 유지하고, Measurement~\#51 이후 resolver별 status/rcode를 보존했다. Cloudflare의 transport refusal가 남아 있어도 성공한 System/Google 응답은 별도 근거다. 전체 DNS critical로 묶지 않으면서 L7 WARNING과 측정 한계를 함께 표시할 수 있다.
+
+\subsection{AI 대표 12사례의 평가}
+기존 12사례의 마지막 후보는 JSON·문장 완결·참조 ID 구조 검사에서 모두 PASS였고 Ollama 설명 채택은 10건, Fallback은 2건이었다. 자유 서술 사실은 8 PASS/4 PARTIAL, 권고는 5 PASS/6 PARTIAL/1 FAIL이다. 표~\ref{tab:ai}는 모델 후보의 서술·권고 평가와 최종 설명 출처를 구분하여 제시한다.
+
+내용 평가는 모델 문장과 보존된 측정값·결정론적 정책을 비교한 내부 검토다. 서버가 구성한 실측 사실과 영향 한계 문장은 자유 서술 평가에서 제외하였다. 원평가 기록에서 PASS는 관측 근거가 지지하는 내용, PARTIAL은 포괄적 표현이나 근거 연결이 불충분한 내용, FAIL은 미수집 지표의 점검 권고와 같이 근거가 뒷받침하지 않는 내용을 표시하였다. 이 구분은 기존 검토 사유의 정리이며 사전 등록된 채점 절차나 독립 평가자 간 일치도를 의미하지 않는다.
+\begin{table}[!t]\centering\small
+\caption{기존 AI 후보 12사례의 내부 평가와 최종 출처. P=PASS, T=PARTIAL, F=FAIL, O=Ollama, D=Fallback}\label{tab:ai}
+\begin{tabular}{lrrrr}\toprule
+사례 & 출처 & 시간 (s) & 서술 & 권고\\\midrule
+22 &O&32.393&P&P\\26&D&55.921&T&T\\31&O&63.593&T&P\\36&O&25.491&P&P\\43&O&45.539&P&T\\45&O&45.470&P&T\\48&O&64.363&T&T\\51&O&44.767&P&P\\52&O&42.245&T&T\\
+JITTER\_HIGH-01&O&66.753&P&T\\BANDWIDTH-01&O&43.354&P&P\\LOSS-01&D&50.304&P&F\\\bottomrule
+\end{tabular}\end{table}
+
+12사례 모두 possible\_causes가 빈 목록으로 유보되어 원인 규명 정확도는 산출하지 않았다. 응답시간 중앙값은 \AITimeMedian{}초이고 범위는 25.491--66.753~초였다. 이 12건은 최종 안전성 보완 이전 후보, 보완 후 저장 원문 검증과 일부 재평가를 포함한다. 따라서 동일한 최종 배포 조건에서 수행한 단일 대조 실험으로 집계하지 않으며, 응답시간도 해당 사례의 실행 상태에 한정하여 해석한다.
+
+FAIL은 미수집 UDP 재전송 분석 권고였으며 검증에서 차단되어 최종 화면에는 결정론적 Fallback을 제공했다. 채택된 문장에도 포괄적 정상 표현이나 관련성이 약한 인용·권고가 남는다. 독립 평가자와 정답 원인 라벨이 없는 내부 프로젝트 평가이므로 채택률을 진단 정확도나 사용자 효용의 수치로 바꾸지 않는다.

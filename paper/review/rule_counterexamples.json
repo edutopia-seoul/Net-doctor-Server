@@ -1,0 +1,30 @@
+{
+  "all_empty": {
+    "severity": "warning",
+    "findings": [
+      "no usable network metrics were supplied"
+    ],
+    "triggered_rules": [
+      "INSUFFICIENT_DATA"
+    ]
+  },
+  "only_dns_success": {
+    "severity": "normal",
+    "findings": [],
+    "triggered_rules": []
+  },
+  "only_tcp_packet_count_zero": {
+    "severity": "normal",
+    "findings": [],
+    "triggered_rules": []
+  },
+  "all_null": {
+    "severity": "warning",
+    "findings": [
+      "no usable network metrics were supplied"
+    ],
+    "triggered_rules": [
+      "INSUFFICIENT_DATA"
+    ]
+  }
+}

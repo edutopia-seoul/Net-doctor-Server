@@ -1,0 +1,33 @@
+\renewcommand{\rmdefault}{ptm}
+\RequirePackage[T1]{fontenc}
+\documentclass[journal,a4paper]{IEEEtran}
+\input{preamble}
+\input{metadata}
+\input{paper-data/derived/numbers}
+\begin{document}
+\maketitle
+\begin{abstract}
+네트워크 장애 진단에서는 지연·손실·응용 응답의 변화와 함께 수집 실패, 관측 범위 및 원인 위치의 불확실성을 해석할 필요가 있다. 본 연구는 Linux 에이전트와 중앙 분석 서버로 구성된 NetDoctor를 설계·구현하고 실제 및 격리 네트워크에서 검증하였다. Ethernet 상태와 구간별 인터페이스 카운터, ICMP, DNS, HTTP, TCP 패킷 분석 및 iperf3 TCP/UDP 결과를 공통 계약으로 저장하고, YAML 규칙, 설명 가능한 다섯 영역 품질 점수, 별도 LAB 성능 정책 및 OSI 관측 관련성 분석을 연결하였다. 언어모델은 결정론적 판정의 근거를 설명하는 보조 수단으로 사용하였다. 초기 네 조건 20건에서 정상·200~ms 지연의 평균 인터넷 RTT는 각각 2.827~ms와 203.120~ms였고 HTTP TTFB는 \LatencyTtfbRatio{}배가 되었다. 후속 유선 기준선 5건과 격리 28세트(완전 성공 27, 부분 성공 1)를 분석하여 TCP 목표 미달, UDP 손실 및 지터 판정을 고정 정책과 대조하였다. 별도 고지터 세 표본은 28.805--35.634~ms로 모두 20~ms 경계를 초과하였다. 최종 실제 측정 Measurement~\#53은 점수 100과 LOW\_CONFIDENCE, L7 WARNING을 함께 보존하였다. 서버가 구성한 실측 사실 47개는 원본 근거와 일치하였으나, 모델이 작성한 자유 서술과 권고는 부분 적합으로 평가되었다. 본 결과는 계측·판정·설명의 추적 가능성과 정책 일관성을 확인한 것이며, 범용 원인 진단 정확도와 장기간 무인 운영의 안정성은 평가 범위에 포함하지 않는다.
+\end{abstract}
+\begingroup\renewcommand{\abstractname}{Abstract}
+\begin{abstract}
+Network diagnosis must separate degradation, collection failures, measurement scope, and uncertain fault location. NetDoctor integrates a Linux measurement agent with a central analysis server. Ethernet state and interval counters, ICMP, DNS, HTTP, TCP capture statistics, and iperf3 TCP/UDP observations are preserved under a common contract. Deterministic rules, explainable five-category scoring, a separate LAB policy, and OSI evidence mapping precede local language-model explanations. In 20 early measurements, mean Internet RTT increased from 2.827 to 203.120~ms under a configured 200~ms delay, while HTTP TTFB increased by a factor of \LatencyTtfbRatio{}. Five wired baseline records and 28 isolated sets, comprising 27 complete and one partial result, were assessed against fixed qualification and screening criteria. Three high-jitter observations ranged from 28.805 to 35.634~ms and exceeded the 20~ms threshold. Final end-to-end record Measurement~\#53 retained a score of 100, LOW\_CONFIDENCE quality, and an L7 WARNING simultaneously. Its 47 server-constructed facts matched the evidence, whereas generated prose and recommendations remained partially adequate. These observations support traceability and policy consistency, rather than general diagnostic accuracy or unattended reliability.
+\end{abstract}\endgroup
+\begin{IEEEkeywords}
+Network Diagnosis, Network Measurement, TCP/UDP Performance, Health Score, OSI Model, Network Emulation, Explainable Diagnosis
+\end{IEEEkeywords}
+\input{sections/01-introduction}
+\input{sections/02-background}
+\input{sections/03-design}
+\input{sections/04-measurement}
+\input{sections/05-algorithms}
+\input{sections/06-ai}
+\input{sections/07-methods}
+\input{sections/08-results}
+\input{sections/09-e2e}
+\input{sections/10-discussion}
+\input{sections/11-conclusion}
+\IEEEtriggeratref{13}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

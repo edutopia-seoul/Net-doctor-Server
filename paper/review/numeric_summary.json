@@ -1,0 +1,56 @@
+{
+  "initial_measurements": 20,
+  "initial_stat_groups": 32,
+  "score_means": [
+    {
+      "condition": "NORMAL",
+      "v1": 100.0,
+      "v11": 100.0,
+      "v11_states": {
+        "normal": 5
+      }
+    },
+    {
+      "condition": "HIGH_LATENCY",
+      "v1": 73.5,
+      "v11": 72.346,
+      "v11_states": {
+        "warning": 5
+      }
+    },
+    {
+      "condition": "PACKET_LOSS",
+      "v1": 80.25,
+      "v11": 78.64,
+      "v11_states": {
+        "warning": 4,
+        "normal": 1
+      }
+    },
+    {
+      "condition": "MIXED",
+      "v1": 75.9,
+      "v11": 71.384,
+      "v11_states": {
+        "warning": 5
+      }
+    }
+  ],
+  "lab_sets": 28,
+  "protocol_successes": 55,
+  "protocol_failures": 1,
+  "independent_rule_predicates_checked": 140,
+  "rule_states": {
+    "DEGRADED": 21,
+    "POLICY_DISABLED": 28,
+    "NO_VIOLATION": 88,
+    "TEST_ERROR": 3
+  },
+  "numeric_active_rules": 109,
+  "session_statistics_checked": 132,
+  "ai_cases": 12,
+  "ai_median_seconds": 45.5045,
+  "facts_53_exact": 47,
+  "wired_no_violation": 5,
+  "component_test_sum_record": 596
+}

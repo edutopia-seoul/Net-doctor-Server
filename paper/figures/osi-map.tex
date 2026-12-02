@@ -1,0 +1,10 @@
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small]
+\foreach \y/\l/\t in {0/L7/DNS·HTTP·TTFB,-10/L6/독립 근거 없음: NOT ASSESSED,-20/L5/독립 근거 없음: NOT ASSESSED,-30/L4/{TCP·Probe·iperf3 TCP/UDP},-40/L3/ICMP·Gateway·Internet·Traceroute,-50/L2/유효 구간 errors·drops delta,-60/L1/Carrier·operstate·speed·duplex}{
+ \node[draw,minimum width=12mm,minimum height=9mm] at (-32,\y) {\l};
+ \node[draw,align=left,text width=59mm,minimum height=9mm] at (6,\y) {\t};}
+\end{tikzpicture}
+\caption{지표의 관련 OSI 계층과 미평가 범위. 분류는 관측 근거의 위치이며 실제 장애 발생 장비·계층의 확정이 아니다.}
+\label{fig:osimap}
+\end{figure}

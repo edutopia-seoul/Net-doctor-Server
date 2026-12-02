@@ -1,0 +1,65 @@
+\section{네트워크 측정 시스템 구현}
+\subsection{수집 모듈의 실행과 공통 상태}
+Agent는 수집 모듈(collector)별 결과를 모아 하나의 Measurement를 생성한다. 목적지와 인터페이스는 설정 및 실제 경로에서 확인하며 각 도구 실행에는 제한시간을 둔다. 일부 모듈이 실패해도 다른 모듈의 결과는 보존한다. 수집 성공은 해당 도구의 실행과 출력 해석이 완료되었음을 의미한다. 그림~\ref{fig:agentflow}는 측정에서 전송까지의 흐름이다.
+\input{figures/agent-flow}
+
+표~\ref{tab:collectors}는 주요 지표와 의미를 정리한다. 서로 다른 도구의 시간을 하나의 같은 표본으로 합치지 않고 같은 Measurement에 포함된 관련 관측으로 본다. 실제 실행은 순차 단계와 개별 관측 구간을 가지므로 모든 수치가 정확히 동시인 것도 아니다.
+\begin{table*}[!t]\centering\small
+\caption{주요 Collector의 관측량과 해석 경계}\label{tab:collectors}
+\begin{tabularx}{\textwidth}{l l Y Y}\toprule
+Collector & 주요 단위 & 실제 관측 & 해석 경계\\\midrule
+Link layer & Mbps, packets, s & carrier/operstate/duplex, before/after/delta & 누적 counter와 구간 변화 분리\\
+Gateway/Internet Ping & ms, \% & RTT 요약과 ICMP 미응답 비율 & 목적지·표본별 관측, 전체 응용 손실과 다름\\
+DNS & ms, 상태/RCODE & System/Google/Cloudflare 결과 & transport 거부와 DNS REFUSED 구분\\
+HTTP & ms, status & DNS/connect/TLS/TTFB/total & TTFB는 서버 처리 시간만이 아님\\
+Traceroute & hop, ms & 응답 주소·hop별 시간·timeout & 무응답 hop을 실제 장애 위치로 확정하지 않음\\
+기존 TShark & packets, \% & 설정 URL 방향의 짧은 캡처 통계 & 전체 NIC 트래픽의 무작위 표본이 아님\\
+Controlled Probe & connections, packets, \% & 통제된 연결과 별도 TCP 캡처 & 기존 TShark/iperf와 독립된 범위\\
+iperf3 TCP/UDP & Mbps, ms, \%, count & 목표·sender/receiver·기간·손실·지터 & 제한된 시험 부하, 최대 대역폭 아님\\\bottomrule
+\end{tabularx}\end{table*}
+
+\subsection{L1/L2 구간 계측과 유효성}
+metrics.link\_layer는 인터페이스명, status, 시작·종료 시각, duration, carrier, operstate, speed, duplex와 세 counter 객체를 가진다. before/after/delta 각각에 RX/TX packets, errors, dropped의 여섯 count를 둔다. 지원하지 않는 값은 null이며 속도와 duration은 양수, 카운터는 음이 아닌 정수로 검증한다.
+
+카운터 $C_k$의 증가량은 같은 장치의 유효한 구간일 때만 다음과 같이 정의한다.
+\begin{equation}
+\Delta C_k=\begin{cases}C_k(t_1)-C_k(t_0),&V=\mathrm{true},\ C_k(t_1)\ge C_k(t_0),\\
+\mathrm{null},&\text{무효·리셋·결측 구간}.
+\end{cases}\label{eq:counter}
+\end{equation}
+$V$는 시작·종료 관측과 카운터 비교가 가능한지 나타내는 구간 유효성이다. \metric{counter_interval_valid}와 \metric{counter_invalid_reason}에 유효성과 무효 사유를 저장하고, 무효 구간을 음의 증가량이나 0으로 보정하지 않는다. 부분 결측이 있는 경우 확인 가능한 항목과 한계를 구분한다. 이 값은 관측 구간의 인터페이스 전체 활동이므로 증가한 packets 모두가 특정 collector가 생성한 패킷이라고 해석하지 않는다.
+
+Carrier down이나 operstate는 링크 관련 점검의 근거가 된다. errors/drops 증가도 추가 확인이 필요한 관측이지만 케이블 고장 같은 원인의 확정은 아니다. 또한 협상 속도 100~Mbps만으로 성능 저하 Rule을 만들지 않았다.
+
+\subsection{ICMP·DNS·HTTP·Traceroute}
+최종 Agent의 기본 Ping 전송 횟수는 10회이며 실행 시 count 인자로 전달한다. Gateway와 Internet 목적지를 구분하여 RTT와 ICMP 손실을 저장한다. 초기 실험의 손실 해석은 해당 시점에 보존된 측정값과 조건 기록을 기준으로 하였다.
+
+DNS는 세 resolver에 대해 응답시간과 query\_success, status/rcode/transport를 저장한다. status는 ok, timeout, connection\_refused, dns\_error, no\_answer, error, skipped를 구분한다. 응답 RCODE가 확인되지 않은 경우 null로 남긴다. 실패를 0~ms로 만들지 않으며 성공한 실제 0~ms도 임의로 제거하지 않는다. 후속 Measurement~\#53에서는 Cloudflare UDP connection\_refused와 RCODE null이 동시에 보존되었다.
+
+HTTP는 curl의 JSON 출력을 파싱한다. DNS 시간은 time\_namelookup, connect는 time\_connect, TTFB는 time\_starttransfer, total은 time\_total에서 ms로 변환한다. TLS는 appconnect와 connect의 차로 구성한다. 따라서 connect와 TTFB처럼 누적 기준점이 다른 시간을 단순 합산하면 이중 계산이 될 수 있다. 응답 코드와 단계 시간을 별도로 해석한다.
+
+Traceroute는 최종 설정에서 최대 12 hop, hop당 1회 질의와 1~초 응답 대기를 사용한다. 각 hop의 주소/시간/timeout을 보존하고 latency jump가 확인되지 않으면 그 값을 만들지 않는다. 응답하지 않은 중간 hop만으로 라우팅 오류나 외부 접속 제한을 단정하지 않는다.
+
+\subsection{기존 TShark와 Controlled TCP Probe}
+기존 TCP 수집 모듈은 진단 URL인 \url{https://example.com}의 IPv4 주소와 포트로 캡처 필터를 제한하고 curl 트래픽을 발생시킨다. 기본 캡처 구간은 5~초이며 dumpcap의 스트림을 TShark 필드 출력으로 분석한다. 재전송·빠른 재전송은 패킷별 중복을 피하여 집계하고, Duplicate ACK/RST/Zero Window도 기록한다. 캡처 패킷 수가 작으면 비율의 변동이 커질 수 있다.
+
+Controlled Probe는 LAN 서버의 \url{http://192.168.0.3:8000/health}에 HTTP 요청을 반복한다. TCP 연결 이후 HTTP 200 응답까지 확인한 요청을 성공으로 집계하고, 요청 수·성공 수·관측 구간·패킷 수·재전송률을 별도 객체에 저장한다. 응답 본문과 인증 헤더는 저장 대상에서 제외한다. Measurement~\#53에서는 20/20 요청 성공과 240~packets를 관측하였다. 외부 HTTPS 캡처 26~packets와는 목적지·포트·경로가 다르므로 두 표본을 분리하여 해석한다.
+
+관측 재전송률은 다음과 같다.
+\begin{equation}
+R_{\mathrm{capture}}=100\frac{N_{\mathrm{retransmission\ flags}}}{N_{\mathrm{captured\ TCP\ packets}}}.
+\label{eq:retrans}
+\end{equation}
+분모에는 해당 캡처 범위의 TCP 패킷이 포함된다. 이 값은 실제 경로의 패킷 손실 확률과 동일하지 않으며, iperf3 sender가 보고한 재전송 횟수와도 다르다. 표본 증가를 기존 캡처 신뢰도의 같은 배수 향상으로 주장하지 않는다.
+
+\subsection{iperf3 TCP/UDP 계약}
+TCP에는 목표·sender·receiver Mbps, 재전송 count, 요청/실제 duration, streams, 상태를 저장한다. UDP에는 이 외에 receiver 지터, lost/total/receiver packets, datagram bytes를 둔다. 실제 수신 Mbps·지터·손실은 end.sum\_received를 사용하고 sender 설정이나 legacy end.sum을 receiver로 대체하지 않는다. TCP forward client의 summary sender flag만으로 sender/receiver를 구분하지 않고 summary 경로를 사용한다.
+
+iperf3 3.20 단일 stream에서 total\_packets는 검증한 sender 패킷 분모를 사용하고, receiver\_packets는 end.sum\_received의 수신 시퀀스 카운터를 보존한다. 수신 시퀀스 카운터는 성공적으로 도착한 데이터그램 수와 구분한다. JITTER\_HIGH-01의 관측값은 lost 4, total 1037, receiver counter 1035였다. 각 필드의 의미를 유지한 상태에서 receiver 손실률과 $100N_{lost}/N_{total}$의 일관성을 0.01 퍼센트포인트의 허용 오차로 확인하였다.
+
+최종 기준선·격리 시험은 TCP 5~Mbps, UDP 2~Mbps,6~초, 단일 stream을 사용한다. 호스트 iperf3는 별도 비특권 서비스이며 허용 Source·LAN Bind·부하/기간 제한으로 운영 서비스와 구분한다. UDP도 TCP 제어 연결이 필요하므로 TCP 제어 실패를 데이터그램 손실 100\,\%로 변환하지 않는다.
+
+\subsection{안전한 업로드와 Timeout}
+Agent는 Agent ID와 timestamp에 따른 전송 시도 상태를 영속 기록하고 단일 POST를 수행한다. 응답 유실·Timeout·불완전 응답에서는 Pending 상태를 유지하고 자동 재전송을 차단한다. 인증 GET을 통해 기존 저장 후보를 확인한 경우에만 저장 확인 상태로 전환한다. 전송 상태는 측정 식별자를 기준으로 관리하며 파일명 변경을 재전송의 안전성 근거로 사용하지 않는다.
+
+Agent의 제한시간은 connect 5~초, read 180~초, 전체 HTTP deadline 210~초, systemd 600~초다. 이 값은 클라이언트의 대기·실행 제한이다. 서버의 AI 예산 120~초는 DB 대기와 응답 전달을 포함한 HTTP 전체 처리시간의 상한과 구분한다. 응답이 불확실한 측정은 신규 전송보다 기존 저장 기록의 조회를 통해 확인하도록 하였다.

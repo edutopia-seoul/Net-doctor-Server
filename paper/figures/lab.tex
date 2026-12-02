@@ -1,0 +1,15 @@
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[draw,align=center,text width=158mm,minimum height=10mm] at (77,5) {SERVER-C 운영 enp1s0 / pfifo\_fast 보존 · 실제 SERVER-B를 shaping하지 않음};
+\draw[dashed] (-5,-7) rectangle (159,-54);
+\node[font=\small,anchor=west] at (-2,-12) {private network / mount / PID namespace};
+\node[ndbox,text width=32mm] (c) at (20,-29) {nd-client veth\\198.18.0.1/30};
+\node[ndbox,text width=43mm] (q) at (76,-29) {Client egress qdisc\\netem 또는 TBF→netem};
+\node[ndbox,text width=32mm] (s) at (135,-29) {nd-server namespace\\198.18.0.2/30:5201};
+\draw[ndarrow] (c)--(q);\draw[ndarrow] (q)--(s);
+\node[font=\small,align=center] at (77,-45) {목표 TCP 5~Mbps / UDP 2~Mbps · 요청 6~초 ·1 stream · 외부 route/NAT 없음};
+\end{tikzpicture}
+\caption{실제 격리 Network Lab 구조. 가상 veth와 운영 물리 Ethernet은 별개이며 자원 생성·정리는 소유 범위로 제한한다.}
+\label{fig:lab}
+\end{figure*}

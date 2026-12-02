@@ -1,0 +1,24 @@
+bibkey,url,checked_date,method,notes
+netllm2024,https://arxiv.org/abs/2402.02338,2026-11-30,Web primary source verification,Author primary arXiv metadata and paper record checked; publication claims limited to verified metadata
+ahmed2023,https://arxiv.org/abs/2301.03797,2026-11-30,Web primary source verification,Author primary arXiv metadata and paper record checked; publication claims limited to verified metadata
+rag2020,https://arxiv.org/abs/2005.11401,2026-11-30,Web primary source verification,"Author primary arXiv metadata and paper record checked; publication claims limited to verified metadata; direct NeurIPS proceedings page unavailable, not claimed inspected"
+netem,https://man7.org/linux/man-pages/man8/tc-netem.8.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+fastapi,https://fastapi.tiangolo.com/features/,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+postgresjson,https://www.postgresql.org/docs/16/datatype-json.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+ollamachat,https://docs.ollama.com/api/chat,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+ollamastructured,https://docs.ollama.com/capabilities/structured-outputs,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+osi,https://www.itu.int/rec/T-REC-X.200-199407-I/en,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+icmp,https://www.rfc-editor.org/rfc/rfc792.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+tcp,https://www.rfc-editor.org/rfc/rfc9293.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked; RFC 9293 replaces RFC 793 for TCP base specification
+udp,https://www.rfc-editor.org/rfc/rfc768.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+dns,https://www.rfc-editor.org/rfc/rfc1035.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+http,https://www.rfc-editor.org/rfc/rfc9110.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+rtp,https://www.rfc-editor.org/rfc/rfc3550.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+iperf,https://software.es.net/iperf/invoking.html,2026-11-30,Web primary source verification,"Official primary documentation/source opened and checked; current documentation differs from experimental binary 3.20, separated in manuscript"
+iperfudp,https://raw.githubusercontent.com/esnet/iperf/3.20/src/iperf_udp.c,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+wireshark,https://www.wireshark.org/docs/wsug_html_chunked/ChAdvTCPAnalysis.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+kernelstats,https://docs.kernel.org/networking/statistics.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+netns,https://man7.org/linux/man-pages/man7/network_namespaces.7.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+namespaces,https://man7.org/linux/man-pages/man7/namespaces.7.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+tbf,https://man7.org/linux/man-pages/man8/tc-tbf.8.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked
+curl,https://curl.se/docs/manpage.html,2026-11-30,Web primary source verification,Official primary documentation/source opened and checked

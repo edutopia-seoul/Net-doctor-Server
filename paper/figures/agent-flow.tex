@@ -1,0 +1,14 @@
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[ndbox,text width=64mm] (a) at (0,0) {대상·인터페이스 확인 / Collector 실행};
+\node[ndbox,text width=64mm] (b) at (0,-15) {실측·설정·null·부분 실패를 Measurement로 보존};
+\node[ndbox,text width=64mm] (c) at (0,-30) {로컬 시도 상태 기록 후 단일 POST};
+\node[ndbox,text width=29mm] (d) at (-18,-48) {ID 확인\\저장 확인 처리};
+\node[ndbox,text width=29mm] (e) at (18,-48) {불확실한 응답\\Pending 보존};
+\node[ndbox,text width=64mm] (f) at (0,-66) {인증 GET 대조 / 불확실하면 자동 재POST 차단};
+\draw[ndarrow] (a)--(b);\draw[ndarrow] (b)--(c);\draw[ndarrow] (c)--(d);\draw[ndarrow] (c)--(e);\draw[ndarrow] (e)--(f);
+\end{tikzpicture}
+\caption{Collector와 안전한 전송의 흐름. Agent의 불확실한 재전송 차단은 서버 전체의 영구 멱등 저장과 다르다.}
+\label{fig:agentflow}
+\end{figure}

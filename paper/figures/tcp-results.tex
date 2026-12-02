@@ -1,0 +1,11 @@
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}\begin{axis}[ndaxis,width=.47\textwidth,xtick={0,1,2,3,4,5},xticklabels={N,D,J,L,B,JH},ylabel={TCP 수신 (Mbps)},legend columns=2,legend style={at={(.5,1.03)},anchor=south,font=\small,draw=none}]\addplot+[black,mark=square*,error bars/.cd,y dir=both,y explicit] table[x=x,y=o_tcp_receiver_mbps,y error=o_tcp_receiver_mbps_sd,col sep=comma]{paper-data/derived/lab_plot.csv};\addlegendentry{초기 persistent}
+\addplot+[blue!65!black,mark=*,error bars/.cd,y dir=both,y explicit] table[x=x,y=s_tcp_receiver_mbps,y error=s_tcp_receiver_mbps_sd,col sep=comma]{paper-data/derived/lab_plot.csv};\addlegendentry{보완 one-off}
+\addplot[gray,dashed,domain=-.2:5.2]{5};
+\end{axis}\end{tikzpicture}\hfill\begin{tikzpicture}\begin{axis}[ndaxis,width=.47\textwidth,xtick={0,1,2,3,4,5},xticklabels={N,D,J,L,B,JH},ylabel={TCP 재전송 (회)},legend columns=2,legend style={at={(.5,1.03)},anchor=south,font=\small,draw=none}]\addplot+[black,mark=square*,error bars/.cd,y dir=both,y explicit] table[x=x,y=o_tcp_retransmits,y error=o_tcp_retransmits_sd,col sep=comma]{paper-data/derived/lab_plot.csv};\addlegendentry{초기 persistent}
+\addplot+[blue!65!black,mark=*,error bars/.cd,y dir=both,y explicit] table[x=x,y=s_tcp_retransmits,y error=s_tcp_retransmits_sd,col sep=comma]{paper-data/derived/lab_plot.csv};\addlegendentry{보완 one-off}
+\end{axis}\end{tikzpicture}
+\caption{격리 TCP 결과. N/D/J/L/B/JH는 Normal/Delay/Jitter/Loss/Bandwidth/Jitter High이며 초기·보완 세션을 분리하였다. 오차막대=표본 SD, 처리량 점선=목표 5~Mbps.}
+\label{fig:tcpresults}
+\end{figure*}

@@ -1,0 +1,12 @@
+{
+  "file": "/home/ikeawolf/NetDoctor_Final_Presentation_v2.pptx",
+  "sha256": "114455e999548835faa82bfa22330896d237488aacb34d306202865781da52da",
+  "slide_count": 30,
+  "statistics_cells_pass": 50,
+  "tests_384_19_193_596": "PASS",
+  "rule_140_consistency": "PASS",
+  "measurement_53_values": "PASS",
+  "ai_12_adoption_and_timing": "PASS",
+  "aggregation_note": "PPTX pooled descriptive summary; paper retains original/supplement split. Both match identical source rows.",
+  "presentation_modified": false
+}

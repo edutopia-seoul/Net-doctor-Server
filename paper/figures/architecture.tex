@@ -1,0 +1,20 @@
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
+\node[ndbox] (a) at (15,0) {SERVER-C Agent\\실측·수집상태};
+\node[ndbox] (b) at (57,0) {SERVER-B FastAPI\\계약 검증};
+\node[ndbox] (r) at (99,0) {Rule / Score\\결정론적 판단};
+\node[ndbox] (d) at (141,0) {PostgreSQL\\측정·Rule·Score};
+\node[ndbox] (u) at (15,-28) {React Dashboard\\점수·상태·품질};
+\node[ndbox] (l) at (57,-28) {LAB / OSI\\읽기 전용 평가};
+\node[ndbox] (v) at (99,-28) {Evidence / 검증\\사실·가설 분리};
+\node[ndbox] (m) at (141,-28) {Host Ollama\\로컬 설명 생성};
+\draw[ndarrow] (a)--(b);\draw[ndarrow] (b)--(r);\draw[ndarrow] (r)--node[above,font=\footnotesize]{첫 commit}(d);
+\draw[ndarrow] (d.south) -- ++(0,-8) -| (l.north);
+\draw[ndarrow] (l)--(v);\draw[<->,>=Stealth,semithick] (v)--(m);
+\draw[ndarrow] (v.south) -- ++(0,-12) -| node[pos=.25,below,font=\footnotesize]{검증된 설명 또는 명시적 Fallback → AI/sidecar 저장} (d.east);
+\draw[ndarrow] (d.north) -- ++(0,15) -| node[pos=.5,above,font=\footnotesize]{Backend API로 저장 자료 조회} ([xshift=-21mm]u.west) -- (u.west);
+\end{tikzpicture}}
+\caption{최종 서버 중심 구조. LAB/OSI는 기존 Rule/Score를 변경하지 않으며 AI는 근거 이후의 설명 단계다. 첫 commit과 AI 저장은 다른 경계이다.}
+\label{fig:architecture}
+\end{figure*}

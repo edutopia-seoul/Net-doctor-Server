@@ -1,0 +1,9 @@
+policy,condition,valid_n,overall_mean,overall_sample_sd,overall_min,overall_max,local_mean,internet_mean,dns_mean,tcp_mean,http_mean,normal_n,warning_n,critical_n
+health-score-v1,NORMAL,5,100,0.0,100,100,100.0,100.0,100.0,100.0,100.0,5,0,0
+health-score-v1,HIGH_LATENCY,5,73.5,2.23606797749979,72.5,77.5,50.0,50.0,100.0,100.0,80.0,0,5,0
+health-score-v1,PACKET_LOSS,5,80.25,10.9815185652987,69.75,98,76.0,61.0,100.0,82.0,92.0,2,3,0
+health-score-v1,MIXED,5,75.9,6.196269038703855,68,83,33.0,70.0,100.0,94.0,90.0,2,3,0
+health-score-v1.1,NORMAL,5,100,0.0,100,100,100.0,100.0,100.0,100.0,100.0,5,0,0
+health-score-v1.1,HIGH_LATENCY,5,72.346,0.6974453383599297,71.28,73.24,49.851,49.844,100.0,100.0,74.58642,0,5,0
+health-score-v1.1,PACKET_LOSS,5,78.64,11.56571874117644,66.12,96.41,76.0,61.0,100.0,79.65648,86.28866,1,4,0
+health-score-v1.1,MIXED,5,71.384,6.108009495735904,64.59,78.73,32.63554,58.50552,100.0,92.7945,83.36454,0,5,0

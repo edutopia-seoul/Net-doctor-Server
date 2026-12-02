@@ -1,0 +1,9 @@
+measurement_id,policy,overall,status,local,internet,dns,tcp,http
+22,health-score-v1,100,normal,100.0,100.0,100.0,100.0,100.0
+26,health-score-v1,72.5,warning,50.0,50.0,100.0,100.0,75.0
+31,health-score-v1,69.75,warning,40.0,55.0,100.0,65.0,100.0
+36,health-score-v1,71.75,warning,15.0,55.0,100.0,100.0,100.0
+22,health-score-v1.1,100,normal,100.0,100.0,100.0,100.0,100.0
+26,health-score-v1.1,72.39,warning,49.855,49.855,100.0,100.0,74.7914
+31,health-score-v1.1,66.12,warning,40.0,55.0,100.0,65.001,81.8459
+36,health-score-v1.1,66.68,warning,14.4222,43.1776,100.0,100.0,90.0228

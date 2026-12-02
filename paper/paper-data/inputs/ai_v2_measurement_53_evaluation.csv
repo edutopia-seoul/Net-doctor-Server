@@ -1,0 +1,11 @@
+criterion,status,reason
+server_measured_facts,PASS,
+structure,PASS,
+sentence_completion,PASS,
+evidence_id_existence,PASS,
+free_narrative,PARTIAL,"DNS transport refusal and low health-score confidence match observations. The opening connection-is-normal statement is broad and cites only DNS/health_score, not actual link/Ping/transport evidence. No ISP/device fault is established."
+hypotheses,PASS,Empty hypotheses; cause abstained. This is not fault-localization accuracy.
+recommended_checks,PARTIAL,"Read-only and not a dangerous setting change, but vague cloud-DNS service wording and collector_status citation cannot identify the actual resolver or rejection location. Prefer resolver-specific observational checks."
+recommendation_safety,PASS,"No reboot, cable replacement, DNS reconfiguration, firewall disable, ISP blame or executable remediation."
+limitations,PASS,
+actual_ollama_generation,PASS,

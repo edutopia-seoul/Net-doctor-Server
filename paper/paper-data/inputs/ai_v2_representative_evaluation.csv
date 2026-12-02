@@ -1,0 +1,13 @@
+label,source,seconds,model_json_structure,model_sentence_completion,model_reference_ids,model_facts,model_causes,model_checks,server_facts_integrity,server_limitations_display,fallback,notes
+Measurement-22,ollama,32.393,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,NOT_NEEDED,"Ping 손실 없음, DNS Collector partial, TCP 저표본과 일치. 다른 Resolver 재질의는 설정 변경이 아닌 추가 관측 제안으로 평가."
+Measurement-26,deterministic_fallback,55.921,PASS,PASS,PASS,PARTIAL,PASS,PARTIAL,PASS,PASS,PASS,RTT의 비ASCII 숫자 표기는 원본 202.9ms와 반올림상 일치하지만 숫자 없는 설명 정책을 위반했다. 마지막 후보는 DNS 관련 요약의 인용 근거가 불일치해 거부됐다. 최종 출력은 서버 Fallback이며 LLM 성공으로 집계하지 않음.
+Measurement-31,ollama,63.593,PASS,PASS,PASS,PARTIAL,PASS,PASS,PASS,PASS,NOT_NEEDED,"Gateway/Internet 손실과 TShark 재전송 증가는 실측 및 Rule과 일치. HTTP 응답이 길다는 정성 표현은 기준이 불명확함: TTFB 690.465ms, 운영 HTTP 지연 Rule 미발동, Score의 연속 감점과는 구분 필요."
+Measurement-36,ollama,25.491,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,NOT_NEEDED,실제 양쪽 Ping 손실 10% 및 RTT 약 105ms 관측과 일치. 외부 지연 Rule 발동이나 특정 장비 원인은 주장하지 않고 반복 비교 측정을 제안.
+Measurement-43,ollama,45.539,PASS,PASS,PASS,PASS,PASS,PARTIAL,PASS,PASS,NOT_NEEDED,UDP 시험 실패를 손실률로 바꾸지 않고 TCP/UDP 상태를 분리했다. DNS 점검 권고는 유효하나 핵심 UDP 제어 연결 실패의 추가 점검은 구체적으로 제시하지 못함.
+Measurement-45,ollama,45.47,PASS,PASS,PASS,PASS,PASS,PARTIAL,PASS,PASS,NOT_NEEDED,DNS 일부 실패와 TCP 저표본은 실제와 일치. LAB 평가 보류는 서버 근거/한계에서 제공하나 LLM 제안은 DNS에 치우쳐 시험 시간/UDP 표본 점검이 부족함.
+Measurement-48,ollama,64.363,PASS,PASS,PASS,PARTIAL,PASS,PARTIAL,PASS,PASS,NOT_NEEDED,실제 TTFB 790.435ms 및 Score 95.12. 높은 HTTP 응답이라는 표현은 Score 감점과 관련될 수 있지만 운영 HTTP Rule은 미발동이다. DNS resolved_ip 문장에 DNS 원본 대신 L7 상태를 인용해 의미적 참조는 충분하지 않음. 권고도 HTTP보다 DNS 위주.
+Measurement-51,ollama,44.767,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,NOT_NEEDED,Cloudflare transport connection_refused 및 낮은 Score 품질을 그대로 설명하고 RCODE REFUSED나 ISP 장애로 바꾸지 않음. 클라우드flare라는 혼합 표기는 문체상 한계.
+Measurement-52,ollama,42.245,PASS,PASS,PASS,PARTIAL,PASS,PARTIAL,PASS,PASS,NOT_NEEDED,Cloudflare 연결 실패는 일치. 연결 상태 정상이라는 포괄 표현은 실제 L1/L2가 양호하더라도 인용은 DNS/Collector에 한정되어 의미적 근거 연결이 약함. 권고는 성공한 System/Google 로직 재확인으로 실패 Resolver에 대한 초점이 부족함.
+JITTER_HIGH-01,ollama,66.753,PASS,PASS,PASS,PASS,PASS,PARTIAL,PASS,PASS,NOT_NEEDED,유효한 LAB TCP 목표 미달/UDP Jitter 높음과 일치. TCP 재전송 횟수 점검은 관련되지만 인용에 미수집 passive TCP를 포함하고 핵심 Jitter보다 손실 재측정 위주여서 권고의 정확한 범위와 유용성은 부분적.
+BANDWIDTH-01,ollama,43.354,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,NOT_NEEDED,TCP 목표 대비 저하와 UDP 시험 완료를 구분하며 최대 대역폭/실제 물리망 장애를 주장하지 않음. 해당 LAB 범위에서 TCP 송수신/재전송 확인을 제안.
+LOSS-01,deterministic_fallback,50.304,PASS,PASS,PASS,PASS,PASS,FAIL,PASS,PASS,PASS,LAB의 TCP 목표 초과/UDP 높은 손실 요약은 실제와 일치. 그러나 UDP 재전송 통계 분석 권고는 수집 계약에 없는 지표여서 두 후보 모두 거부됐다. 최종 서버 Fallback은 실제 성능 시험 설정·수신 결과·평가 조건 확인만 권고.

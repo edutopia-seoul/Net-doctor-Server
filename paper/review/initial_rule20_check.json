@@ -1,0 +1,192 @@
+[
+  {
+    "measurement_id": "21",
+    "label": "NORMAL-01",
+    "severity": "normal",
+    "rules": [],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "22",
+    "label": "NORMAL-02",
+    "severity": "normal",
+    "rules": [],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "23",
+    "label": "NORMAL-03",
+    "severity": "normal",
+    "rules": [],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "24",
+    "label": "NORMAL-04",
+    "severity": "normal",
+    "rules": [],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "25",
+    "label": "NORMAL-05",
+    "severity": "normal",
+    "rules": [],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "26",
+    "label": "LATENCY-01",
+    "severity": "warning",
+    "rules": [
+      "EXTERNAL_HIGH_LATENCY",
+      "LOCAL_HIGH_LATENCY",
+      "HTTP_SERVER_RESPONSE_DELAY"
+    ],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "27",
+    "label": "LATENCY-02",
+    "severity": "warning",
+    "rules": [
+      "EXTERNAL_HIGH_LATENCY",
+      "LOCAL_HIGH_LATENCY"
+    ],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "28",
+    "label": "LATENCY-03",
+    "severity": "warning",
+    "rules": [
+      "EXTERNAL_HIGH_LATENCY",
+      "LOCAL_HIGH_LATENCY",
+      "HTTP_SERVER_RESPONSE_DELAY"
+    ],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "29",
+    "label": "LATENCY-04",
+    "severity": "warning",
+    "rules": [
+      "EXTERNAL_HIGH_LATENCY",
+      "LOCAL_HIGH_LATENCY",
+      "HTTP_SERVER_RESPONSE_DELAY"
+    ],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "30",
+    "label": "LATENCY-05",
+    "severity": "warning",
+    "rules": [
+      "EXTERNAL_HIGH_LATENCY",
+      "LOCAL_HIGH_LATENCY",
+      "HTTP_SERVER_RESPONSE_DELAY"
+    ],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "31",
+    "label": "LOSS-01",
+    "severity": "warning",
+    "rules": [
+      "LOCAL_PACKET_LOSS",
+      "EXTERNAL_PACKET_LOSS",
+      "TCP_RETRANSMISSION_HIGH"
+    ],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "32",
+    "label": "LOSS-02",
+    "severity": "warning",
+    "rules": [
+      "LOCAL_PACKET_LOSS",
+      "EXTERNAL_PACKET_LOSS"
+    ],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "33",
+    "label": "LOSS-03",
+    "severity": "warning",
+    "rules": [
+      "EXTERNAL_PACKET_LOSS",
+      "HTTP_SERVER_RESPONSE_DELAY"
+    ],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "34",
+    "label": "LOSS-04",
+    "severity": "warning",
+    "rules": [
+      "EXTERNAL_PACKET_LOSS",
+      "TCP_RETRANSMISSION_HIGH"
+    ],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "35",
+    "label": "LOSS-05",
+    "severity": "normal",
+    "rules": [],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "36",
+    "label": "MIXED-01",
+    "severity": "warning",
+    "rules": [
+      "LOCAL_PACKET_LOSS",
+      "EXTERNAL_PACKET_LOSS",
+      "LOCAL_HIGH_LATENCY"
+    ],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "37",
+    "label": "MIXED-02",
+    "severity": "warning",
+    "rules": [
+      "LOCAL_PACKET_LOSS",
+      "LOCAL_HIGH_LATENCY",
+      "HTTP_SERVER_RESPONSE_DELAY"
+    ],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "38",
+    "label": "MIXED-03",
+    "severity": "warning",
+    "rules": [
+      "LOCAL_PACKET_LOSS",
+      "LOCAL_HIGH_LATENCY"
+    ],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "39",
+    "label": "MIXED-04",
+    "severity": "warning",
+    "rules": [
+      "EXTERNAL_PACKET_LOSS",
+      "LOCAL_HIGH_LATENCY",
+      "HTTP_SERVER_RESPONSE_DELAY"
+    ],
+    "result": "PASS"
+  },
+  {
+    "measurement_id": "40",
+    "label": "MIXED-05",
+    "severity": "warning",
+    "rules": [
+      "EXTERNAL_PACKET_LOSS",
+      "LOCAL_HIGH_LATENCY"
+    ],
+    "result": "PASS"
+  }
+]

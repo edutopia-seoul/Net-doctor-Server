@@ -1,0 +1,12 @@
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}\begin{axis}[ndaxis,width=.47\textwidth,xtick={0,1,2,3,4,5},xticklabels={N,D,J,L,B,JH},ylabel={UDP 수신 (Mbps)},legend columns=2,legend style={at={(.5,1.03)},anchor=south,font=\small,draw=none}]\addplot+[black,mark=square*,error bars/.cd,y dir=both,y explicit] table[x=x,y=o_udp_receiver_mbps,y error=o_udp_receiver_mbps_sd,col sep=comma]{paper-data/derived/lab_plot.csv};\addlegendentry{초기 persistent}
+\addplot+[blue!65!black,mark=*,error bars/.cd,y dir=both,y explicit] table[x=x,y=s_udp_receiver_mbps,y error=s_udp_receiver_mbps_sd,col sep=comma]{paper-data/derived/lab_plot.csv};\addlegendentry{보완 one-off}
+\addplot[gray,dashed,domain=-.2:5.2]{2};
+\end{axis}\end{tikzpicture}\hfill\begin{tikzpicture}\begin{axis}[ndaxis,width=.47\textwidth,xtick={0,1,2,3,4,5},xticklabels={N,D,J,L,B,JH},ylabel={UDP 손실 (\%)},legend columns=2,legend style={at={(.5,1.03)},anchor=south,font=\small,draw=none}]\addplot+[black,mark=square*,error bars/.cd,y dir=both,y explicit] table[x=x,y=o_udp_loss_pct,y error=o_udp_loss_pct_sd,col sep=comma]{paper-data/derived/lab_plot.csv};\addlegendentry{초기 persistent}
+\addplot+[blue!65!black,mark=*,error bars/.cd,y dir=both,y explicit] table[x=x,y=s_udp_loss_pct,y error=s_udp_loss_pct_sd,col sep=comma]{paper-data/derived/lab_plot.csv};\addlegendentry{보완 one-off}
+\addplot[gray,dashed,domain=-.2:5.2]{3};
+\end{axis}\end{tikzpicture}
+\caption{격리 UDP 수신 처리량과 손실. 처리량 점선은 목표 2~Mbps, 손실 점선은 LAB 3\,\% 경계다. 초기 JITTER UDP n=2이며 실패 1건은 0으로 표시하지 않는다.}
+\label{fig:udpresults}
+\end{figure*}

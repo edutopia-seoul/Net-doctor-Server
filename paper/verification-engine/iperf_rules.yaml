@@ -1,0 +1,13 @@
+policy_version: iperf-lab-v1
+mode: LAB
+# Preview only. These are screening criteria, not validated production alarms.
+min_duration_seconds: 5
+min_udp_packets: 500
+min_udp_lost_packets: 3
+supported_streams: 1
+direction: agent_to_target
+receiver_target_min_ratio: 0.90
+udp_loss_warning_pct: 3
+udp_jitter_warning_ms: 20
+# An absolute retransmission count is not a retransmission rate. Baseline pending.
+tcp_retransmits_warning_count: null
