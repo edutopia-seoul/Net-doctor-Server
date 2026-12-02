@@ -1,5 +1,7 @@
 # NetDoctor Server 수동 통제 운영 가이드
 
+경로 안내: 아래 명령의 실행 위치는 별도 표시가 없으면 **프로젝트 루트**입니다.
+
 지원 범위는 대학교 발표·시연과 운영자가 감독하는 수동 운영이다. 장기 무인 운영은 지원하지 않는다. 다음 명령은 담당자가 필요할 때 수행하는 절차 예시이며 이번 릴리스 정리 중 서비스를 바꿨다는 뜻은 아니다.
 
 ## 발표 전 읽기 전용 확인
@@ -55,4 +57,4 @@ docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES
 
 로그에 key/password/Authorization 값을 붙여 공유하지 않는다. UI key는 브라우저 sessionStorage이며 화면 공유 시 설정을 접는다. 시연용 PNG는 이미 검증된 패널 캡처를 재사용한다. 서비스 실패는 listener·컨테이너 상태·PG health·모델 목록·현재LAN주소·UFW Source 순서로 조사한다. 과거 .201/.202나 외부51739를 현재 연결 주소로 쓰지 않는다.
 
-제품을 되돌릴 때는 검증된 이전 이미지/소스를 확인하고 DB volume을 그대로 유지한다. 전이 의존성이나 Host 서비스를 무단 업데이트하지 않는다. code tag와운영 이미지의일치·원본 checksum을확인한뒤개발/시연을재개한다. KNOWN_LIMITATIONS.md의 제한을 수용할 수 없으면 시연 범위를 줄이거나 운영을 중단하고 원인을 보고한다.
+제품을 되돌릴 때는 검증된 이전 이미지/소스를 확인하고 DB volume을 그대로 유지한다. 전이 의존성이나 Host 서비스를 무단 업데이트하지 않는다. code tag와운영 이미지의일치·원본 checksum을확인한뒤개발/시연을재개한다. [KNOWN_LIMITATIONS.md](../release/KNOWN_LIMITATIONS.md)의 제한을 수용할 수 없으면 시연 범위를 줄이거나 운영을 중단하고 원인을 보고한다.

@@ -23,3 +23,6 @@ Untitled.ipynb
 # Paper build outputs and optional verification environment
 /paper/build/
 /paper/.paper-venv/
+
+# Frozen local submission archive (metadata is tracked)
+/release/archive/v3.0.0-demo/NETDOCTOR_SERVER_FINAL_PACKAGE.zip

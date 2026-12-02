@@ -205,7 +205,7 @@ TCP/UDP protocol Enum은 `ok`, `error`, `timeout`, `skipped`, `unknown`이다. �
 }
 ```
 
-다른 Collector와 신규 27필드를 포함한 자동화용 Fixture는 [`backend/tests/fixtures/throughput_full.json`](backend/tests/fixtures/throughput_full.json)이다. 이 Fixture는 **격리 테스트 전용**이며 운영 API로 전송하지 않는다.
+다른 Collector와 신규 27필드를 포함한 자동화용 Fixture는 [`backend/tests/fixtures/throughput_full.json`](../../backend/tests/fixtures/throughput_full.json)이다. 이 Fixture는 **격리 테스트 전용**이며 운영 API로 전송하지 않는다.
 
 ## 7. 부분 성공 JSON 예시 — TCP 성공 / UDP 실패
 

@@ -49,7 +49,7 @@ sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get install -y --
 ## 2. 서비스 설정
 
 - 서비스: `netdoctor-iperf3.service`.
-- 재현용 원본: [ops/netdoctor-iperf3.service](ops/netdoctor-iperf3.service).
+- 재현용 원본: [ops/examples/netdoctor-iperf3.service](../../ops/examples/netdoctor-iperf3.service).
 - 실제 배포: `/etc/systemd/system/netdoctor-iperf3.service`.
 - root 소유, mode0644; 원본과 실제 파일의 내용 일치를 `cmp`로 확인했다.
 - `systemd-analyze verify` 최종 검증 성공(경고 없음).

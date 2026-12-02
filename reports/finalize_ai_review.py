@@ -71,5 +71,5 @@ for case in data['cases']:
     e=case['after']['explanation']; lines.extend([f"## {case['label']}",'',f"출처: {e['source']} · 실제 호출 {case['seconds']}초",'',e['summary']['text'],'',
         '원인 가설: '+(' / '.join(x['text'] for x in e['possible_causes']) or '제시하지 않음'),'',
         '추가 점검: '+' / '.join(x['text'] for x in e['recommended_checks']),'',reviews[case['label']]['notes'],''])
-(root / 'reports/ai_representative_cases.md').write_text('\n'.join(lines))
+(root / 'docs/validation/ai_representative_cases.md').write_text('\n'.join(lines))
 print(json.dumps(summary,ensure_ascii=False))

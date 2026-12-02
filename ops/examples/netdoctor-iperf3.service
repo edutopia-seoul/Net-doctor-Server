@@ -1,0 +1,29 @@
+[Unit]
+Description=NetDoctor LAN-only iperf3 measurement server
+Documentation=man:iperf3(1)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=exec
+User=iperf3
+Group=iperf3
+ExecStart=/usr/bin/iperf3 -s -4 -B 192.168.0.3 -p 5201 --forceflush --server-bitrate-limit 10M/1 --server-max-duration 10
+Restart=on-failure
+RestartSec=5s
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=netdoctor-iperf3
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+MemoryAccounting=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -286,7 +286,7 @@ React 한글 탭 4개: 개요(Agent 온라인/오프라인·최신 심각도·�
 
 ### 22.9 통계 분석
 
-모든 평균은 `null`을 제외한 산술평균, SD는 **표본표준편차(n−1)**다. 아래 형식은 **평균 ± SD [최소, 최대]; 유효 n**이다. 단위는 RTT/DNS/TTFB는 ms, 손실/재전송은 %다. 19개 원시 Metric 각각의 평균·표본 SD·최소·최대·유효 n은 [final_experiment_stats.csv](reports/final_experiment_stats.csv)에 있다.
+모든 평균은 `null`을 제외한 산술평균, SD는 **표본표준편차(n−1)**다. 아래 형식은 **평균 ± SD [최소, 최대]; 유효 n**이다. 단위는 RTT/DNS/TTFB는 ms, 손실/재전송은 %다. 19개 원시 Metric 각각의 평균·표본 SD·최소·최대·유효 n은 [final_experiment_stats.csv](../../reports/final_experiment_stats.csv)에 있다.
 
 | 조건 | Gateway RTT | Internet RTT | Internet Loss | System DNS | HTTP TTFB | TCP 재전송률 |
 |---|---|---|---|---|---|---|
@@ -331,7 +331,7 @@ React 한글 탭 4개: 개요(Agent 온라인/오프라인·최신 심각도·�
 ### 22.11 AI Diagnosis 평가
 
 - 20/20 `available=true`, 모델 20/20 `qwen3.5:4b-q4_K_M`, AI severity와 Rule severity **20/20 일치**. `confidence`는 NORMAL 및 LOSS-05가 `HIGH`, 나머지 주의 사례가 `MEDIUM`; 임의 확률 표기는 없다.
-- `primary_cause`는 AI가 자유 생성한 고장 지점이 아니라 Server가 Rule 코드로 구성한 문자열이며 **20/20 Rule과 정확히 일치**한다. 전체 원문 `measured_facts`, `rule_findings`, `hypotheses`, `impact`, `recommendations`, `additional_checks`는 [final_experiment_measurements.csv](reports/final_experiment_measurements.csv)에 보존했다.
+- `primary_cause`는 AI가 자유 생성한 고장 지점이 아니라 Server가 Rule 코드로 구성한 문자열이며 **20/20 Rule과 정확히 일치**한다. 전체 원문 `measured_facts`, `rule_findings`, `hypotheses`, `impact`, `recommendations`, `additional_checks`는 [final_experiment_measurements.csv](../../reports/final_experiment_measurements.csv)에 보존했다.
 - 아래 **Evidence Consistent**는 숫자/Rule 정합성에 더해 AI 자유 서술을 수동 검토한 보수적 등급이다. **YES**는 근거 범위 안의 설명 또는 분명한 가설, **PARTIAL**은 핵심 측정·Rule은 맞지만 원인 지역화·DNS 설정 권고·장비 재부팅 등에서 근거가 약함, **NO**는 핵심 측정값의 명백한 모순을 뜻한다. 결과: **YES 4, PARTIAL 16, NO 0**. PARTIAL을 “실측 숫자 환각”으로 세지 않는다.
 
 | Label | AI Severity | AI Primary Cause | Confidence | Evidence Consistent |
@@ -379,9 +379,9 @@ React 한글 탭 4개: 개요(Agent 온라인/오프라인·최신 심각도·�
 
 ### 22.15 PPT 그래프 데이터
 
-- [final_experiment_summary.csv](reports/final_experiment_summary.csv): 조건별 평균 Internet RTT(Graph A), Internet Loss(Graph B), HTTP TTFB(Graph C), TCP 재전송률(Graph D), Rule normal/warning/critical 건수(Graph E)와 DNS 유효 n.
-- [final_experiment_measurements.csv](reports/final_experiment_measurements.csv): ID별 19개 측정 Metric, 원본 `null`, Collector 상태, Rule·AI 필드 및 정확성 플래그.
-- [final_experiment_stats.csv](reports/final_experiment_stats.csv): 조건×19 Metric의 평균·표본 SD·최소·최대·유효 n. CSV의 `null`은 결측이고 **0과 다르다**.
+- [final_experiment_summary.csv](../../reports/final_experiment_summary.csv): 조건별 평균 Internet RTT(Graph A), Internet Loss(Graph B), HTTP TTFB(Graph C), TCP 재전송률(Graph D), Rule normal/warning/critical 건수(Graph E)와 DNS 유효 n.
+- [final_experiment_measurements.csv](../../reports/final_experiment_measurements.csv): ID별 19개 측정 Metric, 원본 `null`, Collector 상태, Rule·AI 필드 및 정확성 플래그.
+- [final_experiment_stats.csv](../../reports/final_experiment_stats.csv): 조건×19 Metric의 평균·표본 SD·최소·최대·유효 n. CSV의 `null`은 결측이고 **0과 다르다**.
 - 발표용 요약: “NORMAL 평균 Internet RTT는 **2.827 ms**였다. 200 ms 지연 조건에서 RTT는 **203.120 ms**(+200.293 ms), HTTP TTFB는 **3.213배**가 됐다. 10% 손실 조건에서는 Internet Ping 손실 평균 **10.000%**, TCP 재전송률 평균 **4.292%**가 관측됐다. MIXED에서도 RTT **103.736 ms**, Internet Loss **8.000%**, HTTP TTFB **725.824 ms**로 증가했다.”
 - PPT 추천 캡처: Overview의 조건별 최신 상태, #22 정상 상세, #26 양 방향 RTT·Rule, #31 손실·재전송, #36 혼합 지표, AI의 사실/규칙/가설/권고 분리, ID21~40 History 그래프. AI의 약한 권고가 표시될 때는 한계 주석을 붙인다.
 - 현재 Frontend/API 확인: `192.168.0.201:3001/` HTTP 200, API proxy의 대표 진단 #22·26·31·36 모두 HTTP 200. 최근 진단 20개는 ID 40→21, 해당 Agent History의 마지막 20점은 ID 21→40의 시간 오름차순이다. Frontend 코드는 개요·측정 상세·AI 진단·이력을 이 데이터로 렌더링한다. 마지막 `last_seen` 이후 5분을 넘어 현재 Overview의 Agent 표시는 **오프라인**이 정상이며, 온라인 캡처에는 새로운 실제 Agent 측정이 필요하다. 실제 브라우저 픽셀 렌더링은 이번에 확인하지 못했다.

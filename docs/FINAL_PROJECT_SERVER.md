@@ -56,7 +56,7 @@ Backend/Frontend는 Linux host network, PostgreSQL은 loopback5432 publish, Olla
 | Nginx | nginx version: nginx/1.31.10 |
 | Docker / Compose | Docker version 29.1.3, build 29.1.3-0ubuntu4.1 / Docker Compose version 2.40.3+ds1-0ubuntu1 |
 
-Frontend builder Node22.23.5와 깨끗한 설치 재현은 직전 release-readiness 검증 기록이다. 이번에는 운영 환경을 재설치하거나 모델을 바꾸지 않았다. 상세 버전은 release/final_release_versions.json에 있다.
+Frontend builder Node22.23.5와 깨끗한 설치 재현은 직전 release-readiness 검증 기록이다. 이번에는 운영 환경을 재설치하거나 모델을 바꾸지 않았다. 상세 버전은 [릴리스 당시 버전 기록](../release/archive/v3.0.0-demo/final_release_versions.json)에 있다.
 
 ## API와 저장
 

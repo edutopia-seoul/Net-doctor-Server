@@ -1,6 +1,8 @@
 # NetDoctor Server 설치 및 실행 가이드 — demo 릴리스
 
-이 문서는 **새 Linux checkout/검증 환경**에서의 재현용이다. 이번 릴리스 작업이 실제 운영 환경을 재설치했다는 뜻이 아니다. ZIP은 문서/발표 자료이며 제품 소스는 포함하지 않는다. 현재 tag는 로컬 생성이고 아직 원격 push하지 않으므로 원격 저장소에 tag가 있다고 가정하지 않는다.
+경로 안내: 아래 명령의 실행 위치는 별도 표시가 없으면 **프로젝트 루트**입니다.
+
+이 문서는 **새 Linux checkout/검증 환경**에서의 재현용이다. 이번 릴리스 작업이 실제 운영 환경을 재설치했다는 뜻이 아니다. 기존 릴리스 ZIP은 문서/발표 자료이며 제품 소스는 포함하지 않는다. 아래 절차는 로컬에 `v3.0.0-demo` 태그가 있는 저장소를 기준으로 한다. 태그는 제품 동결 시점이며 이후 문서 정리는 현재 checkout의 docs/에서 확인한다.
 
 ## 1. 소스·요구 환경
 
@@ -12,7 +14,7 @@ git worktree add --detach ../NetDoctor-Server-demo v3.0.0-demo
 cd ../NetDoctor-Server-demo
 ```
 
-Ubuntu/Linux·Docker Engine/Compose, Host Ollama와 qwen3.5:4b-q4_K_M, 시간 동기화가 필요하다. 실제 확인 버전은 FINAL_PROJECT_SERVER.md와 release/final_release_versions.json이다. host network 전제이므로 Docker Desktop의 bridge 구성과 동일하다고 가정하지 않는다. 설치 전8000/3001/5432/11434와 선택5201 충돌 및 현재 IP/Interface를 확인한다.
+Ubuntu/Linux·Docker Engine/Compose, Host Ollama와 qwen3.5:4b-q4_K_M, 시간 동기화가 필요하다. 실제 확인 버전은 [프로젝트 설명](../FINAL_PROJECT_SERVER.md)과 [릴리스 버전 기록](../../release/archive/v3.0.0-demo/final_release_versions.json)에 있다. host network 전제이므로 Docker Desktop의 bridge 구성과 동일하다고 가정하지 않는다. 설치 전8000/3001/5432/11434와 선택5201 충돌 및 현재 IP/Interface를 확인한다.
 
 ## 2. 비밀 환경 파일
 
@@ -71,4 +73,4 @@ docker compose stop backend frontend
 
 테스트는 기존 격리 fixture를 사용한다. NETDOCTOR_TEST_DATABASE_URL을 사용할 경우 전용 netdoctor_schema_test만 사용하고 운영 netdoctor DB를 지정하지 않는다. 현재 검증은 Backend384/Frontend19 PASS, Python3.12 image/독립PG 및 깨끗한 npm ci/Docker build까지 직전 검증됐다. 상위 requirements는 고정됐지만 전이의존성/base image가 영구 고정된 것은 아니다.
 
-restart=no이므로 재부팅 후 자동 복구를 기대하지 않는다. 시연 전 수동으로 상태를 점검한다. 데이터 backup/운영 및 중복 재전송 주의는 SERVER_OPERATION_GUIDE.md를 따른다. `docker compose down -v`/DB reset/prune은 재현 절차에 포함하지 않는다.
+restart=no이므로 재부팅 후 자동 복구를 기대하지 않는다. 시연 전 수동으로 상태를 점검한다. 데이터 backup/운영 및 중복 재전송 주의는 [운영 가이드](SERVER_OPERATION_GUIDE.md)를 따른다. `docker compose down -v`/DB reset/prune은 재현 절차에 포함하지 않는다.

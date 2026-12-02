@@ -1,0 +1,14 @@
+{
+  "release_tag": "v3.0.0-demo",
+  "tag_type": "annotated",
+  "release_commit": "5d2f4ae3fbd2b83514492ec99d1b76706a10d3ad",
+  "tag_object": "f9991e4fbbdfe1cdf291fae45778539906fcf790",
+  "branch": "feature/ai-diagnosis-finalization",
+  "frozen_product_commit": "b623821",
+  "validated_base_commit": "f411323",
+  "measurement_id": 53,
+  "scope": "University project presentation and manually controlled demo only; long-term unattended operation excluded",
+  "product_archive_sha_checks": 162,
+  "product_tree_unchanged_from_verified_base": true,
+  "remote_push_performed": false
+}
